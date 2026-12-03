@@ -1,5 +1,7 @@
 # Voxora
 
+[English](README.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md)
+
 Free, offline voice transcription and translation for Windows and Discord, with customizable live subtitles.
 
 ## Features
