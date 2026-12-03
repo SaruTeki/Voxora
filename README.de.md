@@ -4,6 +4,19 @@
 
 Kostenlose lokale Spracherkennung und Übersetzung für Windows und Discord, nach Installation der Modelle auch offline nutzbar.
 
+## Screenshots
+
+Gesprächsansicht und getrennte Untertitelstile (englische Oberfläche, Erfassung gestoppt).
+
+![Voxora — Conversation](docs/screenshots/conversation.png)
+
+<details>
+<summary>Unabhängige Darstellungseinstellungen für beide Untertitelfenster.</summary>
+
+![Voxora — Appearance](docs/screenshots/appearance.png)
+
+</details>
+
 ## Funktionen
 
 - Zwei unabhängige Audiokanäle: Discord/Desktop-Ausgabe und Mikrofon.
@@ -44,7 +57,7 @@ Die Oberfläche verwendet eine lokale WebView2-Seite. Windows, WebView2 und Drit
 
 ## Quellcode und Komponenten
 
-Anweisungen zum Start aus dem Quellcode finden Sie im [englischen Handbuch](README.md#run-from-source), zum Launcher in [BUILD.md](BUILD.md). Die EXE allein ist nicht eigenständig: Sie startet die danebenliegende portable Python-Laufzeit. Komponenten und Bedingungen stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Für Voxora wurde noch keine übergreifende Lizenz gewählt; öffentlich sichtbarer Quellcode allein ist keine Open-Source-Lizenz.
+Anweisungen zum Start aus dem Quellcode finden Sie im [englischen Handbuch](README.md#run-from-source), zum Launcher in [BUILD.md](BUILD.md). Die EXE allein ist nicht eigenständig: Sie startet die danebenliegende portable Python-Laufzeit. Komponenten und Bedingungen stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Voxora darf gemäß der [Voxora Free-Use License](LICENSE) kostenlos genutzt werden. Änderungen am Voxora-spezifischen Code und dessen Weiterverteilung benötigen die schriftliche Zustimmung von SaruTeki, vorbehaltlich gesetzlicher Rechte und der GitHub-Bedingungen. Einstellungen und die in der Anwendung angebotene Anpassung der Darstellung bleiben erlaubt. Drittanbieterkomponenten behalten ihre eigenen Lizenzen. Dies ist keine Open-Source-Lizenz.
 
 ## Fehler melden
 

@@ -4,6 +4,19 @@
 
 Free, offline voice transcription and translation for Windows and Discord, with customizable live subtitles.
 
+## Screenshots
+
+Conversation and independent subtitle styles (English interface, capture stopped).
+
+![Voxora — Conversation](docs/screenshots/conversation.png)
+
+<details>
+<summary>Independent appearance settings for both subtitle windows.</summary>
+
+![Voxora — Appearance](docs/screenshots/appearance.png)
+
+</details>
+
 ## Features
 
 - Two independent audio channels: desktop/Discord output and your microphone.
@@ -69,7 +82,7 @@ The C# launcher starts the adjacent portable Python runtime; the EXE alone is no
 
 ## Components and licensing
 
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Third-party software and model licenses remain applicable. No project-wide license has been selected for Voxora yet; public source visibility alone does not grant an open-source license.
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Third-party software and model licenses remain applicable. Voxora is free to use under the [Voxora Free-Use License](LICENSE). Modifying Voxora-specific code or redistributing it requires written permission from SaruTeki, subject to statutory rights and GitHub terms. Built-in settings and appearance customization remain permitted. Third-party components retain their own licenses. This is not an open-source license.
 
 ## Feedback
 

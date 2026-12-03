@@ -16,3 +16,5 @@ Voxora uses third-party software and models. This document identifies major comp
 | Microsoft Edge WebView2 | Installed system rendering runtime | https://developer.microsoft.com/microsoft-edge/webview2/ |
 
 See `requirements-lock.txt` for exact installed Python package versions. NVIDIA and Microsoft components have their own terms. Individual translation model packages may have distinct licenses and attribution requirements; inspect their retained metadata before reuse. No single Voxora license overrides upstream terms.
+
+The [Voxora Free-Use License](LICENSE) applies only to Voxora-specific material within its scope. It does not replace or restrict third-party licenses.

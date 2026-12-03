@@ -1,0 +1,51 @@
+Voxora Free-Use License 1.0
+Copyright (c) 2026 SaruTeki. All rights reserved except as expressly granted below.
+
+1. Scope
+This license applies to the Voxora-specific source code, interface and original
+assets in this repository and the official Voxora releases, only to the extent
+that SaruTeki holds the applicable rights. It is a proprietary free-use license,
+not an open-source license.
+
+2. Free use
+You may download, install, run and use an unmodified official copy of Voxora
+free of charge. You may compile the unmodified Voxora source for your own use
+and make copies reasonably necessary for installation and personal backup.
+You may change settings, profiles and appearance using the options supplied
+by the application. You retain your rights in your audio, transcripts and exports.
+
+3. Changes and redistribution require permission
+Except as permitted by applicable law or separately authorized in writing by
+SaruTeki, this license does not permit modification of Voxora-specific code or
+assets, creation or distribution of derivative versions, redistribution of
+Voxora or its source code, sublicensing, or selling copies. Share a link to the
+official repository or releases instead of reuploading the files. Contact
+SaruTeki through the official GitHub profile to request written permission.
+
+4. GitHub and statutory rights
+Nothing in this license limits rights granted under GitHub's applicable terms
+for viewing or forking public repositories on GitHub, or rights and exceptions
+that cannot be excluded under applicable law. A GitHub fork does not itself
+grant additional permission to modify or redistribute Voxora outside those rights.
+
+5. Third-party components
+Third-party libraries, runtimes, models, data and assets are excluded from this
+license and remain governed by their own licenses and terms. This license does
+not restrict rights granted by those third-party licenses or grant rights that
+SaruTeki does not hold. Preserve their applicable notices. See
+THIRD_PARTY_NOTICES.md and the components' own license and metadata files.
+
+6. No warranty
+To the extent permitted by applicable law, Voxora is provided "AS IS", without
+warranties of any kind, express or implied, including merchantability, fitness
+for a particular purpose and noninfringement. Recognition and translation may
+be inaccurate or incomplete. No availability, accuracy or performance guarantee
+is made.
+
+7. Liability
+To the extent permitted by applicable law, the copyright holder is not liable
+for claims, damages or other liability arising from the software or its use.
+This clause does not exclude liability that cannot lawfully be excluded.
+
+Official repository: https://github.com/SaruTeki/Voxora
+Permission requests: https://github.com/SaruTeki
