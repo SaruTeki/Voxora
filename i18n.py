@@ -233,3 +233,47 @@ def translate_ui(text,locale='fr'):
     if re.search(r'Invalid (input|output) device|Error opening|Device unavailable|Invalid sample rate|Unanticipated host error',text,re.I):return _translate_static('Périphérique audio indisponible. Vérifiez le microphone ou la sortie sélectionnée.',locale)
     if re.search(r'Permission denied|Access is denied|Accès refusé',text,re.I):return _translate_static('Impossible d’enregistrer le fichier. Vérifiez le dossier et les droits d’accès.',locale)
     return text
+
+_SETUP_ROWS = r"""
+Bienvenue dans Voxora|Welcome to Voxora|Willkommen bei Voxora|Bienvenido a Voxora
+Assistant de démarrage|Setup assistant|Einrichtungsassistent|Asistente de configuración
+Plus tard|Later|Später|Más tarde
+Langues|Languages|Sprachen|Idiomas
+Tester le son|Test audio|Audio testen|Probar el audio
+Réglage conseillé|Recommended settings|Empfohlene Einstellungen|Ajustes recomendados
+Télécharger et terminer|Download and finish|Herunterladen und abschließen|Descargar y finalizar
+Choisissez les deux directions de votre conversation.|Choose both directions of your conversation.|Wähle beide Richtungen deines Gesprächs.|Elige las dos direcciones de tu conversación.
+Automatique prépare le français, l’anglais, l’allemand et l’espagnol. Les autres langues se préparent une par une.|Automatic prepares French, English, German and Spanish. Prepare other languages individually.|Automatisch bereitet Französisch, Englisch, Deutsch und Spanisch vor. Weitere Sprachen einzeln vorbereiten.|Automático prepara francés, inglés, alemán y español. Prepara los demás idiomas individualmente.
+Au début du test, restez silencieux pendant 2 secondes. Puis parlez ou jouez du son dans Discord. Le test ne sauvegarde aucun son.|Stay silent for the first 2 seconds, then speak or play audio in Discord. The test does not save audio.|Bleibe zuerst 2 Sekunden still, sprich dann oder spiele Audio in Discord ab. Der Test speichert kein Audio.|Guarda silencio los primeros 2 segundos y luego habla o reproduce audio en Discord. La prueba no guarda audio.
+NVIDIA détectée : accélération GPU et modèle small.|NVIDIA detected: GPU acceleration and the small model.|NVIDIA erkannt: GPU-Beschleunigung und Modell small.|NVIDIA detectada: aceleración GPU y modelo small.
+Mode processeur : modèle base pour limiter la charge.|CPU mode: the base model to reduce processing load.|CPU-Modus: Modell base für geringere Last.|Modo CPU: modelo base para reducir la carga.
+Appliquer le réglage conseillé|Apply recommended settings|Empfohlene Einstellungen anwenden|Aplicar ajustes recomendados
+Vous pourrez modifier ces réglages dans Modèles.|You can change these settings in Models.|Diese Einstellungen können unter Modelle geändert werden.|Puedes cambiar estos ajustes en Modelos.
+Seuls les modèles manquants pour vos choix seront téléchargés. Une connexion est nécessaire ici ; ensuite vous pourrez utiliser Voxora hors ligne.|Only missing models for your choices will be downloaded. Internet is needed here; afterwards you can use Voxora offline.|Nur fehlende Modelle für deine Auswahl werden geladen. Dafür ist Internet nötig; danach funktioniert Voxora offline.|Solo se descargarán los modelos que falten para tus opciones. Aquí se necesita internet; después puedes usar Voxora sin conexión.
+Télécharger / reprendre|Download / resume|Herunterladen / fortsetzen|Descargar / reanudar
+Mettre en pause|Pause|Pausieren|Pausar
+Terminer|Finish|Abschließen|Finalizar
+Suivant|Next|Weiter|Siguiente
+Retour|Back|Zurück|Atrás
+Prêt|Ready|Bereit|Listo
+Modèles manquants|Missing models|Fehlende Modelle|Modelos ausentes
+Des modèles manquent. Ouvrez l’assistant pour les télécharger.|Some models are missing. Open the setup assistant to download them.|Einige Modelle fehlen. Öffne den Assistenten zum Herunterladen.|Faltan modelos. Abre el asistente para descargarlos.
+Testez le microphone et le son de Discord avant de terminer.|Test the microphone and Discord audio before finishing.|Teste Mikrofon und Discord-Audio vor dem Abschluss.|Prueba el micrófono y el audio de Discord antes de finalizar.
+Attendez la fin du test audio.|Wait for the audio test to finish.|Warte bis zum Ende des Audiotests.|Espera a que termine la prueba de audio.
+Arrêtez les deux écoutes avant de tester le son.|Stop both channels before testing audio.|Stoppe beide Kanäle vor dem Audiotest.|Detén ambos canales antes de probar el audio.
+Silence puis parole|Silence, then speech|Stille, dann Sprache|Silencio y luego voz
+Restez silencieux…|Stay silent…|Bitte still bleiben…|Guarda silencio…
+Parlez ou jouez du son dans Discord…|Speak or play audio in Discord…|Sprich oder spiele Audio in Discord ab…|Habla o reproduce audio en Discord…
+Son détecté.|Audio detected.|Audio erkannt.|Audio detectado.
+Aucun son détecté. Vérifiez le périphérique et recommencez.|No audio detected. Check the device and try again.|Kein Audio erkannt. Gerät prüfen und erneut versuchen.|No se ha detectado audio. Revisa el dispositivo e inténtalo de nuevo.
+Téléchargement en pause. Relancez pour reprendre.|Download paused. Start again to resume.|Download pausiert. Zum Fortsetzen erneut starten.|Descarga pausada. Inicia de nuevo para reanudar.
+Téléchargement interrompu. Relancez pour reprendre.|Download interrupted. Start again to resume.|Download unterbrochen. Zum Fortsetzen erneut starten.|Descarga interrumpida. Inicia de nuevo para reanudar.
+Traduction momentanément indisponible. Écoute maintenue.|Translation temporarily unavailable. Listening continues.|Übersetzung vorübergehend nicht verfügbar. Aufnahme läuft weiter.|Traducción temporalmente no disponible. La escucha continúa.
+Les modèles se téléchargent selon vos choix. Les plus grands demandent davantage de mémoire et de temps.|Models are downloaded for your choices. Larger models need more memory and time.|Modelle werden für deine Auswahl geladen. Größere Modelle benötigen mehr Speicher und Zeit.|Los modelos se descargan según tus opciones. Los más grandes necesitan más memoria y tiempo.
+"""
+for _row in _SETUP_ROWS.strip().splitlines():
+    _parts=_row.split('|');TRANSLATIONS[_parts[0]]=dict(zip(('en','de','es'),_parts[1:]))
+
+TRANSLATIONS['Test audio indisponible. Vérifiez le périphérique.']={'en':'Audio test unavailable. Check the device.','de':'Audiotest nicht verfügbar. Gerät prüfen.','es':'Prueba de audio no disponible. Revisa el dispositivo.'}
+
+TRANSLATIONS['Téléchargement du modèle auxiliaire…']={'en':'Downloading auxiliary model…','de':'Hilfsmodell wird heruntergeladen…','es':'Descargando modelo auxiliar…'}

@@ -30,14 +30,27 @@ Voxora erfasst die gesamte ausgewählte Audioausgabe, einschließlich anderer An
 
 ## Download und Installation
 
-Laden Sie unter [Releases](https://github.com/SaruTeki/Voxora/releases) beide Dateien derselben Version herunter:
+### Empfohlen: ein Setup-Programm
 
-1. `Voxora-1.4.0-App-Windows.zip`
-2. `Voxora-1.4.0-Models.zip`
+Lade **[Voxora-1.5.0-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.0/Voxora-1.5.0-Setup.exe)** unter [Releases](https://github.com/SaruTeki/Voxora/releases) herunter.
 
-Entpacken Sie beide ZIP-Dateien in denselben Zielordner und führen Sie die enthaltenen `Voxora`-Ordner zusammen. `Voxora.exe`, `desktop.py`, `python/` und `models/` müssen gemeinsam im Ordner `Voxora` liegen. Starten Sie `Voxora.exe` und behalten Sie alle Dateien bei. Beide ZIPs sind eigenständige Archive, keine nummerierten Teile.
+1. Starte Setup. Es lädt die Anwendung und installiert sie ohne Administratorrechte für dein Windows-Konto. Falls WebView2 fehlt, wird die offizielle Microsoft-Komponente nach Signaturprüfung installiert.
+2. Öffne Voxora und wähle beide Übersetzungsrichtungen im Assistenten.
+3. Teste Mikrofon und Discord-Ausgabe: zuerst zwei Sekunden still bleiben, dann sprechen oder Audio abspielen. Es wird kein Audio gespeichert.
+4. Übernimm die Empfehlung (NVIDIA + Small oder CPU + Base) und lade nur fehlende Modelle für deine Auswahl.
+5. Schließe den Assistenten nach erfolgreichen Audio- und Modellprüfungen ab. Er bleibt über das Menü erreichbar; „Später“ erlaubt die manuelle Einrichtung.
 
-Voraussetzungen: Windows 10/11 (64 Bit), Microsoft Edge WebView2 und genügend Speicherplatz für die entpackten Dateien. Für den GPU-Modus sind eine kompatible NVIDIA-Karte und ein passender Treiber nötig. Wählen Sie sonst CPU-Verarbeitung; Geschwindigkeit und Verzögerung hängen vom Rechner ab.
+Unterbrochene Anwendungsdownloads werden fortgesetzt. Übersetzungsmodelle unterstützen Pause/Fortsetzen; Sprachmodelle nutzen den fortsetzbaren Hugging-Face-Cache. Starte unterbrochene Downloads erneut. Automatisch bereitet Französisch, Englisch, Deutsch und Spanisch vor; eine feste Ausgangssprache beschränkt Downloads auf die benötigten Richtungen. Manche Übersetzungen verwenden Englisch als Zwischensprache.
+
+Die Setup-EXE ist klein, lädt aber etwa **1,75 GB** für die Anwendung und danach die ausgewählten Modelle. Mehrere GB freier Speicher sind nötig. Internet ist für Downloads erforderlich; danach funktionieren Erkennung und Übersetzung offline.
+
+### Manuelle / portable Installation
+
+Entpacke `Voxora-1.5.0-App-Windows.zip` vollständig und starte `Voxora.exe`. Bereite Modelle im Assistenten vor oder verwende einen kompatiblen `models/`-Ordner. Das optionale [Modellpaket 1.4.0](https://github.com/SaruTeki/Voxora/releases/download/v1.4.0/Voxora-1.4.0-Models.zip) bleibt kompatibel: seinen Ordner `Voxora/models/` in die portable Installation übernehmen.
+
+Die installierte Version speichert Einstellungen und Modelle in `%LOCALAPPDATA%/Voxora`, die portable Version neben der Anwendung. Alle portablen Dateien zusammen behalten. `data-location.txt` nicht aus einer installierten Version in eine portable kopieren.
+
+Voraussetzungen: Windows 10/11 (64 Bit), Microsoft Edge WebView2 und genügend Speicherplatz. Eine kompatible NVIDIA-Karte mit Treiber ist optional; CPU-Modus ist verfügbar. Leistung und Qualität hängen von Rechner, Modell und Audio ab.
 
 ## Verwendung
 
@@ -47,7 +60,7 @@ Voraussetzungen: Windows 10/11 (64 Bit), Microsoft Edge WebView2 und genügend S
 4. Öffnen Sie die Untertitelfenster und passen Sie deren Darstellung getrennt an.
 5. Exportieren Sie die Verläufe über den jeweiligen Exportknopf.
 
-Die enthaltenen Modelle ermöglichen Offline-Nutzung. Zum Herunterladen fehlender Modelle über „Modelle vorbereiten“ ist Internet nötig. Weitere angebotene Sprachen benötigen kompatible Modelle. Die automatische Spracherkennung kann bei kurzen Sätzen oder Hintergrundgeräuschen Fehler machen; eine feste Ausgangssprache ist oft zuverlässiger. Erkennung und Übersetzung können Fehler enthalten und benötigen Verarbeitungszeit.
+Vorbereitete Modelle ermöglichen Offline-Nutzung. Zum Herunterladen fehlender Modelle über „Modelle vorbereiten“ ist Internet nötig. Weitere angebotene Sprachen benötigen kompatible Modelle. Die automatische Spracherkennung kann bei kurzen Sätzen oder Hintergrundgeräuschen Fehler machen; eine feste Ausgangssprache ist oft zuverlässiger. Erkennung und Übersetzung können Fehler enthalten und benötigen Verarbeitungszeit.
 
 ## Datenschutz
 

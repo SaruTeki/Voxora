@@ -115,6 +115,7 @@ class App:
 
     def run(self,c,device):
         from streaming import SpeechBuffer,enqueue_latest
+        from recognition import reliable_text,clean_text
         audio_queue=queue.Queue(maxsize=1)
         def capture():
             stream=None
@@ -156,21 +157,31 @@ class App:
                 language=LANGS[c['source']] if LANGS[c['source']]!='auto' else detected
                 with runtime.MODEL_LOCK:
                     segments,info=model.transcribe(audio,language=language,beam_size=1,temperature=0,vad_filter=True,condition_on_previous_text=False)
-                    original=' '.join(s.text.strip() for s in segments).strip()
-                if not original:continue
+                    original=reliable_text(list(segments))
+                if not original:
+                    if chunk.final and last_result and last_final!=utterance:
+                        self.events.put(('commit',last_result));last_final=utterance
+                    continue
                 if LANGS[c['source']]=='auto' and info.language not in allowed:
                     # A short/noisy French phrase can be detected as e.g. Polish.
                     # Wait for the next preview instead of stopping both channels.
                     self.events.put(('notice','Langue incertaine : passage ignoré, écoute maintenue.'))
                     continue
+                if LANGS[c['source']]=='auto' and info.language_probability<.45:
+                    self.events.put(('notice','Langue incertaine : passage ignoré, écoute maintenue.'));continue
                 if LANGS[c['source']]=='auto' and info.language_probability>=0.6:detected=info.language
                 if original==previous_text and last_result:
                     result=last_result
                 else:
-                    translated=runtime.translate(original,info.language,LANGS[c['target']])
+                    try:translated=clean_text(runtime.translate(original,info.language,LANGS[c['target']]))
+                    except Exception:
+                        self.events.put(('notice','Traduction momentanément indisponible. Écoute maintenue.'));continue
+                    if not translated:continue
                     result=(original,translated,info.language,round(time.monotonic()-started,2))
                     previous_text=original;last_result=result
                 if self.stop.is_set():break
+                if not chunk.final and result==getattr(self,'_displayed_result',None):continue
+                self._displayed_result=result
                 self.events.put(('subtitle' if chunk.final else 'partial',result))
                 if chunk.final:last_final=utterance
         except Exception as e:self.events.put(('error',str(e)))

@@ -5,14 +5,19 @@ using System.Windows.Forms;
 using System.Reflection;
 [assembly: AssemblyTitle("Voxora")]
 [assembly: AssemblyDescription("Sous-titres vocaux locaux multilingues")]
-[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
 class Launcher {
  [STAThread] static void Main() {
   string folder=AppDomain.CurrentDomain.BaseDirectory;
   string python=Path.Combine(folder,"python","python.exe");
   string script=Path.Combine(folder,"desktop.py");
   if(!File.Exists(python)||!File.Exists(script)) { MessageBox.Show("Extrayez tout le ZIP avant d'ouvrir Voxora.exe. Conservez les dossiers python et models avec l'application.","Voxora"); return; }
-  try { Process.Start(new ProcessStartInfo(python,"-X utf8 \""+script+"\""){WorkingDirectory=folder,UseShellExecute=false,CreateNoWindow=true}); }
+  try {
+   var start=new ProcessStartInfo(python,"-X utf8 \""+script+"\""){WorkingDirectory=folder,UseShellExecute=false,CreateNoWindow=true};
+   string location=Path.Combine(folder,"data-location.txt");
+   if(File.Exists(location)) start.EnvironmentVariables["VOXORA_DATA_DIR"]=File.ReadAllText(location).Trim();
+   Process.Start(start);
+  }
   catch(Exception e) { MessageBox.Show(e.Message,"Voxora"); }
  }
 }

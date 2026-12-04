@@ -9,3 +9,7 @@ csc /target:winexe /reference:System.Windows.Forms.dll /win32icon:icon.ico /out:
 ```
 
 Before distributing, remove settings.json, profiles.json, caches, locks, logs and exported transcripts. Retain the Python package license notices and model metadata. Validate both audio channels, separate exports, and archive integrity. Publish application and model archives separately, each below 2 GiB.
+
+## Online setup bootstrapper (1.5+)
+
+`Installer.cs` is a Windows .NET Framework GUI bootstrapper. Compile with references to System.Windows.Forms, System.Drawing, System.Net.Http, System.IO.Compression, System.IO.Compression.FileSystem and Microsoft.CSharp. Build the runtime-only ZIP first, set its SHA-256 in `PayloadHash`, and use the matching Release URL in `PayloadUrl` before compiling. Do not include Installer.cs inside that payload (this avoids a circular hash). The compiled setup verifies the full payload before installation. It verifies Microsoft's Authenticode signature on the official WebView2 bootstrapper before running it if required. The application stores installed settings/models separately in LocalAppData/Voxora.

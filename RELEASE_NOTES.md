@@ -1,11 +1,27 @@
-# Voxora 1.4.0 for Windows
+# Voxora 1.5.0 for Windows
 
-New local interface with smooth rounded controls, independent subtitle-window styling, separate conversation histories and exports, and four interface languages. Includes a startup retry and visible loading screen.
+## Recommended download
 
-Download **both App-Windows.zip and Models.zip**, then extract both into the same folder and merge the Voxora folders. Run Voxora.exe. Windows 10/11 64-bit and Edge WebView2 required. Select CPU if NVIDIA mode is unavailable. Included speech/translation models work offline; downloading additional models requires internet.
+Download **Voxora-1.5.0-Setup.exe** and run it. Setup downloads the application runtime, installs WebView2 if missing (verified Microsoft signature), and creates shortcuts for your Windows account. Open Voxora to choose languages, test microphone/desktop audio, apply recommended GPU/CPU settings and download only the missing models. Download interruptions can be resumed.
 
-Application settings, profiles and personal histories are excluded from this public distribution. Speech recognition and translation may contain errors. These downloads are portable folders, not an installer and not a standalone EXE.
+The Setup EXE is small, but the runtime download is approximately 1.75 GB, followed by selected models. An internet connection and several GB of free disk space are required initially. Recognition and translation work offline after model preparation. Windows 10/11 64-bit required; NVIDIA GPU optional.
+
+## Improvements
+
+- Filters low-confidence silence/noise results and decoder repetition loops, while preserving ordinary intentional repetition.
+- Finalizes the previous valid preview when the final recognition result is empty.
+- A translation failure no longer stops both listening channels.
+- Checks missing speech and translation models before listening; clear messages lead to the setup assistant.
+- Four-step first-launch assistant, also available from the sidebar, in French, English, German and Spanish.
+- Audio tests use levels only and do not save audio. CPU recommendation uses Base; compatible NVIDIA GPUs use Small.
+- Resumable translation downloads, pause/retry controls, validated archives, and persistent user data outside installed version folders.
+
+## Manual installation
+
+Advanced users can extract **Voxora-1.5.0-App-Windows.zip** and prepare models in the assistant. Existing compatible models can be reused. The optional [1.4.0 model pack](https://github.com/SaruTeki/Voxora/releases/download/v1.4.0/Voxora-1.4.0-Models.zip) is still compatible with the portable application.
+
+Source code archives alone do not include Python or models. Speech recognition and translation can still contain errors; performance depends on your hardware and audio.
 
 ## License
 
-Voxora is free to use under the [Voxora Free-Use License](https://github.com/SaruTeki/Voxora/blob/main/LICENSE). Modification of Voxora-specific code and redistribution require written permission from SaruTeki, subject to applicable law and GitHub terms. Built-in settings and appearance customization remain permitted. Third-party components retain their own licenses. See the attached `LICENSE.txt`.
+Free use under the [Voxora Free-Use License](https://github.com/SaruTeki/Voxora/blob/main/LICENSE). Modification of Voxora-specific code and redistribution require written permission from SaruTeki, subject to applicable law and GitHub terms. Built-in customization remains permitted. Third-party components retain their own licenses. See LICENSE.txt.

@@ -10,3 +10,5 @@
 .color-square,.hue{height:120px}
 .preview-box{margin-top:14px;padding:12px}
 .preview-text{min-height:50px}
+
+#setup-guide{z-index:6000}.guide-dialog{width:min(980px,94vw);max-height:92vh;overflow:auto;background:#1b1d2b;border:1px solid #56516a;border-radius:20px;padding:28px;box-shadow:0 20px 100px #0009}.guide-columns{display:grid;grid-template-columns:1fr 1fr;gap:20px}.guide-columns .settings-card{display:flex;flex-direction:column;gap:15px}.guide-footer{display:flex;justify-content:space-between;margin-top:22px}#guide-steps{display:flex;gap:12px;margin:20px 0 28px;color:#b9b5cb;font-size:14px}#guide-steps span{padding:10px;border-bottom:2px solid #3a3748}#guide-steps .selected{color:#d8b8ff;border-color:#bf9cf3}#guide-content{min-height:300px}#guide-content progress,#guide-content meter{width:100%;height:18px;margin:16px 0}#guide-content pre{white-space:pre-wrap;overflow-wrap:anywhere}#guide-content .settings-card{margin-top:16px}#alert{z-index:7000}

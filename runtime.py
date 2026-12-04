@@ -1,5 +1,7 @@
 import os, pathlib, sys, threading
-ROOT = pathlib.Path(__file__).resolve().parent
+APP_ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(os.environ.get('VOXORA_DATA_DIR',str(APP_ROOT)))
+ROOT.mkdir(parents=True,exist_ok=True)
 os.environ['XDG_DATA_HOME'] = str(ROOT / 'models' / 'data')
 os.environ['XDG_CONFIG_HOME'] = str(ROOT / 'models' / 'config')
 os.environ['XDG_CACHE_HOME'] = str(ROOT / 'models' / 'cache')
@@ -14,7 +16,7 @@ DLL_HANDLES = []
 TRANSLATION_LOCK = threading.RLock()
 WARMED_PAIRS = set()
 MODEL_LOCK = threading.RLock()
-for p in (ROOT / 'python' / 'Lib' / 'site-packages' / 'nvidia').glob('*/bin'):
+for p in (APP_ROOT / 'python' / 'Lib' / 'site-packages' / 'nvidia').glob('*/bin'):
     os.environ['PATH'] = str(p) + os.pathsep + os.environ['PATH']
     DLL_HANDLES.append(os.add_dll_directory(str(p)))
 
@@ -23,36 +25,37 @@ def whisper_model(size='small', device='cuda', offline=True):
     return WhisperModel(size, device=device, compute_type='float16' if device == 'cuda' else 'int8',
                         download_root=str(ROOT / 'models' / 'whisper'), local_files_only=offline)
 
-def install_languages(source, target, progress=print):
+def install_languages(source, target, progress=print, cancel=None, transfer=None):
     import argostranslate.package as package
-    installed = {(p.from_code, p.to_code) for p in package.get_installed_packages()}
-    if source == target:
-        return
+    from downloads import download,install_argos,validate_zip
+    from model_manager import installed_pairs,translation_route
+    installed=installed_pairs()
+    if translation_route(source,target,installed) is not None:return
     package.update_package_index()
-    available = package.get_available_packages()
-    pairs = [(source, target)] if any(p.from_code == source and p.to_code == target for p in available) else [(source, 'en'), ('en', target)]
-    for a, b in pairs:
-        if a == b or (a,b) in installed:
-            continue
-        if (a,b) == ('es','en'):
-            # Argos es_en 1.9 produces repetitive output (upstream issue #504).
-            import requests
-            path = ROOT / 'models' / 'translate-es_en-1_0.argosmodel'
-            progress('Téléchargement du modèle espagnol compatible…')
-            response = requests.get('https://argos-net.com/v1/translate-es_en-1_0.argosmodel', timeout=180)
-            response.raise_for_status()
-            path.write_bytes(response.content)
-            package.install_from_path(path)
-            continue
-        p = next((p for p in available if p.from_code == a and p.to_code == b), None)
-        if p is None:
-            raise RuntimeError(f'Aucun modèle de traduction disponible : {a} → {b}')
+    available=package.get_available_packages()
+    options={(p.from_code,p.to_code):p for p in available}
+    route=translation_route(source,target,installed|set(options))
+    if route is None:raise RuntimeError(f'Aucun modèle de traduction disponible : {source} → {target}')
+    for a,b in route:
+        if (a,b) in installed:continue
+        item=options[(a,b)]
+        url='https://argos-net.com/v1/translate-es_en-1_0.argosmodel' if (a,b)==('es','en') else item.links[0]
         progress(f'Téléchargement du modèle {a} → {b}…')
-        package.install_from_path(p.download())
+        import hashlib
+        path=ROOT/'models'/'downloads'/(hashlib.sha256(url.encode()).hexdigest()[:16]+'.argosmodel')
+        downloaded=download(url,path,progress=transfer or (lambda done,total:None),cancel=cancel)
+        try:install_argos(downloaded,ROOT/'models'/'argos')
+        except Exception:
+            downloaded.unlink(missing_ok=True);raise
+        downloaded.unlink(missing_ok=True)
+        installed.add((a,b))
+    import argostranslate.translate as translator
+    translator.get_installed_languages.cache_clear();WARMED_PAIRS.clear()
 
 def _translate(text, source, target):
     if source == target:
         return text
+    configure_sbd()
     import argostranslate.translate as t
     languages = {l.code: l for l in t.get_installed_languages()}
     if source not in languages or target not in languages:
@@ -68,14 +71,20 @@ def translate(text,source,target):
 
 def supported_sources(target):
     with TRANSLATION_LOCK:
+        configure_sbd()
         import argostranslate.translate as translation
         languages={l.code:l for l in translation.get_installed_languages()}
         if target not in languages:return {target}
         return {code for code,language in languages.items() if code==target or language.get_translation(languages[target]) is not None}
 
+def configure_sbd():
+    import argostranslate.sbd,minisbd.models
+    minisbd.models.cache_dir=str(ROOT/'models'/'data'/'argos-translate'/'minisbd')
+
 def warm_translations(source,target):
     """Pay import/model loading costs before opening the audio stream."""
     with TRANSLATION_LOCK:
+        configure_sbd()
         import argostranslate.translate as translation
         languages={l.code:l for l in translation.get_installed_languages()}
         sources=[source] if source!='auto' else list(languages)

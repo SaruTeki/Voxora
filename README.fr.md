@@ -30,14 +30,27 @@ Voxora capture toute la sortie audio sélectionnée, y compris les autres applic
 
 ## Téléchargement et installation
 
-Dans [Releases](https://github.com/SaruTeki/Voxora/releases), téléchargez les deux fichiers de la même version :
+### Installation conseillée : un seul programme
 
-1. `Voxora-1.4.0-App-Windows.zip`
-2. `Voxora-1.4.0-Models.zip`
+Téléchargez **[Voxora-1.5.0-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.0/Voxora-1.5.0-Setup.exe)** depuis [Releases](https://github.com/SaruTeki/Voxora/releases).
 
-Extrayez les deux ZIP dans le même dossier de destination, en fusionnant leurs dossiers `Voxora`. Vous devez obtenir `Voxora.exe`, `desktop.py`, `python/` et `models/` ensemble dans le dossier `Voxora`. Lancez `Voxora.exe` et conservez tous les fichiers. Chaque ZIP s'extrait normalement : ce ne sont pas des parties numérotées d'une archive.
+1. Lancez l’installateur : il télécharge l’application et l’installe pour votre compte Windows, sans droits administrateur. Si WebView2 manque, il installe le composant officiel après vérification de la signature Microsoft.
+2. Ouvrez Voxora et choisissez les deux directions de traduction dans l’assistant.
+3. Testez le micro et le son de Discord : restez silencieux les deux premières secondes, puis parlez ou jouez du son. Aucun son n’est sauvegardé.
+4. Appliquez le réglage conseillé (NVIDIA + Small, ou processeur + Base), puis téléchargez uniquement les modèles manquants pour vos choix.
+5. Terminez après validation des modèles et des deux tests audio. L’assistant reste accessible dans le menu ; « Plus tard » permet de poursuivre manuellement.
 
-Prérequis : Windows 10/11 64 bits, Microsoft Edge WebView2 et assez d'espace disque pour les fichiers extraits. Le mode GPU nécessite une carte NVIDIA et un pilote compatibles. Choisissez le processeur si le GPU n'est pas disponible ; les performances dépendent du PC.
+L’installateur reprend le téléchargement de l’application après une coupure. Les modèles de traduction prennent aussi en charge pause/reprise ; les modèles vocaux utilisent le cache avec reprise de Hugging Face. Relancez un téléchargement interrompu pour le reprendre. Le mode Automatique prépare français, anglais, allemand et espagnol ; une langue source précise limite les téléchargements aux directions nécessaires. Certaines traductions passent par l’anglais.
+
+L’EXE d’installation est léger, mais il télécharge environ **1,75 Go** pour l’application, puis les modèles choisis. Prévoyez plusieurs Go libres. Internet est nécessaire pour télécharger ; la reconnaissance et la traduction fonctionnent ensuite hors ligne.
+
+### Version manuelle / portable
+
+Téléchargez `Voxora-1.5.0-App-Windows.zip`, extrayez-le entièrement puis lancez `Voxora.exe`. Préparez les modèles dans l’assistant ou réutilisez un dossier `models/` compatible. Le [pack de modèles 1.4.0](https://github.com/SaruTeki/Voxora/releases/download/v1.4.0/Voxora-1.4.0-Models.zip) reste compatible : extrayez son dossier `Voxora/models/` dans la version portable pour disposer des quatre langues préparées.
+
+La version installée conserve réglages et modèles dans `%LOCALAPPDATA%/Voxora` ; la version portable les conserve à côté de l’application. Gardez tous ses fichiers ensemble et ne copiez pas `data-location.txt` depuis une version installée vers la version portable.
+
+Prérequis : Windows 10/11 64 bits, Microsoft Edge WebView2 et assez d’espace disque. Une carte NVIDIA et un pilote compatibles sont facultatifs ; le mode processeur est disponible. La vitesse et la qualité dépendent du PC, du modèle et du son.
 
 ## Utilisation
 
@@ -47,7 +60,7 @@ Prérequis : Windows 10/11 64 bits, Microsoft Edge WebView2 et assez d'espace di
 4. Ouvrez les fenêtres de sous-titres et réglez leur style séparément dans Apparence.
 5. Exportez chaque historique avec son propre bouton Exporter.
 
-Les modèles inclus permettent l'utilisation hors ligne. « Préparer les modèles » nécessite internet pour télécharger les modèles manquants. Les autres langues proposées nécessitent des modèles compatibles. La détection automatique peut se tromper sur des phrases courtes ou dans le bruit : choisir une langue source précise améliore la prévisibilité. La reconnaissance et la traduction peuvent contenir des erreurs ; le traitement introduit un délai.
+Les modèles préparés permettent l'utilisation hors ligne. « Préparer les modèles » nécessite internet pour télécharger les modèles manquants. Les autres langues proposées nécessitent des modèles compatibles. La détection automatique peut se tromper sur des phrases courtes ou dans le bruit : choisir une langue source précise améliore la prévisibilité. La reconnaissance et la traduction peuvent contenir des erreurs ; le traitement introduit un délai.
 
 ## Confidentialité
 

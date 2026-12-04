@@ -24,31 +24,34 @@ Conversation and independent subtitle styles (English interface, capture stopped
 - Side-by-side conversation histories and separate TXT/JSON exports.
 - Local speech recognition with faster-whisper and local translation with Argos Translate.
 - French, English, German and Spanish interface languages.
-- Prepared translation models for French, English, German and Spanish. Additional language choices require compatible models.
+- Translation models for French, English, German and Spanish can be prepared on demand. Additional languages require compatible models.
 - NVIDIA GPU acceleration, with a CPU option.
 
 Voxora captures the selected Windows audio output, including other applications using that output. It does not isolate Discord users or identify individual speakers. Microphone and desktop subtitles can run independently. To show your translated speech to a friend, share the **Voxora — My voice** window in Discord or OBS yourself.
 
 ## Download and install (Windows)
 
-Open [Releases](https://github.com/SaruTeki/Voxora/releases) and download both files for the same version:
+### Recommended: one setup program
 
-1. `Voxora-1.4.0-App-Windows.zip`
-2. `Voxora-1.4.0-Models.zip`
+Download **[Voxora-1.5.0-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.0/Voxora-1.5.0-Setup.exe)** from [Releases](https://github.com/SaruTeki/Voxora/releases).
 
-Extract **both ZIPs into the same destination folder**, merging their `Voxora` folders. The result must contain:
+1. Run the setup program. It downloads the Windows application and installs it for your Windows account, without requiring administrator rights. It installs Microsoft's WebView2 Runtime if needed, after verifying the Microsoft signature.
+2. Open Voxora. Choose the languages for desktop audio and your microphone in the setup assistant.
+3. Test both audio devices: stay silent for the first two seconds, then speak or play Discord audio. Tests do not save audio.
+4. Apply the suggested settings (NVIDIA + Small, or CPU + Base), then download only the missing models for your selected directions.
+5. Finish the assistant when both models and audio tests are ready. You can reopen it from the sidebar, or choose Later and continue setting up manually.
 
-```text
-Voxora/
-  Voxora.exe
-  desktop.py
-  python/
-  models/
-```
+The setup program resumes its application download after interruption. Translation model downloads also support pause/resume; Whisper downloads use Hugging Face's resumable cache. Retry a failed download to resume. Automatic source language prepares French, English, German and Spanish; a specific source downloads only the translation directions needed. Some translations use English as an intermediate language.
 
-Run `Voxora.exe`. Keep all files together. The ZIPs are independent archives, not numbered parts; extract each normally. They are separate to stay within GitHub's per-file Release limit.
+The setup EXE is small, but the application runtime download is approximately **1.75 GB**, followed by the chosen models. Allow several GB of disk space. Downloading additional models needs internet; recognition and translation work offline once prepared.
 
-Requirements: Windows 10/11 64-bit, Microsoft Edge WebView2 Runtime, enough disk space for the extracted runtime and models. For GPU mode, a compatible NVIDIA card and driver are required. Select CPU processing if GPU mode is unavailable. CPU speed and latency depend on your computer.
+### Manual / portable installation
+
+Download `Voxora-1.5.0-App-Windows.zip`, extract it completely, and run `Voxora.exe`. Use the assistant to prepare models. Existing compatible `models/` folders can be reused beside the portable application. The optional [1.4.0 model archive](https://github.com/SaruTeki/Voxora/releases/download/v1.4.0/Voxora-1.4.0-Models.zip) remains compatible: extract its `Voxora/models/` into the portable folder for the four prepackaged languages.
+
+The installed version keeps settings and models in `%LOCALAPPDATA%/Voxora`; the manual portable version keeps them beside the application. Keep all portable files together. Do not copy a `data-location.txt` file from an installed version into a portable folder.
+
+Requirements: Windows 10/11 64-bit, Microsoft Edge WebView2 Runtime, and enough free disk space. A compatible NVIDIA GPU and driver are optional; CPU mode is available. Latency and recognition quality depend on your computer, selected model and audio.
 
 ## First use
 
@@ -58,7 +61,7 @@ Requirements: Windows 10/11 64-bit, Microsoft Edge WebView2 Runtime, enough disk
 4. Open either subtitle window. Customize each one independently in Appearance.
 5. Export each history using its own Export button.
 
-The included models allow offline use. **Prepare models** requires internet when downloading missing models. Automatic language detection can make mistakes on short or noisy speech; select a specific source language for more predictable results. Recognition and translation can contain errors, and subtitles have processing latency.
+Prepared models allow offline use. **Prepare models** requires internet when downloading missing models. Automatic language detection can make mistakes on short or noisy speech; select a specific source language for more predictable results. Recognition and translation can contain errors, and subtitles have processing latency.
 
 ## Privacy
 
