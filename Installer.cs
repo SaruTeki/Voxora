@@ -16,12 +16,12 @@ using Microsoft.Win32;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 [assembly: AssemblyTitle("Voxora Setup")]
-[assembly: AssemblyVersion("1.5.1.0")]
+[assembly: AssemblyVersion("1.5.2.0")]
 class Setup : Form {
- const string Version="1.5.1";
+ const string Version="1.5.2";
  const string PayloadUrl="https://github.com/SaruTeki/Voxora/releases/download/v1.5.0/Voxora-1.5.0-App-Windows.zip";
- const string PatchUrl="https://github.com/SaruTeki/Voxora/releases/download/v1.5.1/Voxora-1.5.1-Patch.zip";
- const string PatchHash="ceef56443e592e365c635f40a69803fc1272b42daa5c54610dab6c785d6ab79c";
+ const string PatchUrl="https://github.com/SaruTeki/Voxora/releases/download/v1.5.2/Voxora-1.5.2-Patch.zip";
+ const string PatchHash="0d3d021f426967de72090a2a9b462103438c9b40901148a8042c4de29cd6f95a";
  const string PayloadHash="18a3ee1f0c78e35561fdf157f4e3c32ac449a26cb253a542e9bae3c2c5369d83";
  Label heading=new Label(),info=new Label(),details=new Label(),subtitle=new Label(),steps=new Label(),storageHeading=new Label(),storageBody=new Label(),footnote=new Label();
  AccentProgress progress=new AccentProgress();Button action=new Button(),pause=new Button();ComboBox locale=new ComboBox();
@@ -232,7 +232,8 @@ class Setup : Form {
    long needed=Math.Max(0,RequiredFreeBytes-Math.Min(cachedBytes,2000000000L));
    if(disk.AvailableFreeSpace<needed)throw new IOException(T("Espace libre insuffisant pour terminer. Go nécessaires : |Not enough free space to finish. GB needed: |Nicht genug Speicher zum Abschluss. Benötigte GB: |Espacio insuficiente para finalizar. GB necesarios: ")+(needed/1000000000.0).ToString("0.0"));
    await EnsureWebView(cancellation.Token);
-   string previous=Path.Combine(installRoot,"1.5.0");
+   string previous=Path.Combine(installRoot,"1.5.1");
+   if(!Directory.Exists(previous))previous=Path.Combine(installRoot,"1.5.0");
    bool reusable=File.Exists(Path.Combine(previous,"python","python.exe"))&&File.Exists(Path.Combine(previous,"python","Lib","site-packages","faster_whisper","__init__.py"))&&File.Exists(Path.Combine(previous,"python","Lib","site-packages","webview","__init__.py"));
    if(reusable){
     info.Text=T("Mise à jour de votre installation existante…|Updating your existing installation…|Vorhandene Installation wird aktualisiert…|Actualizando la instalación existente…");

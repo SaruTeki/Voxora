@@ -64,7 +64,7 @@ class Desktop:
             return App.load_model(self,size,device)
     def bootstrap(self):
         with self.lock:
-            return dict(config=dict(self.config),languages=list(LANGS),interfaces=list(INTERFACES),devices={c:[d['name'] for d in v] for c,v in self.devices.items()},translations={key:self.t(key) for key in TRANSLATIONS},version='1.5.1',revision=self.revision,recommendation=self.recommendation,models=__import__('model_manager').readiness(self.config))
+            return dict(config=dict(self.config),languages=list(LANGS),interfaces=list(INTERFACES),devices={c:[d['name'] for d in v] for c,v in self.devices.items()},translations={key:self.t(key) for key in TRANSLATIONS},version='1.5.2',revision=self.revision,recommendation=self.recommendation,models=__import__('model_manager').readiness(self.config))
     def setting(self,key,value):
         with self.lock:
             if key in ('device_name','mic_device_name') and any(v['running'] for v in self.test_states.values()):raise RuntimeError('Attendez la fin du test audio.')
@@ -152,6 +152,12 @@ class Desktop:
         import model_manager
         with self.lock:
             return dict(tests={c:dict(v) for c,v in self.test_states.items()},download={**self.preparation,'status':self.t(self.preparation['status'])},models=model_manager.readiness(self.config))
+    def audio_levels(self):
+        # Fast meter path: no model catalogue, disk checks or history serialization.
+        self.drain()
+        with self.lock:
+            return dict(tests={c:dict(v) for c,v in self.test_states.items()},
+                        levels={c:v['level'] if self.active(c) else 0 for c,v in self.states.items()})
     def recommend(self):
         if self.busy:raise RuntimeError('Attendez la fin du téléchargement des modèles.')
         if any(self.active(c) for c in self.states):raise RuntimeError('Arrêtez les deux écoutes avant de changer de modèle.')
@@ -317,6 +323,7 @@ class Bridge:
     def __init__(self,desktop):self._desktop=desktop
     def bootstrap(self):return self._desktop.bootstrap()
     def setup_state(self):return self._desktop.setup_state()
+    def audio_levels(self):return self._desktop.audio_levels()
     def test_audio(self,channel):return self._desktop.test_audio(channel)
     def recommend(self):return self._desktop.recommend()
     def complete_setup(self):return self._desktop.complete_setup()
@@ -338,6 +345,32 @@ class Bridge:
     def window_action(self,action):return self._desktop.window_action(action)
     def error_message(self,message):return self._desktop.error_message(message)
 
+def centered_position(work, width, height):
+    left, top, right, bottom = work
+    return left + max(0, (right-left-width)//2), top + max(0, (bottom-top-height)//2)
+
+def center_native_window(window):
+    # Use final physical pixel bounds, after WebView/Windows applies display scaling.
+    from ctypes import wintypes
+    class MonitorInfo(ctypes.Structure):
+        _fields_=[('cbSize',wintypes.DWORD),('rcMonitor',wintypes.RECT),
+                  ('rcWork',wintypes.RECT),('dwFlags',wintypes.DWORD)]
+    user32=ctypes.WinDLL('user32',use_last_error=True)
+    user32.MonitorFromWindow.argtypes=[wintypes.HWND,wintypes.DWORD]
+    user32.MonitorFromWindow.restype=wintypes.HANDLE
+    user32.GetMonitorInfoW.argtypes=[wintypes.HANDLE,ctypes.POINTER(MonitorInfo)]
+    user32.GetWindowRect.argtypes=[wintypes.HWND,ctypes.POINTER(wintypes.RECT)]
+    user32.SetWindowPos.argtypes=[wintypes.HWND,wintypes.HWND,ctypes.c_int,ctypes.c_int,ctypes.c_int,ctypes.c_int,wintypes.UINT]
+    hwnd=window.native.Handle.ToInt64()
+    bounds=wintypes.RECT();info=MonitorInfo();info.cbSize=ctypes.sizeof(info)
+    monitor=user32.MonitorFromWindow(hwnd,2)
+    if not user32.GetMonitorInfoW(monitor,ctypes.byref(info)) or not user32.GetWindowRect(hwnd,ctypes.byref(bounds)):
+        raise ctypes.WinError(ctypes.get_last_error())
+    work=info.rcWork
+    x,y=centered_position((work.left,work.top,work.right,work.bottom),bounds.right-bounds.left,bounds.bottom-bounds.top)
+    if not user32.SetWindowPos(hwnd,None,x,y,0,0,0x0015):
+        raise ctypes.WinError(ctypes.get_last_error())
+
 def launch():
     import webview,msvcrt
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('Voxora.Local.1')
@@ -347,7 +380,8 @@ def launch():
     api=Desktop()
     html=(runtime.APP_ROOT/'dashboard.html').read_text('utf-8').replace('/*INLINE_CSS*/',(runtime.APP_ROOT/'dashboard.css').read_text('utf-8')).replace('/*INLINE_JS*/',(runtime.APP_ROOT/'dashboard.js').read_text('utf-8')).replace('/*SETUP_JS*/',(runtime.APP_ROOT/'setup.js').read_text('utf-8')).replace('/*MODELS_JS*/',(runtime.APP_ROOT/'models.js').read_text('utf-8'))
     width=min(1560,ctypes.windll.user32.GetSystemMetrics(0)-70);height=min(980,ctypes.windll.user32.GetSystemMetrics(1)-90)
-    api.window=webview.create_window('Voxora',html=html,js_api=Bridge(api),width=width,height=height,x=30,y=25,min_size=(1100,720),frameless=True,easy_drag=False,shadow=True,background_color='#10111b')
+    api.window=webview.create_window('Voxora',html=html,js_api=Bridge(api),width=width,height=height,min_size=(1100,720),frameless=True,easy_drag=False,shadow=True,background_color='#10111b')
+    api.window.events.shown+=lambda: center_native_window(api.window)
     api.window.events.closed+=api.shutdown
     webview.settings['ALLOW_DOWNLOADS']=False;webview.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER']=False
     webview.start(gui='edgechromium',private_mode=True,storage_path=str(runtime.ROOT/'webview-cache'),icon=str(runtime.APP_ROOT/'icon.ico'))

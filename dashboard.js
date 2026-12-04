@@ -27,7 +27,7 @@ function paintStyles(){if(!S)return;$$('[data-channel]').forEach(root=>{let chan
 function renderSettings(){for(let key of ['device_name','mic_device_name'])$$(`[data-key="${key}"]`).forEach(s=>s.innerHTML=options(S.devices[key==='device_name'?'discord':'microphone'],S.config[key],false));$('[data-key="model"]').innerHTML=options(['tiny','base','small','medium','large-v3','turbo'],S.config.model,false);$('[data-key="device"]').innerHTML=['cuda','cpu'].map(v=>`<option value="${v}">${esc(v==='cuda'?t('Carte graphique NVIDIA'):t('Processeur'))}</option>`).join('');bindSettings();$$('[data-value]').forEach(n=>n.textContent=S.config[n.dataset.value])}
 function renderAll(){viewGeneration++;last={discord:null,microphone:null};let current=$('nav button.selected')?.dataset.page||'conversation';translateDOM();$('#locale').innerHTML=options(S.interfaces,S.config.interface_language,false);buildNavigation();panel('discord');panel('microphone');renderSettings();renderInspector();for(let channel of ['discord','microphone']){let root=$('#style-'+channel);root.innerHTML=styleForm(channel);bindStyle(root,channel)}paintStyles();page(current);cursor={discord:0,microphone:0};$('#history-discord').replaceChildren();$('#history-microphone').replaceChildren();if(typeof loadModelCatalog==='function')loadModelCatalog()}
 function appendHistory(target,item){let el=document.createElement('div');el.className='history-entry';let meta=document.createElement('span');meta.textContent=`${item.time} · ${item.original}`;let text=document.createElement('b');text.textContent=item.translation;el.append(meta,text);target.append(el);if(target.children.length>1000)target.firstChild.remove();target.scrollTop=target.scrollHeight}
-async function tick(){let generation=viewGeneration;try{let result=await api('snapshot',cursor);if(result&&generation===viewGeneration){for(let [channel,state]of Object.entries(result.states)){active[channel]=state.active;let panelEl=$('#'+channel+'-panel');$('.channel-status',panelEl).textContent=state.status;let original=$('.original',panelEl),translation=$('.translation',panelEl);if(JSON.stringify(last[channel])!==JSON.stringify(state.last)){last[channel]=state.last;original.textContent=state.last?state.last.original:'';translation.textContent=state.last?state.last.translation:t('Les traductions apparaîtront ici');translation.classList.toggle('empty',!state.last);if(!state.last)translation.style.fontSize='23px'}for(let item of state.history){appendHistory($('.stream-history',panelEl),item);appendHistory($('#history-'+channel),item)}cursor[channel]=state.count;let amplitude=Math.min(1,state.level/.1);$$('.waveform span',panelEl).forEach((bar,i)=>bar.style.height=(5+amplitude*(10+Math.abs(Math.sin(i*1.7+Date.now()/190))*40))+'px');let micButton=$('.mic-controls .primary',panelEl);if(micButton)micButton.disabled=state.active||result.busy}$('.dock .primary').disabled=active.discord||result.busy;for(let alert of result.alerts)showAlert(alert);paintStyles();if(typeof paintModelJob==='function')paintModelJob(result.download,result.busy)}}catch(e){}setTimeout(tick,100)}
+async function tick(){let generation=viewGeneration;try{let result=await api('snapshot',cursor);if(result&&generation===viewGeneration){for(let [channel,state]of Object.entries(result.states)){active[channel]=state.active;let panelEl=$('#'+channel+'-panel');$('.channel-status',panelEl).textContent=state.status;let original=$('.original',panelEl),translation=$('.translation',panelEl);if(JSON.stringify(last[channel])!==JSON.stringify(state.last)){last[channel]=state.last;original.textContent=state.last?state.last.original:'';translation.textContent=state.last?state.last.translation:t('Les traductions apparaîtront ici');translation.classList.toggle('empty',!state.last);if(!state.last)translation.style.fontSize='23px'}for(let item of state.history){appendHistory($('.stream-history',panelEl),item);appendHistory($('#history-'+channel),item)}cursor[channel]=state.count;let micButton=$('.mic-controls .primary',panelEl);if(micButton)micButton.disabled=state.active||result.busy}$('.dock .primary').disabled=active.discord||result.busy;for(let alert of result.alerts)showAlert(alert);paintStyles();if(typeof paintModelJob==='function')paintModelJob(result.download,result.busy)}}catch(e){}setTimeout(tick,100)}
 async function refreshDevices(){let result=await api('refresh_devices');if(result){S=result;renderSettings()}}
 async function saveProfile(){let result=await api('save_profile',$('#profile-name').value);if(result)$('#profile-list').innerHTML=options(result,result.at(-1),false)}
 async function loadProfile(){let result=await api('load_profile',$('#profile-list').value);if(result){S=result;renderAll()}}
@@ -50,3 +50,42 @@ setTimeout(()=>{if(!booted)$('#startup-message').textContent='Voxora · Démarra
 
 
 document.addEventListener('keydown',event=>{if(event.key==='Escape')document.querySelector('#alert').hidden=true});
+
+// Sample audio independently of settings/model work; interpolate on display frames.
+const audioMeters={discord:{target:0,value:0},microphone:{target:0,value:0}};
+let meterSampleAt=0;
+function meterAmplitude(level){return Math.sqrt(Math.min(1,Math.max(0,Number(level)||0)/.1))}
+async function pollAudioMeters(){
+ try{
+  const testing=!$('#setup-guide').hidden&&guideStep===1;
+  if(!document.hidden&&(testing||active.discord||active.microphone)){
+   const sample=await window.pywebview.api.audio_levels();meterSampleAt=performance.now();
+   for(const channel of ['discord','microphone']){
+    const test=sample.tests[channel];
+    audioMeters[channel].target=meterAmplitude(testing?test.level:sample.levels[channel]);
+    const label=$('#test-state-'+channel);if(testing&&label&&label.textContent!==t(test.phase))label.textContent=t(test.phase);
+   }
+  }else for(const meter of Object.values(audioMeters))meter.target=0;
+ }catch(error){for(const meter of Object.values(audioMeters))meter.target=0}
+ setTimeout(pollAudioMeters,40);
+}
+let meterFrameAt=0;
+function animateAudioMeters(now){
+ const dt=Math.min(100,Math.max(0,now-(meterFrameAt||now)));meterFrameAt=now;
+ if(!document.hidden){
+  for(const [channel,meter] of Object.entries(audioMeters)){
+   const target=now-meterSampleAt>300?0:meter.target;
+   meter.value+=(target-meter.value)*(1-Math.exp(-dt/(target>meter.value?45:160)));
+   const value=meter.value<.001?0:meter.value;
+   const fill=$('#test-'+channel+' span');if(fill)fill.style.transform=`scaleX(${value})`;
+   const track=$('#test-'+channel);if(track)track.setAttribute('aria-valuenow',Math.round(value*100));
+   $$('#'+channel+'-panel .waveform span').forEach((bar,i)=>{
+    const height=5+value*(10+Math.abs(Math.sin(i*1.7+now/190))*40);
+    bar.style.transform=`scaleY(${height/55})`;
+   });
+  }
+ }
+ requestAnimationFrame(animateAudioMeters);
+}
+requestAnimationFrame(animateAudioMeters);
+setTimeout(pollAudioMeters,100);

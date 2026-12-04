@@ -1,25 +1,18 @@
-# Voxora 1.5.1 — Choose your models and languages
+# Voxora 1.5.2 — Smoother audio meters
 
-## Download
+Download **Voxora-1.5.2-Setup.exe only**. Setup obtains the required files automatically and preserves your settings and models. Close Voxora before updating and select the same installation folder.
 
-Download **Voxora-1.5.1-Setup.exe only** and run it. Setup automatically obtains the runtime and update files it needs; you do not need the Patch ZIP or Source code archives for normal installation.
+## Fixed
 
-To update 1.5.0, close Voxora and select the same installation folder so Setup can reuse its runtime. Your existing settings and models are kept. New installations download the verified 1.5.0 runtime and then apply the small 1.5.1 update.
+- Voxora now opens centered in the available screen area, accounting for the taskbar and Windows display scaling.
+- Fixed choppy level bars during the microphone and Discord audio tests: levels are now sampled about 25 times per second through a lightweight path, independently of model checks.
+- Smooth frame-based animation with a quick response and a gradual fall. The conversation waveforms use the same animation loop.
+- Stale readings fade to zero and sampling pauses when the window is hidden or no audio is active.
 
-## Changes
+## Correction / Français
 
-- Checkbox-based Models page: select speech models and translation languages independently from conversation settings.
-- Clear installed, missing and incomplete statuses. Installed models are kept and not downloaded again. Both translation directions are prepared automatically via English when necessary.
-- Repeated clicks no longer incorrectly report active listening. Audio tests, stopping audio and model downloads have separate translated messages.
-- Setup assistant appears automatically once and stays accessible from the sidebar.
-- Color-picker handles remain circular at every panel width.
-- Offline vector flags for all 25 language choices, with included third-party license notices.
-- Reviewed interface wording and tooltips in French, English, German and Spanish.
+Correction des barres de niveau audio saccadées lors du test du microphone et du son Discord. Les mesures sont séparées des vérifications des modèles et l'animation des deux canaux est plus fluide. Voxora s’ouvre aussi au centre de l’écran, en tenant compte de la barre des tâches et du zoom Windows. Ces correctifs ont été testés et validés localement.
 
-## Optional manual update
+Includes all 1.5.1 model-selection and interface fixes. Initial downloads require internet; speech recognition and translation run locally after model installation.
 
-Advanced users can extract Voxora-1.5.1-Patch.zip over an existing 1.5.0 application, merging its Voxora directory and replacing application files. The patch excludes personal settings, models and transcripts. It requires the existing runtime and is not a standalone application.
-
-Windows 10/11 64-bit. Initial downloads need internet; recognition and translation work offline once the chosen models are prepared. The setup shows disk-space requirements. Speech recognition and translation can still contain errors.
-
-Free use under the [Voxora Free-Use License](https://github.com/SaruTeki/Voxora/blob/main/LICENSE); third-party components keep their own licenses.
+The Patch ZIP is an optional manual update for existing installations; it is not a standalone application.

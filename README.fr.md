@@ -4,9 +4,11 @@
 
 Sous-titrage et traduction vocale gratuits pour Windows et Discord, utilisables hors ligne une fois les modèles installés.
 
-**Correctif 1.5.1 :** les clics répétés sur le téléchargement des modèles ne signalent plus une écoute active. L’assistant s’affiche automatiquement une seule fois et reste accessible dans le menu. Le repère du sélecteur de couleur reste rond quelle que soit sa largeur. Le setup peut réutiliser le moteur 1.5.0 déjà installé au même endroit ; sinon il télécharge ce moteur vérifié et applique le petit correctif 1.5.1.
+**1.5.2 :** Correction des barres de niveau audio saccadées. Les mesures sont indépendantes des vérifications des modèles, avec une animation plus fluide pour les deux canaux. Voxora s’ouvre désormais au centre de l’écran.
 
-**Téléchargement conseillé : uniquement `Voxora-1.5.1-Setup.exe`.** L’installateur récupère automatiquement le moteur et le correctif nécessaires. Vous n’avez pas besoin de télécharger le ZIP du correctif vous-même.
+**Correctif 1.5.1 :** les clics répétés sur le téléchargement des modèles ne signalent plus une écoute active. L’assistant s’affiche automatiquement une seule fois et reste accessible dans le menu. Le repère du sélecteur de couleur reste rond quelle que soit sa largeur. Le setup peut réutiliser le moteur 1.5.0 déjà installé au même endroit ; sinon il télécharge ce moteur vérifié et applique le petit correctif 1.5.2.
+
+**Téléchargement conseillé : uniquement `Voxora-1.5.2-Setup.exe`.** L’installateur récupère automatiquement le moteur et le correctif nécessaires. Vous n’avez pas besoin de télécharger le ZIP du correctif vous-même.
 
 ## Captures d’écran
 
@@ -38,7 +40,7 @@ Le bouton Parcourir permet de choisir le disque et le dossier d’installation. 
 
 ### Installation conseillée : un seul programme
 
-Téléchargez **[Voxora-1.5.1-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.1/Voxora-1.5.1-Setup.exe)** depuis [Releases](https://github.com/SaruTeki/Voxora/releases).
+Téléchargez **[Voxora-1.5.2-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.2/Voxora-1.5.2-Setup.exe)** depuis [Releases](https://github.com/SaruTeki/Voxora/releases).
 
 1. Lancez l’installateur : il télécharge l’application et l’installe pour votre compte Windows, sans droits administrateur. Si WebView2 manque, il installe le composant officiel après vérification de la signature Microsoft.
 2. Ouvrez Voxora et choisissez les deux directions de traduction dans l’assistant.
@@ -54,7 +56,7 @@ Stockage : environ **3,3 Go** pour l’application, **0,3 à 1,3 Go** pour les m
 
 ### Version manuelle / portable
 
-Pour obtenir la version 1.5.1 manuellement, extrayez d’abord le ZIP de l’application 1.5.0, puis [Voxora-1.5.1-Patch.zip](https://github.com/SaruTeki/Voxora/releases/download/v1.5.1/Voxora-1.5.1-Patch.zip) au même endroit, en fusionnant les dossiers Voxora et en remplaçant les fichiers. Le Setup EXE le fait automatiquement.
+Pour obtenir la version 1.5.2 manuellement, extrayez d’abord le ZIP de l’application 1.5.0, puis [Voxora-1.5.2-Patch.zip](https://github.com/SaruTeki/Voxora/releases/download/v1.5.2/Voxora-1.5.2-Patch.zip) au même endroit, en fusionnant les dossiers Voxora et en remplaçant les fichiers. Le Setup EXE le fait automatiquement.
 
 Téléchargez `Voxora-1.5.0-App-Windows.zip`, extrayez-le entièrement puis lancez `Voxora.exe`. Préparez les modèles dans l’assistant ou réutilisez un dossier `models/` compatible. Le [pack de modèles 1.4.0](https://github.com/SaruTeki/Voxora/releases/download/v1.4.0/Voxora-1.4.0-Models.zip) reste compatible : extrayez son dossier `Voxora/models/` dans la version portable pour disposer des quatre langues préparées.
 
