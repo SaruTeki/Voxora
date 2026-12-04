@@ -190,6 +190,7 @@ class Setup : Form {
  }
  async Task EnsureWebView(CancellationToken cancel){
   if(HasWebView())return;
+  Directory.CreateDirectory(Path.GetDirectoryName(cache));
   info.Text=T("Installation du composant Microsoft WebView2…|Installing Microsoft WebView2…|Microsoft WebView2 wird installiert…|Instalando Microsoft WebView2…");
   string installer=Path.Combine(Path.GetDirectoryName(cache),"MicrosoftEdgeWebview2Setup.exe");
   using(var client=new HttpClient()){client.Timeout=TimeSpan.FromMinutes(2);var data=await client.GetByteArrayAsync("https://go.microsoft.com/fwlink/p/?LinkId=2124703");if(data.Length>20*1024*1024)throw new IOException("Unexpected WebView2 bootstrapper size");File.WriteAllBytes(installer,data);}
