@@ -31,6 +31,8 @@ Voxora captures the selected Windows audio output, including other applications 
 
 ## Download and install (Windows)
 
+You can choose the installation drive/folder with Browse. For a custom location, model data and download files are kept on that same drive under the chosen Voxora folder. The default installation retains settings/models in LocalAppData/Voxora. Setup remembers the selected folder for later runs. Connection failures time out, pause responds immediately, and unavailable Release files are reported clearly.
+
 ### Recommended: one setup program
 
 Download **[Voxora-1.5.0-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.0/Voxora-1.5.0-Setup.exe)** from [Releases](https://github.com/SaruTeki/Voxora/releases).

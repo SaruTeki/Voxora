@@ -10,6 +10,8 @@ The setup window includes the Voxora logo, a four-language interface and disk sp
 
 Portable helper files use English names: Launch.cmd, Launch.vbs and README-Windows.txt.
 
+The installation drive/folder can be selected with Browse. Custom locations keep models and download cache on that same drive. Pause/resume also cancels a pending connection promptly, with a connection timeout and a clear message if a Release file is not available yet.
+
 ## Improvements
 
 - Filters low-confidence silence/noise results and decoder repetition loops, while preserving ordinary intentional repetition.

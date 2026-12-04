@@ -30,6 +30,8 @@ Voxora erfasst die gesamte ausgewählte Audioausgabe, einschließlich anderer An
 
 ## Download und Installation
 
+Über Durchsuchen kannst du Laufwerk und Installationsordner wählen. Bei einem eigenen Speicherort bleiben Modelle und Downloads auf demselben Laufwerk im gewählten Voxora-Ordner. Standardmäßig bleiben die Daten in LocalAppData/Voxora. Der Speicherort wird gespeichert. Verbindungen haben ein Zeitlimit, Pause reagiert sofort und fehlende Release-Dateien werden deutlich gemeldet.
+
 ### Empfohlen: ein Setup-Programm
 
 Lade **[Voxora-1.5.0-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.0/Voxora-1.5.0-Setup.exe)** unter [Releases](https://github.com/SaruTeki/Voxora/releases) herunter.

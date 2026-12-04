@@ -30,6 +30,8 @@ Voxora capture toute la sortie audio sélectionnée, y compris les autres applic
 
 ## Téléchargement et installation
 
+Le bouton Parcourir permet de choisir le disque et le dossier d’installation. Avec un emplacement personnalisé, les modèles et les téléchargements restent sur ce même disque, dans le dossier Voxora choisi. L’installation par défaut conserve les données dans LocalAppData/Voxora. L’emplacement choisi est mémorisé. Les connexions bloquées expirent, la pause répond immédiatement et un fichier GitHub indisponible est signalé clairement.
+
 ### Installation conseillée : un seul programme
 
 Téléchargez **[Voxora-1.5.0-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.0/Voxora-1.5.0-Setup.exe)** depuis [Releases](https://github.com/SaruTeki/Voxora/releases).

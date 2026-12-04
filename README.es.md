@@ -30,6 +30,8 @@ Voxora captura toda la salida de audio seleccionada, incluidas otras aplicacione
 
 ## Descarga e instalación
 
+Examinar permite elegir la unidad y la carpeta de instalación. Con una ubicación personalizada, los modelos y las descargas permanecen en la misma unidad, dentro de la carpeta Voxora elegida. La instalación predeterminada conserva los datos en LocalAppData/Voxora. La ubicación se recuerda. Las conexiones tienen un tiempo límite, la pausa responde inmediatamente y se informa claramente si falta un archivo de la versión.
+
 ### Recomendado: un solo programa de instalación
 
 Descarga **[Voxora-1.5.0-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.0/Voxora-1.5.0-Setup.exe)** desde [Releases](https://github.com/SaruTeki/Voxora/releases).
