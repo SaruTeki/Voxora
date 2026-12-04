@@ -1,8 +1,8 @@
-VOXORA 1.5 — LOCAL VOICE SUBTITLES
+VOXORA 1.5.1 — LOCAL VOICE SUBTITLES
 
 EASY INSTALLATION
-Download Voxora-1.5.0-Setup.exe from the official release:
-https://github.com/SaruTeki/Voxora/releases/tag/v1.5.0
+Download Voxora-1.5.1-Setup.exe from the official release:
+https://github.com/SaruTeki/Voxora/releases/tag/v1.5.1
 Setup downloads the application and the first-launch assistant prepares only
 the missing models needed for your chosen languages. Interrupted downloads
 can be resumed. Microsoft WebView2 is installed if needed, after checking
@@ -42,3 +42,8 @@ permission from SaruTeki, subject to applicable law and GitHub terms. Third-part
 components retain their own licenses. See LICENSE and THIRD_PARTY_NOTICES.md.
 
 Translated project guides: README.fr.md, README.de.md, README.es.md.
+
+VERSION 1.5.1
+Select models and languages using the Models page. Installed files are kept.
+The setup assistant appears automatically once and remains available from Setup
+in the sidebar. Setup downloads all required runtime and update files itself.

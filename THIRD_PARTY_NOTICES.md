@@ -18,3 +18,5 @@ Voxora uses third-party software and models. This document identifies major comp
 See `requirements-lock.txt` for exact installed Python package versions. NVIDIA and Microsoft components have their own terms. Individual translation model packages may have distinct licenses and attribution requirements; inspect their retained metadata before reuse. No single Voxora license overrides upstream terms.
 
 The [Voxora Free-Use License](LICENSE) applies only to Voxora-specific material within its scope. It does not replace or restrict third-party licenses.
+
+Flag illustrations: flag-icons by Panayiotis Lipiridis, MIT license. Included locally under assets/flags/; see LICENSE.txt and SOURCE.txt there. Language symbols are representative and do not restrict the regional varieties supported by a model.

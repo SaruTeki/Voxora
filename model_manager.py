@@ -66,13 +66,16 @@ def hardware():
     except Exception:gpu=False
     return {'gpu':gpu,'threads':os.cpu_count() or 2,'device':'cuda' if gpu else 'cpu','model':'small' if gpu else 'base'}
 
-def prepare(config,progress,transfer,cancel):
+def prepare(config,progress,transfer,cancel,selection=None):
     from app import LANGS
     from huggingface_hub import snapshot_download
     from faster_whisper.utils import _MODELS
     from tqdm import tqdm
     from downloads import DownloadCancelled
-    if whisper_path(config['model']) is None:
+    voices=selection['voices'] if selection is not None else [config['model']]
+    for size in voices:
+        if cancel.is_set():raise DownloadCancelled()
+        if whisper_path(size) is not None:continue
         progress('Téléchargement du modèle vocal…')
         class Progress(tqdm):
             def __init__(self,*args,**kwargs):kwargs['disable']=False;kwargs['file']=__import__('io').StringIO();super().__init__(*args,**kwargs)
@@ -81,13 +84,17 @@ def prepare(config,progress,transfer,cancel):
                 result=super().update(n)
                 if self.unit=='B':transfer(self.n,self.total or 0)
                 return result
-        snapshot_download(_MODELS[config['model']],cache_dir=str(runtime.ROOT/'models'/'whisper'),token=False,
+        snapshot_download(_MODELS[size],cache_dir=str(runtime.ROOT/'models'/'whisper'),token=False,
                           allow_patterns=['config.json','preprocessor_config.json','model.bin','tokenizer.json','vocabulary.*'],tqdm_class=Progress,max_workers=1)
     if cancel.is_set():raise DownloadCancelled()
     requested=set()
-    for prefix in ('','mic_'):
-        source=LANGS[config[prefix+'source']];target=LANGS[config[prefix+'target']]
-        for code in (['fr','en','de','es'] if source=='auto' else [source]):requested.add((code,target))
+    if selection is not None:
+        for code in selection['languages']:
+            if code!='en':requested.update([(code,'en'),('en',code)])
+    else:
+        for prefix in ('','mic_'):
+            source=LANGS[config[prefix+'source']];target=LANGS[config[prefix+'target']]
+            for code in (['fr','en','de','es'] if source=='auto' else [source]):requested.add((code,target))
     for source,target in sorted(requested):
         if cancel.is_set():raise DownloadCancelled()
         runtime.install_languages(source,target,progress,cancel,transfer)
@@ -104,5 +111,29 @@ def prepare(config,progress,transfer,cancel):
                 import onnxruntime
                 onnxruntime.InferenceSession(str(path),providers=['CPUExecutionProvider'])
             except Exception:path.unlink(missing_ok=True);raise
-    runtime.configure_sbd()
     return readiness(config)
+
+
+def validate_selection(voices,languages):
+    from app import LANGS
+    allowed_voices={'tiny','base','small','medium','large-v3','turbo'}
+    allowed_languages=set(LANGS.values())-{'auto'}
+    if not isinstance(voices,list) or not isinstance(languages,list):raise ValueError('Sélection de modèles invalide.')
+    if not all(isinstance(v,str) and v in allowed_voices for v in voices):raise ValueError('Sélection de modèles invalide.')
+    if not all(isinstance(v,str) and v in allowed_languages for v in languages):raise ValueError('Sélection de modèles invalide.')
+    if not voices and not languages:raise ValueError('Cochez au moins un modèle ou une langue.')
+    return dict(voices=list(dict.fromkeys(voices)),languages=list(dict.fromkeys(languages)))
+
+def catalog():
+    from app import LANGS
+    voices=[dict(id=size,installed=whisper_path(size) is not None) for size in ('tiny','base','small','medium','large-v3','turbo')]
+    pairs=installed_pairs();languages=[]
+    for label,code in LANGS.items():
+        if code=='auto':continue
+        a=translation_route(code,'en',pairs);b=translation_route('en',code,pairs)
+        edges=set((a or [])+(b or []));assets=sbd_assets(edges)
+        installed=a is not None and b is not None and all(path.is_file() for path in assets.values())
+        languages.append(dict(code=code,label=label,installed=installed,partial=not installed and (bool(a) or bool(b))))
+    import base64
+    flags={path.stem:'data:image/svg+xml;base64,'+base64.b64encode(path.read_bytes()).decode('ascii') for path in (runtime.APP_ROOT/'assets'/'flags').glob('*.svg')}
+    return dict(voices=voices,languages=languages,flags=flags)

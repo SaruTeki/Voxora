@@ -26,11 +26,11 @@ def whisper_model(size='small', device='cuda', offline=True):
                         download_root=str(ROOT / 'models' / 'whisper'), local_files_only=offline)
 
 def install_languages(source, target, progress=print, cancel=None, transfer=None):
-    import argostranslate.package as package
     from downloads import download,install_argos,validate_zip
     from model_manager import installed_pairs,translation_route
     installed=installed_pairs()
     if translation_route(source,target,installed) is not None:return
+    import argostranslate.package as package
     package.update_package_index()
     available=package.get_available_packages()
     options={(p.from_code,p.to_code):p for p in available}

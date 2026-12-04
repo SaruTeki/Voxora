@@ -16,10 +16,12 @@ using Microsoft.Win32;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 [assembly: AssemblyTitle("Voxora Setup")]
-[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.5.1.0")]
 class Setup : Form {
- const string Version="1.5.0";
+ const string Version="1.5.1";
  const string PayloadUrl="https://github.com/SaruTeki/Voxora/releases/download/v1.5.0/Voxora-1.5.0-App-Windows.zip";
+ const string PatchUrl="https://github.com/SaruTeki/Voxora/releases/download/v1.5.1/Voxora-1.5.1-Patch.zip";
+ const string PatchHash="ceef56443e592e365c635f40a69803fc1272b42daa5c54610dab6c785d6ab79c";
  const string PayloadHash="18a3ee1f0c78e35561fdf157f4e3c32ac449a26cb253a542e9bae3c2c5369d83";
  Label heading=new Label(),info=new Label(),details=new Label(),subtitle=new Label(),steps=new Label(),storageHeading=new Label(),storageBody=new Label(),footnote=new Label();
  AccentProgress progress=new AccentProgress();Button action=new Button(),pause=new Button();ComboBox locale=new ComboBox();
@@ -154,7 +156,7 @@ class Setup : Form {
    throw new IOException("Download interrupted; retry to resume.",last);
   }
  }
- public static void Extract(string archive,string stage){
+ public static void Extract(string archive,string stage,bool overwrite=false){
   string prefix=Path.GetFullPath(stage)+Path.DirectorySeparatorChar;
   using(var zip=ZipFile.OpenRead(archive)){
    foreach(var entry in zip.Entries){
@@ -166,7 +168,7 @@ class Setup : Form {
    foreach(var entry in zip.Entries){
     string path=Path.GetFullPath(Path.Combine(stage,entry.FullName.Replace('/',Path.DirectorySeparatorChar)));
     if(entry.FullName.EndsWith("/")){Directory.CreateDirectory(path);continue;}
-    Directory.CreateDirectory(Path.GetDirectoryName(path));entry.ExtractToFile(path,false);
+    Directory.CreateDirectory(Path.GetDirectoryName(path));entry.ExtractToFile(path,overwrite);
    }
   }
  }
@@ -199,6 +201,21 @@ class Setup : Form {
   using(var process=Process.Start(new ProcessStartInfo(installer,"/silent /install"){UseShellExecute=false,CreateNoWindow=true}))await Task.Run(()=>process.WaitForExit());
   if(!HasWebView())throw new IOException(T("WebView2 indisponible. Vérifiez la connexion puis réessayez.|WebView2 is unavailable. Check your connection and retry.|WebView2 nicht verfügbar. Verbindung prüfen und erneut versuchen.|WebView2 no está disponible. Revisa la conexión e inténtalo de nuevo."));
  }
+ static void CopyInstalledRuntime(string source,string target,bool root=true){
+  Directory.CreateDirectory(target);
+  foreach(string file in Directory.GetFiles(source)){
+   string name=Path.GetFileName(file);
+   if(root && (name=="application.lock"||name=="settings.json"||name=="profiles.json"||name=="data-location.txt"))continue;
+   if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)continue;
+   File.Copy(file,Path.Combine(target,name),false);
+  }
+  foreach(string folder in Directory.GetDirectories(source)){
+   string name=Path.GetFileName(folder);
+   if((root&&(name=="models"||name=="webview-cache"))||name=="__pycache__")continue;
+   if((File.GetAttributes(folder)&FileAttributes.ReparsePoint)!=0)continue;
+   CopyInstalledRuntime(folder,Path.Combine(target,name),false);
+  }
+ }
  async Task Install(){
   if(running)return;running=true;cancellation=new CancellationTokenSource();action.Enabled=false;locale.Enabled=false;browse.Enabled=false;shortcut.Enabled=false;pause.Enabled=true;
   details.Text=T("Connexion au serveur…|Connecting to the server…|Verbindung zum Server…|Conectando con el servidor…");
@@ -215,10 +232,25 @@ class Setup : Form {
    long needed=Math.Max(0,RequiredFreeBytes-Math.Min(cachedBytes,2000000000L));
    if(disk.AvailableFreeSpace<needed)throw new IOException(T("Espace libre insuffisant pour terminer. Go nécessaires : |Not enough free space to finish. GB needed: |Nicht genug Speicher zum Abschluss. Benötigte GB: |Espacio insuficiente para finalizar. GB necesarios: ")+(needed/1000000000.0).ToString("0.0"));
    await EnsureWebView(cancellation.Token);
-   await Fetch(PayloadUrl,cache,PayloadHash,(done,total)=>{if(IsDisposed)return;progress.Value=total>0?(int)Math.Min(100,done*100/total):0;details.Text=String.Format("{0:0.0} / {1:0.0} MB",done/1048576.0,total/1048576.0);},cancellation.Token);
+   string previous=Path.Combine(installRoot,"1.5.0");
+   bool reusable=File.Exists(Path.Combine(previous,"python","python.exe"))&&File.Exists(Path.Combine(previous,"python","Lib","site-packages","faster_whisper","__init__.py"))&&File.Exists(Path.Combine(previous,"python","Lib","site-packages","webview","__init__.py"));
+   if(reusable){
+    info.Text=T("Mise à jour de votre installation existante…|Updating your existing installation…|Vorhandene Installation wird aktualisiert…|Actualizando la instalación existente…");
+    await Task.Run(()=>CopyInstalledRuntime(previous,Path.Combine(stage,"Voxora")));
+   }else{
+    await Fetch(PayloadUrl,cache,PayloadHash,(done,total)=>{if(IsDisposed)return;progress.Value=total>0?(int)Math.Min(100,done*100/total):0;details.Text=String.Format("{0:0.0} / {1:0.0} MB",done/1048576.0,total/1048576.0);},cancellation.Token);
+    cancellation.Token.ThrowIfCancellationRequested();
+    info.Text=T("Vérification et installation…|Verifying and installing…|Prüfen und installieren…|Verificando e instalando…");
+    await Task.Run(()=>Extract(cache,stage));
+   }
+   cancellation.Token.ThrowIfCancellationRequested();
+   info.Text=T("Téléchargement du correctif…|Downloading the update…|Korrektur wird heruntergeladen…|Descargando la actualización…");
+   string patch=Path.Combine(Path.GetDirectoryName(cache),"Voxora-"+Version+"-Patch.zip");
+   string localPatch=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Voxora-"+Version+"-Patch.zip");
+   if(File.Exists(localPatch)&&Digest(localPatch)==PatchHash){Directory.CreateDirectory(Path.GetDirectoryName(patch));File.Copy(localPatch,patch,true);}
+   else await Fetch(PatchUrl,patch,PatchHash,(done,total)=>{if(IsDisposed)return;progress.Value=total>0?(int)Math.Min(100,done*100/total):0;},cancellation.Token);
    cancellation.Token.ThrowIfCancellationRequested();pause.Enabled=false;
-   info.Text=T("Vérification et installation…|Verifying and installing…|Prüfen und installieren…|Verificando e instalando…");
-   await Task.Run(()=>Extract(cache,stage));
+   await Task.Run(()=>Extract(patch,stage,true));
    string ready=Path.Combine(stage,"Voxora");if(!File.Exists(Path.Combine(ready,"Voxora.exe"))||!File.Exists(Path.Combine(ready,"python","python.exe")))throw new IOException("Incomplete application archive");
    Directory.CreateDirectory(dataDir);File.WriteAllText(Path.Combine(ready,"data-location.txt"),dataDir);
    string settingsPath=Path.Combine(dataDir,"settings.json");
@@ -233,7 +265,7 @@ class Setup : Form {
    try{using(var key=Registry.CurrentUser.CreateSubKey(@"Software\Voxora"))key.SetValue("InstallRoot",installRoot);}catch{}
    File.WriteAllText(Path.Combine(destination,"INSTALLATION-INFO.txt"),"Application: "+destination+Environment.NewLine+"Settings and models: "+dataDir+Environment.NewLine);
    if(shortcut.Checked)CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Voxora.lnk"));
-   try{File.Delete(cache);}catch{}
+   try{File.Delete(cache);File.Delete(patch);}catch{}
    installed=true;RefreshStorage();progress.Value=100;info.Text=T("Voxora est installé. L’assistant de démarrage préparera vos langues et modèles.|Voxora is installed. The setup assistant will prepare your languages and models.|Voxora ist installiert. Der Assistent richtet Sprachen und Modelle ein.|Voxora está instalado. El asistente preparará tus idiomas y modelos.");details.Text=destination;
   }catch(PayloadUnavailableException){
    info.Text=T("Le fichier de cette version n’est pas encore disponible sur GitHub.|This version's file is not available on GitHub yet.|Die Datei dieser Version ist auf GitHub noch nicht verfügbar.|El archivo de esta versión todavía no está disponible en GitHub.");
@@ -246,6 +278,9 @@ class Setup : Form {
  void StartVoxora(){Process.Start(new ProcessStartInfo(Path.Combine(destination,"Voxora.exe")){WorkingDirectory=destination});}
  [STAThread] static void Main(string[] args){
 #if TEST
+  if(args.Length==4 && args[0]=="--overlay-test"){
+   CopyInstalledRuntime(args[1],Path.Combine(args[2],"Voxora"));Extract(args[3],args[2],true);Console.WriteLine("Runtime reuse and verified patch overlay passed");return;
+  }
   if(args.Length==3 && args[0]=="--cancel-test"){
    using(var stop=new CancellationTokenSource(250)){
     try{Fetch(args[1],args[2],"unused",(done,total)=>{},stop.Token).GetAwaiter().GetResult();throw new Exception("Cancellation ignored");}

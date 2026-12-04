@@ -1,0 +1,4 @@
+flag-icons, copyright (c) 2013 Panayiotis Lipiridis, MIT
+https://github.com/lipis/flag-icons
+Revision: 4612960fd030e9e37648ec0f0cd19a663e27831e
+Language symbols are representative; model languages are not restricted to these countries.

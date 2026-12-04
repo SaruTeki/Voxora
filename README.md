@@ -4,6 +4,10 @@
 
 Free, offline voice transcription and translation for Windows and Discord, with customizable live subtitles.
 
+**1.5.1 hotfix:** repeated model-download clicks no longer report an active listening channel. The setup assistant is shown automatically once and stays accessible from the sidebar. Color-picker handles keep a crisp circular shape at any panel width. Setup can reuse an existing 1.5.0 runtime in the same installation folder; otherwise it downloads the verified 1.5.0 runtime and applies the small 1.5.1 patch.
+
+**Recommended download: only `Voxora-1.5.1-Setup.exe`.** Setup downloads the required runtime/update files automatically. You do not need to download the Patch ZIP yourself.
+
 ## Screenshots
 
 Conversation and independent subtitle styles (English interface, capture stopped).
@@ -35,7 +39,7 @@ You can choose the installation drive/folder with Browse. For a custom location,
 
 ### Recommended: one setup program
 
-Download **[Voxora-1.5.0-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.0/Voxora-1.5.0-Setup.exe)** from [Releases](https://github.com/SaruTeki/Voxora/releases).
+Download **[Voxora-1.5.1-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.1/Voxora-1.5.1-Setup.exe)** from [Releases](https://github.com/SaruTeki/Voxora/releases).
 
 1. Run the setup program. It downloads the Windows application and installs it for your Windows account, without requiring administrator rights. It installs Microsoft's WebView2 Runtime if needed, after verifying the Microsoft signature.
 2. Open Voxora. Choose the languages for desktop audio and your microphone in the setup assistant.
@@ -50,6 +54,8 @@ The setup EXE is small, but the application runtime download is approximately **
 Disk space: approximately **3.3 GB** for the application, **0.3–1.3 GB** for typical Base/Small models, and a **1.75 GB** temporary application download. Setup requires **7 GB free** and removes its downloaded ZIP after successful installation. Larger models can need more space.
 
 ### Manual / portable installation
+
+For version 1.5.1, extract the 1.5.0 application ZIP first, then extract [Voxora-1.5.1-Patch.zip](https://github.com/SaruTeki/Voxora/releases/download/v1.5.1/Voxora-1.5.1-Patch.zip) into the same destination, merging the Voxora folders and replacing application files. The Setup EXE handles these steps automatically.
 
 Download `Voxora-1.5.0-App-Windows.zip`, extract it completely, and run `Voxora.exe`. Use the assistant to prepare models. Existing compatible `models/` folders can be reused beside the portable application. The optional [1.4.0 model archive](https://github.com/SaruTeki/Voxora/releases/download/v1.4.0/Voxora-1.4.0-Models.zip) remains compatible: extract its `Voxora/models/` into the portable folder for the four prepackaged languages.
 

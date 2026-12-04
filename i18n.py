@@ -154,7 +154,7 @@ TRANSLATIONS.update({
 
 def _translate_static(text,locale='fr'):
     if locale=='fr':
-        return {'center':'Centré','left':'Gauche','right':'Droite'}.get(text,text)
+        return globals().get('_FRENCH_UI_COPY',{}).get(text,{'center':'Centré','left':'Gauche','right':'Droite'}.get(text,text))
     exact=TRANSLATIONS.get(text)
     if exact:return exact.get(locale,text)
     for prefix in ('Écoute active • ','Profil enregistré : ','Profil chargé : '):
@@ -277,3 +277,87 @@ for _row in _SETUP_ROWS.strip().splitlines():
 TRANSLATIONS['Test audio indisponible. Vérifiez le périphérique.']={'en':'Audio test unavailable. Check the device.','de':'Audiotest nicht verfügbar. Gerät prüfen.','es':'Prueba de audio no disponible. Revisa el dispositivo.'}
 
 TRANSLATIONS['Téléchargement du modèle auxiliaire…']={'en':'Downloading auxiliary model…','de':'Hilfsmodell wird heruntergeladen…','es':'Descargando modelo auxiliar…'}
+
+_HOTFIX_ROWS = r"""
+Un test audio est en cours. Attendez sa fin avant de préparer les modèles.|An audio test is running. Wait for it to finish before preparing models.|Ein Audiotest läuft. Warte vor der Modellvorbereitung bis zum Ende.|Hay una prueba de audio en curso. Espera a que termine antes de preparar los modelos.
+Arrêt des écoutes en cours. Patientez quelques instants.|Listening is stopping. Please wait a moment.|Die Aufnahme wird beendet. Bitte kurz warten.|La escucha se está deteniendo. Espera un momento.
+Attendez la fin du téléchargement des modèles.|Wait for the model download to finish.|Warte bis zum Ende des Modelldownloads.|Espera a que termine la descarga de los modelos.
+Mise en pause du téléchargement…|Pausing the download…|Download wird pausiert…|Pausando la descarga…
+"""
+for _row in _HOTFIX_ROWS.strip().splitlines():
+    _parts=_row.split('|');TRANSLATIONS[_parts[0]]=dict(zip(('en','de','es'),_parts[1:]))
+
+_CATALOG_ROWS = r"""
+Installer mes modèles|Install my models|Meine Modelle installieren|Instalar mis modelos
+Cochez ce que vous souhaitez installer. Vous choisirez vos langues de conversation ensuite.|Select what you want to install. Choose your conversation languages afterwards.|Wähle die zu installierenden Modelle. Die Gesprächssprachen wählst du danach.|Marca lo que quieras instalar. Después elegirás los idiomas de conversación.
+Reconnaissance vocale|Speech recognition|Spracherkennung|Reconocimiento de voz
+Transforme la voix en texte|Turns speech into text|Wandelt Sprache in Text um|Convierte la voz en texto
+Langues de traduction|Translation languages|Übersetzungssprachen|Idiomas de traducción
+Les deux directions sont préparées automatiquement|Both directions are prepared automatically|Beide Richtungen werden automatisch vorbereitet|Ambas direcciones se preparan automáticamente
+Certaines traductions passent par l’anglais.|Some translations use English as an intermediate language.|Einige Übersetzungen verwenden Englisch als Zwischensprache.|Algunas traducciones pasan por el inglés.
+Afficher les autres langues|Show more languages|Weitere Sprachen anzeigen|Mostrar otros idiomas
+Installé|Installed|Installiert|Instalado
+Partiellement installé|Partially installed|Teilweise installiert|Instalado parcialmente
+À télécharger|To download|Herunterzuladen|Por descargar
+Rapide · ordinateurs modestes|Fast · modest computers|Schnell · schwächere Rechner|Rápido · equipos modestos
+Équilibré · conseillé avec NVIDIA|Balanced · recommended with NVIDIA|Ausgewogen · für NVIDIA empfohlen|Equilibrado · recomendado con NVIDIA
+Relais automatique|Automatic bridge|Automatische Zwischensprache|Idioma puente automático
+Sélection|Selection|Auswahl|Selección
+Installer la sélection|Install selection|Auswahl installieren|Instalar la selección
+Tout désélectionner|Deselect all|Alles abwählen|Deseleccionar todo
+Les modèles déjà installés seront conservés.|Already installed models will be kept.|Installierte Modelle bleiben erhalten.|Se conservarán los modelos ya instalados.
+Aucun téléchargement en cours|No download in progress|Kein Download aktiv|No hay descargas en curso
+Modèle utilisé pour écouter|Model used for listening|Modell für die Spracherkennung|Modelo utilizado para escuchar
+Sélection de modèles invalide.|Invalid model selection.|Ungültige Modellauswahl.|Selección de modelos no válida.
+Cochez au moins un modèle ou une langue.|Select at least one model or language.|Wähle mindestens ein Modell oder eine Sprache.|Selecciona al menos un modelo o idioma.
+Sélection installée. Les modèles déjà présents ont été conservés.|Selection installed. Existing models were kept.|Auswahl installiert. Vorhandene Modelle wurden beibehalten.|Selección instalada. Se han conservado los modelos existentes.
+"""
+for _row in _CATALOG_ROWS.strip().splitlines():
+    _parts=_row.split('|');TRANSLATIONS[_parts[0]]=dict(zip(('en','de','es'),_parts[1:]))
+
+# Keep internal keys stable while making visible copy natural in every interface language.
+_FRENCH_UI_COPY={}
+_COPY_ROWS = r"""
+Relais automatique|Inclus si nécessaire|Included when needed|Bei Bedarf enthalten|Incluido si hace falta
+Certaines traductions passent par l’anglais.|L’anglais est inclus pour permettre les traductions entre vos langues.|English is included so your chosen languages can work together.|Englisch wird mitinstalliert, damit deine Sprachen miteinander funktionieren.|Se incluye inglés para poder traducir entre tus idiomas.
+Cochez ce que vous souhaitez installer. Vous choisirez vos langues de conversation ensuite.|Cochez les modèles et les langues que vous souhaitez utiliser. Vous pourrez régler vos conversations ensuite.|Choose the models and languages you want to use. You can set up your conversations afterwards.|Wähle die Modelle und Sprachen, die du nutzen möchtest. Deine Gespräche richtest du danach ein.|Marca los modelos e idiomas que quieras usar. Después podrás configurar tus conversaciones.
+Rapide · ordinateurs modestes|Rapide et léger|Fast and lightweight|Schnell und leicht|Rápido y ligero
+Équilibré · conseillé avec NVIDIA|Bon équilibre entre vitesse et précision|A good balance of speed and accuracy|Gute Balance zwischen Tempo und Genauigkeit|Buen equilibrio entre velocidad y precisión
+Partiellement installé|À compléter|Needs a few more files|Noch nicht vollständig|Faltan algunos archivos
+Modèle utilisé pour écouter|Réglages de reconnaissance vocale|Speech recognition settings|Einstellungen zur Spracherkennung|Ajustes de reconocimiento de voz
+Modèle Whisper|Modèle vocal|Speech model|Sprachmodell|Modelo de voz
+Calcul · cuda = NVIDIA|Utiliser pour la reconnaissance|Use for speech recognition|Für Spracherkennung verwenden|Usar para reconocer la voz
+Les modèles déjà installés seront conservés.|Ce qui est déjà installé ne sera pas téléchargé à nouveau.|Anything already installed will not be downloaded again.|Bereits installierte Dateien werden nicht erneut geladen.|Lo que ya está instalado no se volverá a descargar.
+Sélection installée. Les modèles déjà présents ont été conservés.|Les modèles choisis sont prêts.|Your selected models are ready.|Deine ausgewählten Modelle sind bereit.|Los modelos elegidos están listos.
+Arrêtez les deux écoutes avant de préparer les modèles.|Arrêtez les écoutes en cours avant de télécharger des modèles.|Stop listening before downloading models.|Beende die Aufnahme, bevor du Modelle herunterlädst.|Detén la escucha antes de descargar modelos.
+Attendez la fin du téléchargement des modèles.|Un téléchargement est en cours. Attendez sa fin ou mettez-le en pause.|A download is running. Wait for it to finish or pause it.|Ein Download läuft. Warte auf das Ende oder pausiere ihn.|Hay una descarga en curso. Espera a que termine o ponla en pausa.
+Capture arrêtée.|Écoute arrêtée.|Listening stopped.|Aufnahme gestoppt.|Escucha detenida.
+Intervalle des sous-titres · secondes|Actualiser les sous-titres toutes les… secondes|Update subtitles every… seconds|Untertitel aktualisieren alle… Sekunden|Actualizar subtítulos cada… segundos
+Seuil de silence|Niveau sonore minimum|Minimum sound level|Mindestlautstärke|Nivel mínimo de sonido
+Périphérique|Sortie audio de Discord|Discord audio output|Discord-Audioausgabe|Salida de audio de Discord
+Afficher le texte original (sans doublons)|Afficher aussi le texte original|Also show the original text|Auch den Originaltext anzeigen|Mostrar también el texto original
+Effacer après · secondes|Masquer les sous-titres après… secondes|Hide subtitles after… seconds|Untertitel ausblenden nach… Sekunden|Ocultar subtítulos después de… segundos
+Fenêtre flottante|Fenêtre de sous-titres|Subtitle window|Untertitelfenster|Ventana de subtítulos
+"""
+for _row in _COPY_ROWS.strip().splitlines():
+    _key,_fr,_en,_de,_es=_row.split('|')
+    _FRENCH_UI_COPY[_key]=_fr
+    TRANSLATIONS[_key]=dict(en=_en,de=_de,es=_es)
+    TRANSLATIONS.setdefault(_fr,dict(en=_en,de=_de,es=_es))
+TRANSLATIONS.update({
+    'Assistant':dict(en='Setup',de='Assistent',es='Asistente'),
+    'Carte graphique NVIDIA':dict(en='NVIDIA graphics card',de='NVIDIA-Grafikkarte',es='Tarjeta gráfica NVIDIA'),
+    'Réduire':dict(en='Minimize',de='Minimieren',es='Minimizar'),
+    'Agrandir':dict(en='Maximize',de='Maximieren',es='Maximizar')
+})
+
+TRANSLATIONS['Vérification des modèles déjà installés…']=dict(en='Checking models already installed…',de='Vorhandene Modelle werden geprüft…',es='Comprobando los modelos ya instalados…')
+
+for _key,_fr,_en,_de,_es in [
+ ('Taille de traduction','Taille du texte traduit','Translated text size','Größe des übersetzten Textes','Tamaño del texto traducido'),
+ ('Original','Texte d’origine','Original text','Originaltext','Texto original'),
+ ('Traduction en gras','Texte traduit en gras','Bold translated text','Übersetzten Text fett darstellen','Texto traducido en negrita'),
+ ('Partager uniquement ma voix','Montrer les sous-titres de mon micro','Show my microphone subtitles','Untertitel meines Mikrofons zeigen','Mostrar los subtítulos de mi micrófono')
+]:
+    _FRENCH_UI_COPY[_key]=_fr
+    TRANSLATIONS[_key]=dict(en=_en,de=_de,es=_es)
