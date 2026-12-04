@@ -6,6 +6,10 @@ Download **Voxora-1.5.0-Setup.exe** and run it. Setup downloads the application 
 
 The Setup EXE is small, but the runtime download is approximately 1.75 GB, followed by selected models. An internet connection and several GB of free disk space are required initially. Recognition and translation work offline after model preparation. Windows 10/11 64-bit required; NVIDIA GPU optional.
 
+The setup window includes the Voxora logo, a four-language interface and disk space information. Plan for about 3.3 GB for the application plus 0.3–1.3 GB for typical models; 7 GB free is required during setup. The temporary runtime ZIP is removed after successful installation. Larger models can need more space.
+
+Portable helper files use English names: Launch.cmd, Launch.vbs and README-Windows.txt.
+
 ## Improvements
 
 - Filters low-confidence silence/noise results and decoder repetition loops, while preserving ordinary intentional repetition.

@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using System.Diagnostics;
 using System.Reflection;
@@ -19,37 +20,64 @@ using System.Security.Cryptography.X509Certificates;
 class Setup : Form {
  const string Version="1.5.0";
  const string PayloadUrl="https://github.com/SaruTeki/Voxora/releases/download/v1.5.0/Voxora-1.5.0-App-Windows.zip";
- const string PayloadHash="44c4a17344b9b9182b7b42f80eedd6ecb191047ab894860c7f6e9834e971d9cb";
- Label heading=new Label(),info=new Label(),details=new Label();
- ProgressBar progress=new ProgressBar();Button action=new Button(),pause=new Button();ComboBox locale=new ComboBox();
+ const string PayloadHash="18a3ee1f0c78e35561fdf157f4e3c32ac449a26cb253a542e9bae3c2c5369d83";
+ Label heading=new Label(),info=new Label(),details=new Label(),subtitle=new Label(),steps=new Label(),storageHeading=new Label(),storageBody=new Label(),footnote=new Label();
+ AccentProgress progress=new AccentProgress();Button action=new Button(),pause=new Button();ComboBox locale=new ComboBox();
  CheckBox shortcut=new CheckBox();CancellationTokenSource cancellation;bool running=false,installed=false;
  string destination=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Voxora",Version);
  string dataDir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Voxora");
+ const long RequiredFreeBytes=7000000000L;
  string cache=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Voxora-downloads","Voxora-"+Version+".zip");
  int language=1;
  string T(string text){return text.Split('|')[language];}
  public Setup(){
-  Text="Voxora Setup "+Version;ClientSize=new Size(650,390);MinimumSize=new Size(660,430);StartPosition=FormStartPosition.CenterScreen;
-  BackColor=Color.FromArgb(20,21,32);ForeColor=Color.FromArgb(240,235,250);Font=new Font("Segoe UI",10);
-  heading.SetBounds(28,26,430,45);heading.Text="Voxora "+Version;heading.Font=new Font("Segoe UI",24,FontStyle.Bold);
-  locale.SetBounds(490,36,125,30);locale.DropDownStyle=ComboBoxStyle.DropDownList;locale.Items.AddRange(new object[]{"Français","English","Deutsch","Español"});
+  Text="Voxora Setup "+Version;ClientSize=new Size(780,654);MinimumSize=new Size(796,693);MaximumSize=MinimumSize;StartPosition=FormStartPosition.CenterScreen;
+  DoubleBuffered=true;BackColor=Color.FromArgb(16,17,27);ForeColor=Color.FromArgb(241,237,250);Font=new Font("Segoe UI",10);
+  Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+  var logo=new VoxoraLogo();logo.SetBounds(28,27,64,64);
+  heading.SetBounds(108,24,430,48);heading.Text="Voxora";heading.Font=new Font("Segoe UI",28,FontStyle.Bold);
+  subtitle.SetBounds(110,77,420,26);subtitle.ForeColor=Color.FromArgb(182,177,200);
+  locale.SetBounds(576,43,176,32);locale.DropDownStyle=ComboBoxStyle.DropDownList;locale.FlatStyle=FlatStyle.Flat;locale.BackColor=Color.FromArgb(34,35,50);locale.ForeColor=ForeColor;locale.Items.AddRange(new object[]{"Français","English","Deutsch","Español"});
   string code=System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;language=code=="fr"?0:code=="de"?2:code=="es"?3:1;locale.SelectedIndex=language;
-  info.SetBounds(30,93,585,83);details.SetBounds(30,195,585,57);progress.SetBounds(30,267,585,18);
-  shortcut.SetBounds(30,300,380,30);shortcut.Checked=true;pause.SetBounds(290,342,125,34);action.SetBounds(430,342,185,34);
-  action.BackColor=Color.FromArgb(186,154,245);action.ForeColor=Color.FromArgb(25,19,40);action.FlatStyle=FlatStyle.Flat;pause.FlatStyle=FlatStyle.Flat;
-  Controls.AddRange(new Control[]{heading,locale,info,details,progress,shortcut,pause,action});
+  var card=new RoundedCard();card.SetBounds(28,126,724,234);
+  steps.SetBounds(22,18,680,27);steps.Font=new Font("Segoe UI",11,FontStyle.Bold);steps.ForeColor=Color.FromArgb(209,185,255);
+  info.SetBounds(22,57,680,68);info.ForeColor=Color.FromArgb(230,225,242);
+  progress.SetBounds(22,137,680,12);details.SetBounds(22,163,680,60);details.ForeColor=Color.FromArgb(178,173,196);details.Font=new Font("Segoe UI",9);
+  card.Controls.AddRange(new Control[]{steps,info,progress,details});
+  var storage=new RoundedCard();storage.SetBounds(28,378,724,153);
+  storageHeading.SetBounds(22,16,680,26);storageHeading.Font=new Font("Segoe UI",11,FontStyle.Bold);
+  storageBody.SetBounds(22,49,680,92);storageBody.ForeColor=Color.FromArgb(193,187,209);storage.Controls.AddRange(new Control[]{storageHeading,storageBody});
+  shortcut.SetBounds(30,548,710,30);shortcut.Checked=true;
+  pause.SetBounds(390,594,145,38);action.SetBounds(550,594,202,38);
+  action.BackColor=Color.FromArgb(186,154,245);action.ForeColor=Color.FromArgb(25,19,40);action.FlatStyle=FlatStyle.Flat;action.FlatAppearance.BorderSize=0;action.Font=new Font("Segoe UI",10,FontStyle.Bold);
+  pause.BackColor=Color.FromArgb(38,39,55);pause.ForeColor=ForeColor;pause.FlatStyle=FlatStyle.Flat;pause.FlatAppearance.BorderColor=Color.FromArgb(75,72,95);
+  footnote.SetBounds(30,594,340,38);footnote.ForeColor=Color.FromArgb(151,145,174);footnote.Font=new Font("Segoe UI",9);
+  foreach(var label in new[]{heading,subtitle,steps,info,details,storageHeading,storageBody,footnote})label.BackColor=Color.Transparent;
+  Controls.AddRange(new Control[]{logo,heading,subtitle,locale,card,storage,shortcut,pause,action,footnote});
   locale.SelectedIndexChanged+=(s,e)=>{language=locale.SelectedIndex;RefreshText();};
   action.Click+=async(s,e)=>{if(installed){StartVoxora();Close();return;}await Install();};
   pause.Click+=(s,e)=>{if(cancellation!=null)cancellation.Cancel();};
   FormClosing+=(s,e)=>{if(running && cancellation!=null)cancellation.Cancel();};
   RefreshText();
  }
+ [DllImport("dwmapi.dll")]static extern int DwmSetWindowAttribute(IntPtr handle,int attribute,ref int value,int size);
+ protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);try{int enabled=1;DwmSetWindowAttribute(Handle,20,ref enabled,4);}catch{}}
  void RefreshText(){
+  subtitle.Text=T("Installation pour Windows|Windows setup|Windows-Installation|Instalación para Windows")+" · "+Version;
+  steps.Text=T("1. Télécharger    →    2. Installer    →    3. Choisir les modèles|1. Download    →    2. Install    →    3. Choose models|1. Herunterladen    →    2. Installieren    →    3. Modelle wählen|1. Descargar    →    2. Instalar    →    3. Elegir modelos");
+  footnote.Text=T("Gratuit · Traitement local · Sans abonnement|Free · Local processing · No subscription|Kostenlos · Lokale Verarbeitung · Kein Abo|Gratis · Procesamiento local · Sin suscripción");
+  RefreshStorage();
   if(!running&&!installed)info.Text=T("Installation pour votre compte Windows, sans droits administrateur. Le programme télécharge Voxora ; l’assistant vous aidera ensuite à choisir et télécharger vos modèles.|Installs for your Windows account without administrator rights. This program downloads Voxora; its setup assistant then helps you choose and download your models.|Installation für dein Windows-Konto ohne Administratorrechte. Dieses Programm lädt Voxora; der Assistent hilft danach bei Auswahl und Download der Modelle.|Instala Voxora para tu cuenta de Windows sin permisos de administrador. Después, el asistente te ayudará a elegir y descargar los modelos.");
   shortcut.Text=T("Créer un raccourci sur le Bureau|Create a desktop shortcut|Desktop-Verknüpfung erstellen|Crear un acceso directo en el escritorio");
   pause.Text=T("Pause|Pause|Pause|Pausar");pause.Enabled=running;
   action.Text=installed?T("Ouvrir Voxora|Open Voxora|Voxora öffnen|Abrir Voxora"):T("Installer / reprendre|Install / resume|Installieren / fortsetzen|Instalar / reanudar");
   if(!running&&!installed)details.Text=T("Les téléchargements interrompus sont conservés pour reprendre. Internet et plusieurs Go libres sont nécessaires.|Interrupted downloads are kept for resuming. Internet and several GB of free disk space are required.|Unterbrochene Downloads werden zum Fortsetzen gespeichert. Internet und mehrere GB freier Speicher sind nötig.|Las descargas interrumpidas se conservan para reanudarlas. Se necesitan internet y varios GB de espacio libre.");
+ }
+ void RefreshStorage(){
+  storageHeading.Text=T("Espace disque à prévoir|Disk space needed|Benötigter Speicherplatz|Espacio en disco necesario");
+  string free="?";
+  try{var disk=new DriveInfo(Path.GetPathRoot(destination));free=(disk.AvailableFreeSpace/1000000000.0).ToString("0.0",System.Globalization.CultureInfo.GetCultureInfo(new[]{"fr-FR","en-US","de-DE","es-ES"}[language]))+(language==0?" Go":" GB");}catch{}
+  storageBody.Text=T("Application installée ≈ 3,3 Go + modèles usuels ≈ 0,3 à 1,3 Go.\nTéléchargement temporaire ≈ 1,75 Go · 7 Go libres requis pour installer.\nLes grands modèles peuvent demander plus d’espace.\nDisponible sur le disque : |Installed application ≈ 3.3 GB + typical models ≈ 0.3–1.3 GB.\nTemporary download ≈ 1.75 GB · 7 GB free required for setup.\nLarger models may need more space.\nAvailable on this drive: |Installierte Anwendung ≈ 3,3 GB + übliche Modelle ≈ 0,3–1,3 GB.\nTemporärer Download ≈ 1,75 GB · 7 GB frei für die Installation nötig.\nGrößere Modelle benötigen gegebenenfalls mehr Speicher.\nAuf dem Laufwerk verfügbar: |Aplicación instalada ≈ 3,3 GB + modelos habituales ≈ 0,3–1,3 GB.\nDescarga temporal ≈ 1,75 GB · Se necesitan 7 GB libres para instalar.\nLos modelos más grandes pueden necesitar más espacio.\nDisponible en la unidad: ")+free;
  }
  static string Digest(string path){using(var f=File.OpenRead(path))using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(f)).Replace("-","").ToLowerInvariant();}
  public static async Task Fetch(string url,string target,string hash,Action<long,long> report,CancellationToken cancel){
@@ -144,7 +172,11 @@ class Setup : Form {
   string stage=Path.Combine(Path.GetDirectoryName(destination),".staging-"+Guid.NewGuid().ToString("N"));
   try{
    if(!Environment.Is64BitOperatingSystem)throw new IOException("Windows 64-bit is required.");
-   var disk=new DriveInfo(Path.GetPathRoot(destination));if(disk.AvailableFreeSpace<7L*1024*1024*1024)throw new IOException(T("Au moins 7 Go libres sont nécessaires.|At least 7 GB free space is required.|Mindestens 7 GB freier Speicher nötig.|Se necesitan al menos 7 GB libres."));
+   var disk=new DriveInfo(Path.GetPathRoot(destination));
+   long cachedBytes=File.Exists(cache+".part")?new FileInfo(cache+".part").Length:0;
+   if(File.Exists(cache)&&Digest(cache)==PayloadHash)cachedBytes=new FileInfo(cache).Length;
+   long needed=Math.Max(0,RequiredFreeBytes-Math.Min(cachedBytes,2000000000L));
+   if(disk.AvailableFreeSpace<needed)throw new IOException(T("Espace libre insuffisant pour terminer. Go nécessaires : |Not enough free space to finish. GB needed: |Nicht genug Speicher zum Abschluss. Benötigte GB: |Espacio insuficiente para finalizar. GB necesarios: ")+(needed/1000000000.0).ToString("0.0"));
    await EnsureWebView(cancellation.Token);
    await Fetch(PayloadUrl,cache,PayloadHash,(done,total)=>{if(IsDisposed)return;progress.Value=total>0?(int)Math.Min(100,done*100/total):0;details.Text=String.Format("{0:0.0} / {1:0.0} MB",done/1048576.0,total/1048576.0);},cancellation.Token);
    cancellation.Token.ThrowIfCancellationRequested();pause.Enabled=false;
@@ -162,7 +194,8 @@ class Setup : Form {
    }else Directory.Move(ready,destination);
    CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Voxora.lnk"));
    if(shortcut.Checked)CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Voxora.lnk"));
-   installed=true;progress.Value=100;info.Text=T("Voxora est installé. L’assistant de démarrage préparera vos langues et modèles.|Voxora is installed. The setup assistant will prepare your languages and models.|Voxora ist installiert. Der Assistent richtet Sprachen und Modelle ein.|Voxora está instalado. El asistente preparará tus idiomas y modelos.");details.Text=destination;
+   try{File.Delete(cache);}catch{}
+   installed=true;RefreshStorage();progress.Value=100;info.Text=T("Voxora est installé. L’assistant de démarrage préparera vos langues et modèles.|Voxora is installed. The setup assistant will prepare your languages and models.|Voxora ist installiert. Der Assistent richtet Sprachen und Modelle ein.|Voxora está instalado. El asistente preparará tus idiomas y modelos.");details.Text=destination;
   }catch(OperationCanceledException){details.Text=T("En pause. Cliquez sur Installer / reprendre pour continuer.|Paused. Click Install / resume to continue.|Pausiert. Zum Fortsetzen Installieren / fortsetzen wählen.|En pausa. Pulsa Instalar / reanudar para continuar.");}
   catch(Exception error){details.Text=T("Installation interrompue. Réessayez pour reprendre.|Installation interrupted. Try again to resume.|Installation unterbrochen. Zum Fortsetzen erneut versuchen.|Instalación interrumpida. Inténtalo de nuevo para reanudar.")+Environment.NewLine+error.Message;}
   finally{running=false;action.Enabled=true;locale.Enabled=true;shortcut.Enabled=true;pause.Enabled=false;action.Text=installed?T("Ouvrir Voxora|Open Voxora|Voxora öffnen|Abrir Voxora"):T("Installer / reprendre|Install / resume|Installieren / fortsetzen|Instalar / reanudar");}
@@ -176,4 +209,23 @@ class Setup : Form {
 #endif
   Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);Application.Run(new Setup());
  }
+}
+
+class RoundedCard : Panel {
+ public RoundedCard(){DoubleBuffered=true;BackColor=Color.FromArgb(16,17,27);}
+ public static GraphicsPath Round(RectangleF r,float radius){var path=new GraphicsPath();float d=radius*2;path.AddArc(r.X,r.Y,d,d,180,90);path.AddArc(r.Right-d,r.Y,d,d,270,90);path.AddArc(r.Right-d,r.Bottom-d,d,d,0,90);path.AddArc(r.X,r.Bottom-d,d,d,90,90);path.CloseFigure();return path;}
+ protected override void OnPaintBackground(PaintEventArgs e){e.Graphics.Clear(BackColor);e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;using(var path=Round(new RectangleF(1,1,Width-3,Height-3),16))using(var fill=new LinearGradientBrush(ClientRectangle,Color.FromArgb(29,30,45),Color.FromArgb(24,25,39),90))using(var edge=new Pen(Color.FromArgb(61,58,79))){e.Graphics.FillPath(fill,path);e.Graphics.DrawPath(edge,path);}}
+}
+class AccentProgress : Control {
+ int current;public int Value{get{return current;}set{current=Math.Max(0,Math.Min(100,value));Invalidate();}}
+ public AccentProgress(){DoubleBuffered=true;BackColor=Color.FromArgb(27,28,42);}
+ protected override void OnPaint(PaintEventArgs e){e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;using(var track=RoundedCard.Round(new RectangleF(0,0,Width,Height),Height/2f))using(var brush=new SolidBrush(Color.FromArgb(57,53,75)))e.Graphics.FillPath(brush,track);if(current>0)using(var fill=RoundedCard.Round(new RectangleF(0,0,Math.Max(Height,Width*current/100f),Height),Height/2f))using(var brush=new LinearGradientBrush(ClientRectangle,Color.FromArgb(216,185,255),Color.FromArgb(159,119,231),0f))e.Graphics.FillPath(brush,fill);}
+}
+class VoxoraLogo : Control {
+ public VoxoraLogo(){DoubleBuffered=true;}
+ protected override void OnPaint(PaintEventArgs e){e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;e.Graphics.ScaleTransform(Width/42f,Height/36f);using(var brush=new LinearGradientBrush(new Rectangle(0,0,42,36),Color.FromArgb(224,203,255),Color.FromArgb(156,115,237),45f)){
+  e.Graphics.FillPolygon(brush,new PointF[]{new PointF(1,3),new PointF(11,3),new PointF(23,31),new PointF(13,31)});
+  e.Graphics.FillPolygon(brush,new PointF[]{new PointF(18,3),new PointF(28,3),new PointF(22,17),new PointF(17,5)});
+  e.Graphics.FillPolygon(brush,new PointF[]{new PointF(31,3),new PointF(41,3),new PointF(27,33),new PointF(16,33)});
+ }}
 }

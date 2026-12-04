@@ -45,6 +45,8 @@ The setup program resumes its application download after interruption. Translati
 
 The setup EXE is small, but the application runtime download is approximately **1.75 GB**, followed by the chosen models. Allow several GB of disk space. Downloading additional models needs internet; recognition and translation work offline once prepared.
 
+Disk space: approximately **3.3 GB** for the application, **0.3–1.3 GB** for typical Base/Small models, and a **1.75 GB** temporary application download. Setup requires **7 GB free** and removes its downloaded ZIP after successful installation. Larger models can need more space.
+
 ### Manual / portable installation
 
 Download `Voxora-1.5.0-App-Windows.zip`, extract it completely, and run `Voxora.exe`. Use the assistant to prepare models. Existing compatible `models/` folders can be reused beside the portable application. The optional [1.4.0 model archive](https://github.com/SaruTeki/Voxora/releases/download/v1.4.0/Voxora-1.4.0-Models.zip) remains compatible: extract its `Voxora/models/` into the portable folder for the four prepackaged languages.

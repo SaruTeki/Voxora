@@ -44,6 +44,8 @@ El instalador reanuda las descargas de la aplicación tras una interrupción. Lo
 
 El EXE es pequeño, pero descarga unos **1,75 GB** para la aplicación y después los modelos elegidos. Reserva varios GB libres. Se necesita internet para descargar; después, el reconocimiento y la traducción funcionan sin conexión.
 
+Almacenamiento: unos **3,3 GB** para la aplicación, **0,3–1,3 GB** para modelos habituales Base/Small y **1,75 GB** de descarga temporal. El instalador exige **7 GB libres** y elimina su ZIP tras una instalación correcta. Los modelos más grandes pueden necesitar más espacio.
+
 ### Instalación manual / portátil
 
 Extrae completamente `Voxora-1.5.0-App-Windows.zip` y ejecuta `Voxora.exe`. Prepara los modelos en el asistente o reutiliza una carpeta `models/` compatible. El [paquete de modelos 1.4.0](https://github.com/SaruTeki/Voxora/releases/download/v1.4.0/Voxora-1.4.0-Models.zip) sigue siendo compatible: incorpora su carpeta `Voxora/models/` a la versión portátil.

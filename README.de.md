@@ -44,6 +44,8 @@ Unterbrochene Anwendungsdownloads werden fortgesetzt. Übersetzungsmodelle unter
 
 Die Setup-EXE ist klein, lädt aber etwa **1,75 GB** für die Anwendung und danach die ausgewählten Modelle. Mehrere GB freier Speicher sind nötig. Internet ist für Downloads erforderlich; danach funktionieren Erkennung und Übersetzung offline.
 
+Speicherplatz: etwa **3,3 GB** für die Anwendung, **0,3–1,3 GB** für übliche Base/Small-Modelle und **1,75 GB** für den temporären Download. Setup benötigt **7 GB frei** und entfernt seine ZIP nach erfolgreicher Installation. Größere Modelle können mehr Platz benötigen.
+
 ### Manuelle / portable Installation
 
 Entpacke `Voxora-1.5.0-App-Windows.zip` vollständig und starte `Voxora.exe`. Bereite Modelle im Assistenten vor oder verwende einen kompatiblen `models/`-Ordner. Das optionale [Modellpaket 1.4.0](https://github.com/SaruTeki/Voxora/releases/download/v1.4.0/Voxora-1.4.0-Models.zip) bleibt kompatibel: seinen Ordner `Voxora/models/` in die portable Installation übernehmen.
