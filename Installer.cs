@@ -310,6 +310,7 @@ class Setup : Form {
      temps.Remove(temp);created.Add(destFile);
     }
    }
+   try{string pycache=Path.Combine(target,"__pycache__");if(Directory.Exists(pycache))Directory.Delete(pycache,true);}catch{}
   }catch{
    foreach(var pair in backups){try{if(File.Exists(pair[1]))File.Copy(pair[1],pair[0],true);}catch{}}
    foreach(string file in created){try{if(File.Exists(file))File.Delete(file);}catch{}}
@@ -509,12 +510,14 @@ class Setup : Form {
    var form=new Setup();form.testRun=true;form.payloadSource=args[1];form.SetLocations(root);
    if(String.IsNullOrEmpty(form.existing))throw new Exception("Existing installation not detected for update test");
    string marker=Path.Combine(form.destination,"python",".update-test-marker");File.WriteAllText(marker,"keep");
+   string pycache=Path.Combine(form.destination,"__pycache__");Directory.CreateDirectory(pycache);File.WriteAllText(Path.Combine(pycache,"journal.cpython-311.pyc"),"stale");
    File.WriteAllText(Path.Combine(form.destination,"app.py"),"outdated");
    string locationFile=Path.Combine(form.destination,"data-location.txt");string preserved=Path.Combine(root,"CustomData");File.WriteAllText(locationFile,preserved);
    SynchronizationContext.SetSynchronizationContext(null);form.Install().GetAwaiter().GetResult();
    if(!form.installed)throw new Exception("Update did not complete: "+form.info.Text+" | "+form.details.Text);
    if(!File.Exists(marker)||File.ReadAllText(marker)!="keep")throw new Exception("Update replaced the Python runtime");
    if(File.ReadAllText(Path.Combine(form.destination,"app.py"))=="outdated")throw new Exception("Update did not replace application files");
+   if(Directory.Exists(pycache))throw new Exception("Update left __pycache__ folder");
    if(!File.Exists(locationFile)||File.ReadAllText(locationFile)!=preserved)throw new Exception("Update lost data location");
    if(Directory.GetDirectories(form.installRoot,".staging-*").Length!=0)throw new Exception("Update left staging folder");
    if(Directory.GetDirectories(Path.GetDirectoryName(form.destination),Path.GetFileName(form.destination)+".update-backup-*").Length!=0)throw new Exception("Update left backup folder");
