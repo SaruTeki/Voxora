@@ -21,7 +21,7 @@ Transcripción y traducción de voz gratuitas y locales para Windows y Discord, 
 
 Voxora 1.5 presenta una nueva interfaz de ventana única con un raíl de navegación:
 
-- **Conversación** — dos tarjetas de sesión en directo para **Lo que oigo** (salida de Discord/PC) y **Mi voz** (micrófono), cada una con su par de idiomas, medidor de nivel y botón iniciar/detener; dos paneles con la línea actual y las líneas anteriores; y un panel lateral de **Apariencia** para ajustar los subtítulos sin salir de la conversación.
+- **Conversación** — dos tarjetas de sesión en directo para **Lo que escucho** (salida de Discord/PC) y **Mi voz** (micrófono), cada una con su par de idiomas, medidor de nivel y botón iniciar/detener; dos paneles con la línea actual y las líneas anteriores; y un panel lateral de **Apariencia** para ajustar los subtítulos sin salir de la conversación.
 - **Audio** — elige la salida de Discord y el micrófono, pruébalos con medidores en directo, define un umbral de activación distinto por canal y ajusta la reactividad de los subtítulos.
 - **Apariencia** — estilos independientes para las dos ventanas flotantes de subtítulos (fuente, tamaño, opacidad, colores con selector, alineación, modo sin bordes, texto original y duración), con vista previa en directo y restablecimiento.
 - **Perfiles** — guarda y vuelve a cargar combinaciones de idiomas, captura de audio y estilo.
@@ -51,14 +51,14 @@ Voxora 1.5.4, interfaz en inglés.
 
 ## Funciones
 
-- **Dos canales de audio independientes:** salida de Discord/PC (**Lo que oigo**) y micrófono (**Mi voz**), cada uno con su par de idiomas, umbral de activación y subtítulos.
+- **Dos canales de audio independientes:** salida de Discord/PC (**Lo que escucho**) y micrófono (**Mi voz**), cada uno con su par de idiomas, umbral de activación y subtítulos.
 - **Dos ventanas flotantes de subtítulos:** cada una con su propia fuente, tamaño, colores, opacidad, alineación, modo sin bordes y texto original.
 - **Reconocimiento y traducción locales:** faster-whisper con VAD Silero y Argos Translate. Funcionan sin conexión una vez preparados los modelos. Aceleración NVIDIA o modo CPU.
 - **Idiomas:** interfaz y modelos de traducción en español, inglés, francés y alemán. El modo Automático prepara los cuatro; un idioma de origen fijo descarga solo las direcciones necesarias. Otros idiomas requieren modelos compatibles.
 - **Historial y perfiles:** las líneas permanecen en memoria mientras escuchas, en vista combinada o por canal, con búsqueda y exportación TXT/JSON; guarda una configuración completa como perfil.
 - **Asistente y actualizaciones sencillas:** instalador autónomo, actualización rápida en el sitio, actualizaciones integradas desde GitHub, diario técnico local e informe de diagnóstico en un clic, sin audio ni subtítulos.
 
-Voxora captura toda la salida de audio de Windows seleccionada, incluidas otras aplicaciones que la utilicen. No aísla a los usuarios de Discord ni identifica a cada hablante. Los subtítulos del micrófono y del escritorio funcionan de forma independiente. Para mostrar la traducción de su voz a un amigo, comparta usted mismo la ventana **Voxora — Mi voz** en Discord u OBS.
+Voxora captura toda la salida de audio de Windows seleccionada, incluidas otras aplicaciones que la utilicen. No aísla a los usuarios de Discord ni identifica a cada hablante. Los subtítulos del micrófono y del escritorio funcionan de forma independiente. Para mostrar a un amigo la traducción de tu voz, comparte tú mismo la ventana **Voxora — Mi voz** en Discord u OBS.
 
 ## Descarga e instalación (Windows)
 
@@ -94,7 +94,7 @@ Requisitos: Windows 10/11 de 64 bits, Microsoft Edge WebView2 y espacio suficien
 
 1. Abre **Audio**, selecciona la misma salida que utiliza Discord y elige tu micrófono. Prueba ambos y ajusta los umbrales si el ruido de fondo activa líneas.
 2. Abre **Conversación** y elige el idioma hablado y el idioma que quieres leer en cada panel.
-3. Inicia **Lo que oigo** y/o **Mi voz** con los botones de las tarjetas de sesión.
+3. Inicia **Lo que escucho** y/o **Mi voz** con los botones de las tarjetas de sesión.
 4. Abre una ventana flotante de subtítulos y personaliza cada estilo por separado en **Apariencia** (o el panel lateral).
 5. Examina y busca líneas en **Historial** y exporta la vista activa en TXT o JSON. Guarda tu configuración favorita en **Perfiles**.
 
@@ -102,16 +102,16 @@ Los modelos preparados permiten trabajar sin conexión. «Preparar los modelos»
 
 ## Privacidad
 
-El reconocimiento y la traducción se realizan en el equipo. La aplicación no guarda el audio. El historial permanece en memoria salvo que lo exporte; los ajustes y perfiles se guardan localmente. El diario técnico solo guarda eventos técnicos: nunca audio ni subtítulos. Silenciarse en Discord no detiene la captura del micrófono en Voxora: utiliza el botón Detener del canal de micrófono de Voxora.
+El reconocimiento y la traducción se realizan en el equipo. La aplicación no guarda el audio. El historial permanece en memoria salvo que lo exportes; los ajustes y perfiles se guardan localmente. El diario técnico solo guarda eventos técnicos: nunca audio ni subtítulos. Silenciarse en Discord no detiene la captura del micrófono en Voxora: utiliza el botón Detener del canal de micrófono de Voxora.
 
 La interfaz utiliza una página local de WebView2. Windows, WebView2 y las bibliotecas de terceros tienen sus propios comportamientos y condiciones. La descarga de modelos adicionales contacta con sus servicios de alojamiento.
 
 ## Código y componentes
 
-Las instrucciones para ejecutar el código fuente están en la [guía en inglés](README.md#run-from-source) y las del lanzador en [BUILD.md](BUILD.md). El EXE por sí solo no es independiente: inicia el Python portátil situado a su lado. Consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) para conocer los componentes y sus condiciones. Voxora se puede utilizar gratuitamente bajo la [Voxora Free-Use License](LICENSE). Modificar el código específico de Voxora o redistribuirlo requiere el permiso escrito de SaruTeki, sin perjuicio de los derechos legales y las condiciones de GitHub. Se permiten los ajustes y la personalización incluidos en la aplicación. Los componentes de terceros conservan sus propias licencias. No es una licencia de código abierto.
+Las instrucciones para ejecutar el código fuente están en la [guía en inglés](README.md#run-from-source) y las del lanzador en [BUILD.md](BUILD.md). El EXE por sí solo no es independiente: inicia el Python portátil situado a su lado. Consulta [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) para conocer los componentes y sus condiciones. Voxora se puede utilizar gratuitamente bajo la [Voxora Free-Use License](LICENSE). Modificar el código específico de Voxora o redistribuirlo requiere el permiso escrito de SaruTeki, sin perjuicio de los derechos legales y las condiciones de GitHub. Se permiten los ajustes y la personalización incluidos en la aplicación. Los componentes de terceros conservan sus propias licencias. No es una licencia de código abierto.
 
 ## Informar de errores
 
-Utilice [Issues](https://github.com/SaruTeki/Voxora/issues). Indique la versión de Windows, el modo GPU/CPU y los pasos para reproducir el problema. Elimine conversaciones privadas de las capturas y registros antes de publicarlos.
+Usa [Issues](https://github.com/SaruTeki/Voxora/issues). Indica la versión de Windows, el modo GPU/CPU y los pasos para reproducir el problema. Elimina conversaciones privadas de las capturas y registros antes de publicarlos.
 
 Haz clic en **Copiar diagnóstico** al final del raíl lateral para copiar la versión, la versión de Windows, la GPU, el modelo y el último error. El archivo `journal.log` indicado solo contiene eventos técnicos: ni audio ni subtítulos.

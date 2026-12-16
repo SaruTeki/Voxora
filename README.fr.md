@@ -27,7 +27,7 @@ Voxora 1.5 propose une nouvelle interface à fenêtre unique avec un rail de nav
 - **Profils** — enregistrez et rechargez des combinaisons de langues, de capture audio et de style.
 - **Modèles** — choisissez les modèles Whisper et les langues de traduction, voyez ce qui est installé et téléchargez seulement ce qui manque, avec pause et reprise.
 - **Historique** — vue fusionnée ou par canal, recherche et export TXT/JSON. L’historique reste en mémoire jusqu’à l’export.
-- **Aide & diagnostic** — résumé version, Windows, GPU et modèle ; état de l’installation ; journal technique local ; copie ou enregistrement d’un rapport de diagnostic ; et mise à jour intégrée depuis GitHub avec vérification SHA-256 et redémarrage automatique.
+- **Aide et diagnostic** — résumé version, Windows, GPU et modèle ; état de l’installation ; journal technique local ; copie ou enregistrement d’un rapport de diagnostic ; et mise à jour intégrée depuis GitHub avec vérification SHA-256 et redémarrage automatique.
 - **Assistant** — choix guidé des langues, tests audio, réglage conseillé (NVIDIA + Small ou processeur + Base) et téléchargement des seuls modèles manquants.
 
 ## Captures d’écran
@@ -39,7 +39,7 @@ Voxora 1.5.4, interface anglaise.
 | | |
 |:---:|:---:|
 | **Apparence** — styles séparés pour les deux fenêtres de sous-titres<br>![Voxora — Apparence](docs/screenshots/appearance.png) | **Audio** — périphériques, tests et seuils d’activation<br>![Voxora — Audio](docs/screenshots/audio.png) |
-| **Historique** — vue fusionnée, recherche et export<br>![Voxora — Historique](docs/screenshots/history.png) | **Aide & diagnostic** — journal, rapport et mises à jour<br>![Voxora — Aide & diagnostic](docs/screenshots/help.png) |
+| **Historique** — vue fusionnée, recherche et export<br>![Voxora — Historique](docs/screenshots/history.png) | **Aide et diagnostic** — journal, rapport et mises à jour<br>![Voxora — Aide et diagnostic](docs/screenshots/help.png) |
 | **Modèles** — Whisper et langues de traduction<br>![Voxora — Modèles](docs/screenshots/models.png) | **Profils** — ensembles langues, audio et style enregistrés<br>![Voxora — Profils](docs/screenshots/profiles.png) |
 
 <details>
@@ -72,7 +72,7 @@ Téléchargez **[Voxora-1.5.4-Setup.exe](https://github.com/SaruTeki/Voxora/rele
 
 Si Voxora est déjà installé, l’installateur le détecte et propose **Mettre à jour Voxora**. Cette mise à jour rapide remplace uniquement les fichiers de l’application et supprime l’ancien dossier `__pycache__` ; le moteur Python, les réglages et les modèles sont conservés.
 
-Voxora peut aussi se mettre à jour dans **Aide & diagnostic > Mise à jour de Voxora** : **Rechercher une mise à jour** trouve la dernière version GitHub et **Mettre à jour maintenant** télécharge le paquet, vérifie son SHA-256, l’installe puis redémarre Voxora. Si la version n’a pas de paquet de mise à jour, la carte ouvre la page Releases.
+Voxora peut aussi se mettre à jour dans **Aide et diagnostic > Mise à jour de Voxora** : **Rechercher une mise à jour** trouve la dernière version GitHub et **Mettre à jour maintenant** télécharge le paquet, vérifie son SHA-256, l’installe puis redémarre Voxora. Si la version n’a pas de paquet de mise à jour, la carte ouvre la page Releases.
 
 Le bouton Parcourir permet de choisir le disque et le dossier d’installation. Avec un emplacement personnalisé, les modèles et les téléchargements restent sur ce même disque, dans le dossier Voxora choisi. L’installation par défaut conserve les données dans LocalAppData/Voxora. L’emplacement choisi est mémorisé. Pause arrête l’installation et supprime la copie partielle.
 

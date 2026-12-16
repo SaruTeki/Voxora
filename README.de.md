@@ -21,7 +21,7 @@ Kostenlose lokale Spracherkennung und Übersetzung für Windows und Discord, mit
 
 Voxora 1.5 bringt eine neue Ein-Fenster-Oberfläche mit einer Navigationsleiste:
 
-- **Unterhaltung** — zwei Live-Sitzungskarten für **Was ich höre** (Discord/Desktop-Ausgabe) und **Meine Stimme** (Mikrofon), jeweils mit eigenem Sprachpaar, Pegelanzeige und Start/Stopp-Schaltfläche; zwei Bereiche mit der aktuellen Zeile und früheren Zeilen; und eine seitliche **Darstellung**-Schublade, um Untertitel ohne Verlassen der Unterhaltung anzupassen.
+- **Gespräch** — zwei Live-Sitzungskarten für **Was ich höre** (Discord/Desktop-Ausgabe) und **Meine Stimme** (Mikrofon), jeweils mit eigenem Sprachpaar, Pegelanzeige und Start/Stopp-Schaltfläche; zwei Bereiche mit der aktuellen Zeile und früheren Zeilen; und eine seitliche **Darstellung**-Schublade, um Untertitel ohne Verlassen des Gesprächs anzupassen.
 - **Audio** — Discord-Ausgabe und Mikrofon wählen, beide mit Live-Pegelanzeigen testen, pro Kanal einen eigenen Schwellenwert setzen und die Reaktionszeit der Untertitel anpassen.
 - **Darstellung** — getrennte Stile für beide schwebenden Untertitelfenster (Schrift, Größe, Deckkraft, Farben mit Farbwähler, Ausrichtung, rahmenloser Modus, Originaltext, Anzeigedauer) mit Live-Vorschau und Zurücksetzen.
 - **Profile** — Kombinationen aus Sprachen, Audioerfassung und Stil speichern und wieder laden.
@@ -34,7 +34,7 @@ Voxora 1.5 bringt eine neue Ein-Fenster-Oberfläche mit einer Navigationsleiste:
 
 Voxora 1.5.4, englische Oberfläche.
 
-![Voxora — Unterhaltung mit Live-Untertiteln und Darstellungs-Schublade](docs/screenshots/conversation.png)
+![Voxora — Gespräch mit Live-Untertiteln und Darstellungs-Schublade](docs/screenshots/conversation.png)
 
 | | |
 |:---:|:---:|
@@ -58,7 +58,7 @@ Voxora 1.5.4, englische Oberfläche.
 - **Verlauf und Profile:** Zeilen bleiben während des Zuhörens im Speicher, zusammengeführt oder pro Kanal, mit Suche und TXT/JSON-Export; speichere eine komplette Einrichtung als Profil.
 - **Assistent und einfache Updates:** eigenständiges Setup, schnelles Update an Ort und Stelle, In-App-Updates von GitHub, lokales technisches Protokoll und Diagnosebericht per Klick, ohne Audio oder Untertitel.
 
-Voxora erfasst die gesamte ausgewählte Windows-Audioausgabe, einschließlich anderer Anwendungen. Einzelne Discord-Nutzer werden nicht isoliert oder als Sprecher identifiziert. Mikrofon- und Desktop-Untertitel laufen unabhängig. Um einem Freund die Übersetzung Ihrer Stimme zu zeigen, teilen Sie selbst das Fenster **Voxora — Meine Stimme** in Discord oder OBS.
+Voxora erfasst die gesamte ausgewählte Windows-Audioausgabe, einschließlich anderer Anwendungen. Einzelne Discord-Nutzer werden nicht isoliert oder als Sprecher identifiziert. Mikrofon- und Desktop-Untertitel laufen unabhängig. Um einem Freund die Übersetzung deiner Stimme zu zeigen, teile selbst das Fenster **Voxora — Meine Stimme** in Discord oder OBS.
 
 ## Download und Installation (Windows)
 
@@ -68,7 +68,7 @@ Lade **[Voxora-1.5.4-Setup.exe](https://github.com/SaruTeki/Voxora/releases/down
 2. Öffne Voxora. Der Einrichtungsassistent hilft bei der Wahl beider Richtungen, beim Testen beider Audiogeräte, beim Anwenden der empfohlenen Einstellungen und beim Laden nur fehlender Modelle.
 3. Teste unter **Audio** beide Geräte: zuerst zwei Sekunden still bleiben, dann sprechen oder Discord-Audio abspielen. Es wird kein Audio gespeichert.
 4. Übernimm die Empfehlung (NVIDIA + Small oder CPU + Base) und lade nur fehlende Modelle für deine Auswahl.
-5. Schließe den Assistenten ab, sobald Modelle und Audiotests bereit sind. Du kannst ihn in der Seitenleiste als **Einrichtung** erneut öffnen oder „Später“ wählen.
+5. Schließe den Assistenten ab, sobald Modelle und Audiotests bereit sind. Du kannst ihn in der Seitenleiste als **Assistent** erneut öffnen oder „Später“ wählen.
 
 Ist Voxora bereits installiert, erkennt das Setup es und bietet **Voxora aktualisieren** an. Dieses schnelle Update ersetzt nur die Anwendungsdateien und entfernt den alten Ordner `__pycache__`; Python-Laufzeit, Einstellungen und Modelle bleiben erhalten.
 
@@ -93,7 +93,7 @@ Voraussetzungen: Windows 10/11 (64 Bit), Microsoft Edge WebView2 und genügend S
 ## Erste Schritte
 
 1. Öffne **Audio**, wähle dieselbe Ausgabe wie Discord und dein Mikrofon. Teste beide und passe die Schwellenwerte an, falls Hintergrundgeräusche Zeilen auslösen.
-2. Öffne **Unterhaltung** und wähle in jedem Bereich die gesprochene und die gelesene Sprache.
+2. Öffne **Gespräch** und wähle in jedem Bereich die gesprochene und die gelesene Sprache.
 3. Starte **Was ich höre** und/oder **Meine Stimme** mit den Schaltflächen auf den Sitzungskarten.
 4. Öffne ein schwebendes Untertitelfenster und passe jeden Stil einzeln unter **Darstellung** (oder in der seitlichen Schublade) an.
 5. Durchsuche die Zeilen im **Verlauf** und exportiere die aktive Ansicht als TXT oder JSON. Speichere deine liebste Einrichtung in **Profile**.
@@ -102,16 +102,16 @@ Vorbereitete Modelle ermöglichen Offline-Nutzung. Zum Herunterladen fehlender M
 
 ## Datenschutz
 
-Erkennung und Übersetzung laufen lokal. Die Anwendung speichert kein Audio. Der Verlauf bleibt im Arbeitsspeicher, sofern Sie ihn nicht selbst exportieren. Einstellungen und Profile werden lokal gespeichert. Das Protokoll speichert nur technische Ereignisse, niemals Audio oder Untertitel. Das Stummschalten in Discord stoppt die Mikrofonerfassung in Voxora nicht: Verwenden Sie dort die Stopptaste des Mikrofonkanals.
+Erkennung und Übersetzung laufen lokal. Die Anwendung speichert kein Audio. Der Verlauf bleibt im Arbeitsspeicher, sofern du ihn nicht selbst exportierst. Einstellungen und Profile werden lokal gespeichert. Das Protokoll speichert nur technische Ereignisse, niemals Audio oder Untertitel. Das Stummschalten in Discord stoppt die Mikrofonerfassung in Voxora nicht: Verwende dort die Stopptaste des Mikrofonkanals.
 
 Die Oberfläche verwendet eine lokale WebView2-Seite. Windows, WebView2 und Drittanbieterbibliotheken haben eigene Verhaltensweisen und Bedingungen. Beim Herunterladen zusätzlicher Modelle werden deren Download-Dienste kontaktiert.
 
 ## Quellcode und Komponenten
 
-Anweisungen zum Start aus dem Quellcode finden Sie im [englischen Handbuch](README.md#run-from-source), zum Launcher in [BUILD.md](BUILD.md). Die EXE allein ist nicht eigenständig: Sie startet die danebenliegende portable Python-Laufzeit. Komponenten und Bedingungen stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Voxora darf gemäß der [Voxora Free-Use License](LICENSE) kostenlos genutzt werden. Änderungen am Voxora-spezifischen Code und dessen Weiterverteilung benötigen die schriftliche Zustimmung von SaruTeki, vorbehaltlich gesetzlicher Rechte und der GitHub-Bedingungen. Einstellungen und die in der Anwendung angebotene Anpassung der Darstellung bleiben erlaubt. Drittanbieterkomponenten behalten ihre eigenen Lizenzen. Dies ist keine Open-Source-Lizenz.
+Anweisungen zum Start aus dem Quellcode findest du im [englischen Handbuch](README.md#run-from-source), zum Launcher in [BUILD.md](BUILD.md). Die EXE allein ist nicht eigenständig: sie startet die danebenliegende portable Python-Laufzeit. Komponenten und Bedingungen stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Voxora darf gemäß der [Voxora Free-Use License](LICENSE) kostenlos genutzt werden. Änderungen am Voxora-spezifischen Code und dessen Weiterverteilung benötigen die schriftliche Zustimmung von SaruTeki, vorbehaltlich gesetzlicher Rechte und der GitHub-Bedingungen. Einstellungen und die in der Anwendung angebotene Anpassung der Darstellung bleiben erlaubt. Drittanbieterkomponenten behalten ihre eigenen Lizenzen. Dies ist keine Open-Source-Lizenz.
 
 ## Fehler melden
 
-Nutzen Sie [Issues](https://github.com/SaruTeki/Voxora/issues). Geben Sie Windows-Version, GPU-/CPU-Modus und Schritte zur Reproduktion an. Entfernen Sie private Gespräche aus Screenshots und Protokollen, bevor Sie diese veröffentlichen.
+Nutze [Issues](https://github.com/SaruTeki/Voxora/issues). Gib Windows-Version, GPU-/CPU-Modus und Schritte zur Reproduktion an. Entferne private Gespräche aus Screenshots und Protokollen, bevor du sie veröffentlichst.
 
 Klicke am unteren Rand der Seitenleiste auf **Diagnose kopieren**, um Version, Windows-Build, GPU, Modell und letzten Fehler zu kopieren. Die dort genannte Datei `journal.log` enthält nur technische Ereignisse: kein Audio und keine Untertitel.
