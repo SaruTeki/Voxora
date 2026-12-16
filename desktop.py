@@ -1,13 +1,27 @@
 """Local WebView2 interface; audio and translation remain Python/offline."""
 import json,pathlib,queue,threading,time,ctypes,re,os
 import pyaudiowpatch as pa
-import runtime
+import runtime,journal
 from app import App,DEFAULT,LANGS
 from styles import STYLE_KEYS,channel_key,migrate_styles,validate_styles
 from i18n import TRANSLATIONS,INTERFACES,translate_ui
-from exports import write_channel,write_separate
+from exports import write_channel,write_separate,write_merged
 
-BASE=dict(interface_language='Français',font_family='Segoe UI',bold=True,background='#151821',original_color='#b4b9c9',original_size=17,align='center',borderless=False,display_duration=15,mic_source='Français',mic_target='Anglais',mic_device_name='',mic_geometry='1000x190+430+550',setup_completed=False,setup_dismissed=False)
+BASE=dict(interface_language='Français',font_family='Segoe UI',bold=True,background='#151821',original_color='#b4b9c9',original_size=17,align='center',borderless=False,display_duration=15,mic_source='Français',mic_target='Anglais',mic_device_name='',mic_geometry='1000x190+430+550',mic_threshold=0.004,setup_completed=False,setup_dismissed=False)
+
+def migrate_thresholds(config,saved):
+    """Move the legacy shared threshold to the microphone and restore a sensitive Discord default."""
+    if 'mic_threshold' not in saved:
+        try:legacy=float(saved.get('threshold',config.get('mic_threshold',DEFAULT['threshold'])))
+        except (TypeError,ValueError):legacy=float(DEFAULT['threshold'])
+        legacy=max(.0001,min(.1,legacy))
+        config['mic_threshold']=legacy
+        # The old global value often came from microphone noise and hid quiet Discord voices.
+        config['threshold']=min(legacy,float(DEFAULT['threshold']))
+    for key in ('threshold','mic_threshold'):
+        try:config[key]=max(.0001,min(.1,float(config.get(key,DEFAULT['threshold']))))
+        except (TypeError,ValueError):config[key]=float(DEFAULT['threshold'])
+    return config
 
 class TaggedEvents:
     def __init__(self,parent,channel):self.parent=parent;self.channel=channel
@@ -22,12 +36,14 @@ class Desktop:
         except (OSError,ValueError):pass
         if 'setup_completed' in saved_config and 'setup_dismissed' not in saved_config:self.config['setup_dismissed']=True
         migrate_styles(self.config)
+        migrate_thresholds(self.config,saved_config)
         if int(self.config.get('performance_version',0))<2:self.config.update(seconds=1.2,performance_version=2)
         self.config['seconds']=max(.6,min(4,float(self.config['seconds'])))
         self.config=validate_styles(self.config)
+        journal.add(f'Démarrage · Voxora {journal.VERSION} · {journal.windows_label()}')
         self.audio={name:pa.PyAudio() for name in ('discord','microphone')};self.devices={}
         self.states={name:dict(status='Capture arrêtée.' if name=='discord' else 'Microphone arrêté.',level=0,last=None,last_at=0,history=[]) for name in self.audio}
-        self.threads={name:None for name in self.audio};self.stops={name:threading.Event() for name in self.audio}
+        self.threads={name:None for name in self.audio};self.stops={name:threading.Event() for name in self.audio};self.engines={name:None for name in self.audio};self.thresholds={name:None for name in self.audio}
         self._loaded_model=None;self._loaded_model_key=None;self._maximized=False
         self.scan_devices()
         import model_manager
@@ -37,6 +53,7 @@ class Desktop:
         self.prepare_thread=None;self.download_cancel=threading.Event();self.preparation=dict(running=False,done=0,total=0,status='',error='')
     def t(self,text):return translate_ui(str(text),INTERFACES.get(self.config['interface_language'],'fr'))
     def error_message(self,message):
+        journal.error('Interface · '+str(message))
         text=self.t(message);known=text!=message or message in TRANSLATIONS
         return dict(title=self.t('Erreur'),text=text if known else self.t('Une erreur technique est survenue. Consultez les détails ci-dessous.'),details='' if known else message)
     def scan_devices(self):
@@ -62,9 +79,53 @@ class Desktop:
         with self.model_lock:
             if self._loaded_model_key and self._loaded_model_key!=(size,device) and any(self.active(c) for c in self.states):raise RuntimeError('Arrêtez les deux écoutes avant de changer de modèle.')
             return App.load_model(self,size,device)
+    def diagnostic(self):
+        with self.lock:config=dict(self.config)
+        try:return journal.diagnostic(config)
+        except Exception as error:
+            journal.error('Diagnostic · '+str(error))
+            return f'Voxora {journal.VERSION}\nDiagnostic indisponible : {error}'
+    def copy_diagnostic(self):
+        text=self.diagnostic()
+        try:
+            journal.copy_text(text);journal.add('Diagnostic copié dans le presse-papiers')
+            return dict(ok=True)
+        except Exception as error:
+            journal.error('Copie du diagnostic impossible · '+str(error))
+            return dict(ok=False,text=text)
+    def copy_text(self,text):
+        text=str(text)[:4000]
+        if not text.strip():return False
+        journal.copy_text(text)
+        journal.add('Ligne copiée dans le presse-papiers')
+        return True
+    def help_info(self):
+        with self.lock:config=dict(self.config)
+        import model_manager
+        try:models=model_manager.readiness(config)
+        except Exception:models={}
+        last_error=journal.last_error()
+        if last_error.startswith('Aucune erreur'):last_error=None
+        return dict(version=journal.VERSION,windows=journal.windows_label(),gpu=journal.gpu_info(),
+                    model=config.get('model','?'),device=config.get('device','cpu'),last_error=last_error,
+                    log_path=str(journal.log_path()),log_size=journal.log_size(),log_entries=journal.recent(24),
+                    diagnostic=self.diagnostic(),models=models)
+    def save_diagnostic(self):
+        import webview
+        selected=self.window.create_file_dialog(webview.FileDialog.SAVE,save_filename=time.strftime('Voxora-diagnostic-%Y-%m-%d.txt'),file_types=('Text (*.txt)',))
+        if not selected:return False
+        pathlib.Path(selected[0]).write_text(self.diagnostic()+'\n','utf-8')
+        journal.add(f'Rapport enregistré · {selected[0]}')
+        return True
+    def open_journal(self):
+        if os.name!='nt':raise RuntimeError('Dossier du journal indisponible.')
+        journal.add('Dossier du journal ouvert')
+        os.startfile(runtime.ROOT)
+        return str(journal.log_path())
+    def clear_journal(self):return journal.clear()
     def bootstrap(self):
         with self.lock:
-            return dict(config=dict(self.config),languages=list(LANGS),interfaces=list(INTERFACES),devices={c:[d['name'] for d in v] for c,v in self.devices.items()},translations={key:self.t(key) for key in TRANSLATIONS},version='1.5.2',revision=self.revision,recommendation=self.recommendation,models=__import__('model_manager').readiness(self.config))
+            return dict(config=dict(self.config),languages=list(LANGS),interfaces=list(INTERFACES),devices={c:[d['name'] for d in v] for c,v in self.devices.items()},translations={key:self.t(key) for key in TRANSLATIONS},version=journal.VERSION,revision=self.revision,recommendation=self.recommendation,models=__import__('model_manager').readiness(self.config))
     def setting(self,key,value):
         with self.lock:
             if key in ('device_name','mic_device_name') and any(v['running'] for v in self.test_states.values()):raise RuntimeError('Attendez la fin du test audio.')
@@ -75,12 +136,30 @@ class Desktop:
                 if key=='interface_language' and value not in INTERFACES:raise ValueError('Réglages hors limites.')
                 if key=='model' and value not in ('tiny','base','small','medium','large-v3','turbo'):raise ValueError('Réglages hors limites.')
                 if key=='device' and value not in ('cpu','cuda'):raise ValueError('Réglages hors limites.')
-                if key=='seconds' and not .6<=float(value)<=4:raise ValueError('Réglages hors limites.')
-                if key=='threshold' and not .0001<=float(value)<=.1:raise ValueError('Réglages hors limites.')
+                if key=='seconds':
+                    value=float(value)
+                    if not .6<=value<=4:raise ValueError('Réglages hors limites.')
+                if key in ('threshold','mic_threshold'):
+                    value=float(value)
+                    if not .0001<=value<=.1:raise ValueError('Réglages hors limites.')
                 self.config[key]=value;self.save();self.revision+=1
             except Exception:self.config[key]=old;raise
-        if key in STYLE_KEYS or key.startswith('mic_'):self.apply_overlay_style('microphone' if key.startswith('mic_') else 'discord')
+        if key in ('threshold','mic_threshold'):
+            channel='microphone' if key=='mic_threshold' else 'discord'
+            value=float(value);holder=self.thresholds.get(channel)
+            if holder is not None:holder[0]=value
+            engine=self.engines.get(channel)
+            buffer=getattr(engine,'_buffer',None) if engine is not None and self.active(channel) else None
+            if buffer is not None:
+                try:buffer.set_threshold(value)
+                except Exception:pass
+        elif key in STYLE_KEYS or (key.startswith('mic_') and key[4:] in STYLE_KEYS):self.apply_overlay_style('microphone' if key.startswith('mic_') else 'discord')
         return self.bootstrap()
+    def channel_config(self,channel):
+        with self.lock:config=dict(self.config)
+        config['threshold']=float(config[channel_key(channel,'threshold')])
+        if channel=='microphone':config.update(source=config['mic_source'],target=config['mic_target'],device_name=config['mic_device_name'])
+        return config
     def start(self,channel):
         with self.lock:
             if channel not in self.states:return False
@@ -89,19 +168,28 @@ class Desktop:
             import model_manager
             ready=model_manager.readiness(self.config)[channel]
             if not ready['ready']:
+                journal.add(f'Démarrage refusé · {channel} · modèles manquants','AVERTISSEMENT')
                 self.alerts.append(dict(title=self.t('Modèles manquants'),text=self.t('Des modèles manquent. Ouvrez l’assistant pour les télécharger.'),details=('Whisper '+self.config['model']+'\n' if not ready['voice'] else '')+'\n'.join(ready['missing'])))
                 return False
-            with self.lock:config=dict(self.config)
-            if channel=='microphone':config.update(source=config['mic_source'],target=config['mic_target'],device_name=config['mic_device_name'])
+            config=self.channel_config(channel)
             device=next((d.copy() for d in self.devices[channel] if d['name']==config['device_name']),None)
-            if device is None:self.alerts.append(dict(title=self.t('Erreur'),text=self.t('Aucun microphone disponible.' if channel=='microphone' else 'Aucun périphérique audio disponible.')));return False
+            if device is None:
+                journal.error(f'Démarrage impossible · {channel} · aucun périphérique audio')
+                self.alerts.append(dict(title=self.t('Erreur'),text=self.t('Aucun microphone disponible.' if channel=='microphone' else 'Aucun périphérique audio disponible.')));return False
             engine=object.__new__(App);engine.audio=self.audio[channel];engine.events=TaggedEvents(self.events,channel);engine.stop=self.stops[channel];engine.load_model=self.load_model
+            self.thresholds[channel]=[float(config['threshold'])];engine.threshold_holder=self.thresholds[channel]
+            self.engines[channel]=engine
+            journal.add(f'Écoute démarrée · {channel} · {config["device_name"]} · {config["source"]} → {config["target"]} · {config["model"]}/{config["device"]}')
             self.stops[channel].clear();self.states[channel]['status']='Chargement du modèle local…'
             self.threads[channel]=threading.Thread(target=engine.run,args=(config,device),daemon=True);self.threads[channel].start();return True
     def stop(self,channel):
-        if channel in self.stops:self.stops[channel].set()
+        if channel in self.stops:
+            if self.active(channel):journal.add(f'Arrêt demandé · {channel}')
+            self.stops[channel].set()
         return True
     def prepare(self,channel='both',selection=None):
+        missing=__import__('model_manager').missing_modules()
+        if missing:raise RuntimeError('Installation incomplète · paquets Python manquants : '+', '.join(missing))
         with self.lock:
             with self.lock:
                 # Repeated clicks reopen the existing operation; they do not represent audio capture.
@@ -120,12 +208,17 @@ class Desktop:
             def task():
                 from downloads import DownloadCancelled
                 try:
+                    journal.add('Préparation des modèles'+(' · sélection' if selection is not None else ''))
                     import model_manager
                     result=model_manager.prepare(config,progress,transfer,self.download_cancel) if selection is None else model_manager.prepare(config,progress,transfer,self.download_cancel,selection=selection)
                     progress('Modèles prêts pour une utilisation hors ligne.' if selection is None else 'Sélection installée. Les modèles déjà présents ont été conservés.')
+                    journal.add('Modèles prêts pour une utilisation hors ligne.')
                     for name in self.states:self.events.put((name,('status','Modèles prêts pour une utilisation hors ligne.')))
-                except DownloadCancelled:progress('Téléchargement en pause. Relancez pour reprendre.')
+                except DownloadCancelled:
+                    journal.add('Préparation mise en pause','AVERTISSEMENT')
+                    progress('Téléchargement en pause. Relancez pour reprendre.')
                 except Exception as error:
+                    journal.error('Préparation des modèles · '+str(error))
                     with self.lock:self.preparation.update(status=str(error) if str(error).startswith(('Aucun modèle de traduction disponible :','Modèle ')) else 'Téléchargement interrompu. Relancez pour reprendre.',error=str(error))
                 finally:
                     with self.lock:self.busy=False;self.preparation['running']=False;self.preparation['cancelling']=False
@@ -151,7 +244,7 @@ class Desktop:
     def setup_state(self):
         import model_manager
         with self.lock:
-            return dict(tests={c:dict(v) for c,v in self.test_states.items()},download={**self.preparation,'status':self.t(self.preparation['status'])},models=model_manager.readiness(self.config))
+            return dict(tests={c:dict(v) for c,v in self.test_states.items()},download={**self.preparation,'status':self.t(self.preparation['status'])},models=model_manager.readiness(self.config),packages=model_manager.missing_modules())
     def audio_levels(self):
         # Fast meter path: no model catalogue, disk checks or history serialization.
         self.drain()
@@ -163,8 +256,9 @@ class Desktop:
         if any(self.active(c) for c in self.states):raise RuntimeError('Arrêtez les deux écoutes avant de changer de modèle.')
         with self.lock:
             self.config.update(device=self.recommendation['device'],model=self.recommendation['model'],seconds=1.2)
-            mic=self.test_states['microphone']
-            if mic['heard']:self.config['threshold']=max(.002,min(.02,mic['noise']*3))
+            for channel in self.states:
+                test=self.test_states[channel]
+                if test['heard']:self.config[channel_key(channel,'threshold')]=round(max(.002,min(.02,test['noise']*3)),3)
             self.save();self.revision+=1
         return self.bootstrap()
     def dismiss_setup(self):
@@ -180,11 +274,15 @@ class Desktop:
             if channel not in self.states:return False
             if self.busy:raise RuntimeError('Attendez la fin du téléchargement des modèles.')
             if any(self.active(c) for c in self.states):raise RuntimeError('Arrêtez les deux écoutes avant de tester le son.')
-            if self.test_states[channel]['running']:return False
+            state=self.test_states[channel]
+            if state['running']:
+                # A silent loopback device can stall a read; never block new tests forever.
+                if time.monotonic()-state.get('started_at',0)<9:return False
+                state['running']=False
             key='mic_device_name' if channel=='microphone' else 'device_name'
             device=next((d.copy() for d in self.devices[channel] if d['name']==self.config[key]),None)
             if not device:raise RuntimeError('Aucun microphone disponible.' if channel=='microphone' else 'Aucun périphérique audio disponible.')
-            self.test_states[channel]=dict(running=True,level=0,peak=0,noise=0,heard=False,phase='Silence puis parole')
+            self.test_states[channel]=dict(running=True,level=0,peak=0,noise=0,heard=False,phase='Silence puis parole',started_at=time.monotonic())
             def task():
                 import numpy as np
                 stream=None;noise=[];state=self.test_states[channel]
@@ -193,17 +291,20 @@ class Desktop:
                     stream=self.audio[channel].open(format=pa.paFloat32,channels=channels,rate=rate,input=True,input_device_index=device['index'],frames_per_buffer=1024)
                     started=time.monotonic()
                     while not self.closed.is_set() and time.monotonic()-started<7:
+                        elapsed=time.monotonic()-started
+                        with self.lock:state['phase']='Restez silencieux…' if elapsed<1.5 else 'Parlez ou jouez du son dans Discord…'
+                        # A loopback device sends nothing while the output is silent, so read only when frames are ready.
+                        if stream.get_read_available()<1024:
+                            time.sleep(.05);continue
                         data=np.frombuffer(stream.read(1024,exception_on_overflow=False),np.float32).reshape(-1,channels).mean(axis=1)
-                        level=float(np.sqrt(np.mean(data**2)));elapsed=time.monotonic()-started
+                        level=float(np.sqrt(np.mean(data**2)))
                         with self.lock:
                             state['level']=level;state['peak']=max(level,state['peak'])
-                            if elapsed<1.5:
-                                noise.append(level);state['noise']=float(np.median(noise));state['phase']='Restez silencieux…'
-                            else:
-                                state['phase']='Parlez ou jouez du son dans Discord…'
-                                if level>max(.002,state['noise']*2):state['heard']=True
+                            if elapsed<1.5:noise.append(level);state['noise']=float(np.median(noise))
+                            elif level>max(.002,state['noise']*2):state['heard']=True
                     state['phase']='Son détecté.' if state['heard'] else 'Aucun son détecté. Vérifiez le périphérique et recommencez.'
                 except Exception as error:
+                    journal.error(f'Test audio · {channel} · {error}')
                     state['phase']='Test audio indisponible. Vérifiez le périphérique.'
                     self.alerts.append(self.error_message(str(error)))
                 finally:
@@ -222,6 +323,7 @@ class Desktop:
             if kind in ('status','notice'):state['status']=value
             elif kind=='level':state['level']=float(value)
             elif kind=='error':
+                journal.error(f'{channel} · {value}')
                 translated=self.t(value);known=translated!=value or value in TRANSLATIONS
                 self.alerts.append(dict(title=self.t('Erreur'),text=translated if known else self.t('Une erreur technique est survenue. Consultez les détails ci-dessous.'),details=value if not known else ''))
                 state['status']=value if known else 'Une erreur technique est survenue. Consultez les détails ci-dessous.'
@@ -239,12 +341,26 @@ class Desktop:
             states={c:dict(active=self.active(c),status=self.t(v['status']),level=v['level'] if self.active(c) else 0,last=v['last'],history=v['history'][int(cursors.get(c,0)):],count=len(v['history'])) for c,v in self.states.items()}
             alerts=self.alerts[:];self.alerts.clear()
         return dict(states=states,alerts=alerts,busy=self.busy,revision=self.revision,download={**self.preparation,'status':self.t(self.preparation['status'])})
-    def export(self,channel):
+    def export(self,channel,fmt='json'):
         import webview
-        if channel not in self.states:return False
-        selected=self.window.create_file_dialog(webview.FileDialog.SAVE,save_filename=f'Voxora-{channel}.json',file_types=('JSON (*.json)','Text (*.txt)'))
-        if selected:write_channel(self.states[channel]['history'],channel,selected[0]);return True
+        if channel not in self.states and channel!='all':return False
+        fmt='txt' if str(fmt).lower()=='txt' else 'json'
+        name='session' if channel=='all' else channel
+        selected=self.window.create_file_dialog(webview.FileDialog.SAVE,save_filename=f'Voxora-{name}.{fmt}',file_types=('Text (*.txt)',) if fmt=='txt' else ('JSON (*.json)','Text (*.txt)'))
+        if selected:
+            journal.add(f'Export · {channel} · {selected[0]}')
+            if channel=='all':write_merged(sum((self.states[c]['history'] for c in self.states),[]),selected[0])
+            else:write_channel(self.states[channel]['history'],channel,selected[0])
+            return True
         return False
+    def reset_style(self,channel):
+        if channel not in self.states:return False
+        defaults={**DEFAULT,**BASE}
+        with self.lock:
+            for key in STYLE_KEYS:self.config[channel_key(channel,key)]=defaults[key]
+            self.save();self.revision+=1
+        self.apply_overlay_style(channel)
+        return self.bootstrap()
     def profiles(self):
         try:return json.loads((runtime.ROOT/'profiles.json').read_text('utf-8'))
         except (OSError,ValueError):return {}
@@ -257,7 +373,7 @@ class Desktop:
         if any(self.active(c) for c in self.states):raise RuntimeError('Arrêtez les deux écoutes avant de changer de modèle.')
         profile=self.profiles().get(name)
         if profile:
-            candidate={**self.config,**{k:v for k,v in profile.items() if k in self.config}};validate_styles(candidate)
+            candidate={**self.config,**{k:v for k,v in profile.items() if k in self.config}};migrate_thresholds(candidate,profile);validate_styles(candidate)
             with self.lock:self.config=candidate;self.save();self.revision+=1
         return self.bootstrap()
     def refresh_devices(self):
@@ -304,7 +420,7 @@ class Desktop:
         return True
     def shutdown(self):
         if self.closed.is_set():return
-        self.closed.set();self.download_cancel.set()
+        self.closed.set();self.download_cancel.set();journal.add('Fermeture de Voxora')
         for channel,event in self.stops.items():
             event.set();window=self.overlays.get(channel)
             if window:
@@ -336,7 +452,7 @@ class Bridge:
     def prepare(self,channel):return self._desktop.prepare(channel)
     def model_catalog(self):return self._desktop.model_catalog()
     def prepare_selected(self,voices,languages):return self._desktop.prepare_selected(voices,languages)
-    def export(self,channel):return self._desktop.export(channel)
+    def export(self,channel,fmt='json'):return self._desktop.export(channel,fmt)
     def profiles(self):return self._desktop.profiles()
     def save_profile(self,name):return self._desktop.save_profile(name)
     def load_profile(self,name):return self._desktop.load_profile(name)
@@ -344,6 +460,13 @@ class Bridge:
     def show_overlay(self,channel):return self._desktop.show_overlay(channel)
     def window_action(self,action):return self._desktop.window_action(action)
     def error_message(self,message):return self._desktop.error_message(message)
+    def copy_diagnostic(self):return self._desktop.copy_diagnostic()
+    def copy_text(self,text):return self._desktop.copy_text(text)
+    def help_info(self):return self._desktop.help_info()
+    def save_diagnostic(self):return self._desktop.save_diagnostic()
+    def open_journal(self):return self._desktop.open_journal()
+    def clear_journal(self):return self._desktop.clear_journal()
+    def reset_style(self,channel):return self._desktop.reset_style(channel)
 
 def centered_position(work, width, height):
     left, top, right, bottom = work
@@ -390,4 +513,6 @@ if __name__=='__main__':
     import traceback
     try:launch()
     except Exception:
-        (runtime.ROOT/'erreur-demarrage.txt').write_text(traceback.format_exc(),'utf-8');raise
+        trace=traceback.format_exc()
+        (runtime.ROOT/'erreur-demarrage.txt').write_text(trace,'utf-8')
+        journal.error('Démarrage impossible · '+trace.strip().splitlines()[-1]);raise

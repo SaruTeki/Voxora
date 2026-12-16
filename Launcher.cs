@@ -5,7 +5,11 @@ using System.Windows.Forms;
 using System.Reflection;
 [assembly: AssemblyTitle("Voxora")]
 [assembly: AssemblyDescription("Sous-titres vocaux locaux multilingues")]
-[assembly: AssemblyVersion("1.5.2.0")]
+[assembly: AssemblyProduct("Voxora")]
+[assembly: AssemblyCompany("SaruTeki")]
+[assembly: AssemblyCopyright("Copyright © 2026 SaruTeki")]
+[assembly: AssemblyVersion("1.5.3.0")]
+[assembly: AssemblyFileVersion("1.5.3.0")]
 class Launcher {
  [STAThread] static void Main() {
   string folder=AppDomain.CurrentDomain.BaseDirectory;

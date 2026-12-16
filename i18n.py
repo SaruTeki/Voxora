@@ -287,6 +287,14 @@ Mise en pause du téléchargement…|Pausing the download…|Download wird pausi
 for _row in _HOTFIX_ROWS.strip().splitlines():
     _parts=_row.split('|');TRANSLATIONS[_parts[0]]=dict(zip(('en','de','es'),_parts[1:]))
 
+_SUPPORT_ROWS = r"""
+Copier le diagnostic|Copy diagnostics|Diagnose kopieren|Copiar diagnóstico
+Diagnostic copié|Diagnostics copied|Diagnose kopiert|Diagnóstico copiado
+Copie automatique impossible. Sélectionnez le texte ci-dessous.|Could not copy automatically. Select the text below.|Automatisches Kopieren fehlgeschlagen. Wähle den Text unten aus.|No se pudo copiar automáticamente. Selecciona el texto de abajo.
+"""
+for _row in _SUPPORT_ROWS.strip().splitlines():
+    _parts=_row.split('|');TRANSLATIONS[_parts[0]]=dict(zip(('en','de','es'),_parts[1:]))
+
 _CATALOG_ROWS = r"""
 Installer mes modèles|Install my models|Meine Modelle installieren|Instalar mis modelos
 Cochez ce que vous souhaitez installer. Vous choisirez vos langues de conversation ensuite.|Select what you want to install. Choose your conversation languages afterwards.|Wähle die zu installierenden Modelle. Die Gesprächssprachen wählst du danach.|Marca lo que quieras instalar. Después elegirás los idiomas de conversación.
@@ -361,3 +369,86 @@ for _key,_fr,_en,_de,_es in [
 ]:
     _FRENCH_UI_COPY[_key]=_fr
     TRANSLATIONS[_key]=dict(en=_en,de=_de,es=_es)
+
+# Interface strings added with the rail, session strip and help page.
+_SESSION_ROWS = r"""
+Écoute|Écoute|Listening|Zuhören|Escucha
+Personnaliser|Personnaliser|Customize|Anpassen|Personalizar
+Système|Système|System|System|Sistema
+Dernier segment|Dernier segment|Last segment|Letztes Segment|Último segmento
+Aide & diagnostic|Aide et diagnostic|Help & diagnostics|Hilfe & Diagnose|Ayuda y diagnóstico
+Besoin d’aide ?|Besoin d’aide ?|Need help?|Brauchst du Hilfe?|¿Necesitas ayuda?
+Un rapport prêt à envoyer, sans son ni sous-titre.|Un rapport prêt à envoyer, sans son ni sous-titre.|A report ready to send, without audio or subtitles.|Ein fertiger Bericht, ohne Ton und Untertitel.|Un informe listo para enviar, sin audio ni subtítulos.
+Ouvrir le journal|Ouvrir le journal|Open journal|Journal öffnen|Abrir el registro
+Traitement local|Traitement local|Local processing|Lokale Verarbeitung|Procesamiento local
+En écoute|En écoute|Listening|Aufnahme läuft|Escuchando
+Arrêté|Arrêté|Stopped|Gestoppt|Detenido
+Démarrer l’écoute|Démarrer l’écoute|Start listening|Aufnahme starten|Iniciar escucha
+Arrêter l’écoute|Arrêter l’écoute|Stop listening|Aufnahme stoppen|Detener escucha
+Copier la ligne|Copier la ligne|Copy line|Zeile kopieren|Copiar línea
+Lignes précédentes|Lignes précédentes|Previous lines|Vorherige Zeilen|Líneas anteriores
+EN DIRECT|EN DIRECT|LIVE|LIVE|EN VIVO
+Sortie Discord|Sortie Discord|Discord output|Discord-Ausgabe|Salida de Discord
+Discord · sortie stéréo|Discord · sortie stéréo|Discord · stereo output|Discord · Stereoausgabe|Discord · salida estéreo
+Microphone · traduction|Microphone · traduction|Microphone · translation|Mikrofon · Übersetzung|Micrófono · traducción
+Ouvrir la fenêtre|Ouvrir la fenêtre|Open window|Fenster öffnen|Abrir ventana
+Réactivité|Réactivité|Responsiveness|Reaktionszeit|Reactividad
+Compromis entre vitesse d’affichage et phrases complètes|Compromis entre vitesse d’affichage et phrases complètes|Balance display speed and complete sentences|Abwägung zwischen Anzeigetempo und ganzen Sätzen|Equilibrio entre velocidad y frases completas
+Court : plus réactif, mais les phrases longues arrivent en morceaux. Long : plus fluide, mais plus lent.|Court : plus réactif, mais les phrases longues arrivent en morceaux. Long : plus fluide, mais plus lent.|Short: faster, but long sentences arrive in pieces. Long: smoother, but slower.|Kurz: schneller, aber lange Sätze kommen in Teilen. Lang: flüssiger, aber langsamer.|Corto: más rápido, pero las frases largas llegan en partes. Largo: más fluido, pero más lento.
+Montez le seuil si le bruit de fond déclenche des lignes. Descendez-le si votre voix est très basse.|Montez le seuil si le bruit de fond déclenche des lignes. Descendez-le si votre voix est très basse.|Raise the threshold if background noise creates lines. Lower it if your voice is very quiet.|Erhöhe die Schwelle, wenn Hintergrundgeräusche Zeilen auslösen. Senke sie bei sehr leiser Stimme.|Sube el umbral si el ruido de fondo crea líneas. Bájalo si tu voz es muy baja.
+Seuil d’activation · Discord|Seuil d’activation · Discord|Discord activation threshold|Aktivierungsschwelle · Discord|Umbral de activación · Discord
+Seuil d’activation · micro|Seuil d’activation · micro|Microphone activation threshold|Aktivierungsschwelle · Mikrofon|Umbral de activación · micrófono
+Chaque carte audio a son propre seuil d’activation. Montez-le si le bruit de fond déclenche des lignes ; descendez-le si une voix est peu détectée.|Chaque carte audio a son propre seuil d’activation. Montez-le si le bruit de fond déclenche des lignes ; descendez-le si une voix est peu détectée.|Each audio card has its own activation threshold. Raise it if background noise creates lines; lower it if a voice is rarely detected.|Jede Audiokarte hat ihre eigene Aktivierungsschwelle. Erhöhe sie, wenn Hintergrundgeräusche Zeilen auslösen; senke sie, wenn eine Stimme selten erkannt wird.|Cada tarjeta de audio tiene su propio umbral de activación. Súbelo si el ruido de fondo crea líneas; bájalo si una voz casi no se detecta.
+Le son n’est jamais enregistré. Un casque évite l’écho entre les haut-parleurs et le microphone.|Le son n’est jamais enregistré. Un casque évite l’écho entre les haut-parleurs et le microphone.|Sound is never recorded. Headphones prevent echo between speakers and the microphone.|Ton wird nie aufgezeichnet. Kopfhörer verhindern Echos zwischen Lautsprechern und Mikrofon.|El sonido nunca se graba. Los auriculares evitan el eco entre altavoces y micrófono.
+La sortie audio que Discord utilise|La sortie audio que Discord utilise|The audio output Discord uses|Die Audioausgabe von Discord|La salida de audio que usa Discord
+La source de la traduction de votre micro|La source de la traduction de votre micro|The source for your microphone translation|Die Quelle für die Mikrofonübersetzung|La fuente de la traducción de tu micrófono
+Tester le micro|Tester le micro|Test microphone|Mikrofon testen|Probar el micrófono
+Restez silencieux 2 s, puis parlez.|Restez silencieux 2 s, puis parlez.|Stay quiet for 2 s, then speak.|Bleib 2 s still und sprich dann.|Permanece en silencio 2 s y luego habla.
+Jouez un son dans Discord pendant 3 s.|Jouez un son dans Discord pendant 3 s.|Play a sound in Discord for 3 s.|Spiele 3 s lang einen Ton in Discord ab.|Reproduce un sonido en Discord durante 3 s.
+Ligne copiée.|Ligne copiée.|Line copied.|Zeile kopiert.|Línea copiada.
+Diagnostic copié dans le presse-papiers.|Diagnostic copié dans le presse-papiers.|Diagnostics copied to the clipboard.|Diagnose in die Zwischenablage kopiert.|Diagnóstico copiado al portapapeles.
+Aucune ligne ne correspond à la recherche.|Aucune ligne ne correspond à la recherche.|No line matches the search.|Keine Zeile passt zur Suche.|Ninguna línea coincide con la búsqueda.
+Rechercher une phrase…|Rechercher une phrase…|Search for a phrase…|Nach einem Satz suchen…|Buscar una frase…
+Fusionné|Fusionné|Merged|Zusammen|Combinado
+Vue fusionnée et exports|Vue fusionnée et exports|Merged view and exports|Zusammengeführte Ansicht und Exporte|Vista combinada y exportaciones
+Tout est conservé en mémoire. Rien n’est sauvegardé sans export.|Tout est conservé en mémoire. Rien n’est sauvegardé sans export.|Everything stays in memory. Nothing is saved without an export.|Alles bleibt im Speicher. Ohne Export wird nichts gespeichert.|Todo se guarda en memoria. Nada se guarda sin exportar.
+État de l’installation|État de l’installation|Installation status|Installationsstatus|Estado de la instalación
+Journal local|Journal local|Local journal|Lokales Journal|Registro local
+Version|Version|Version|Version|Versión
+Windows|Windows|Windows|Windows|Windows
+Modèle|Modèle|Model|Modell|Modelo
+Dernière erreur|Dernière erreur|Last error|Letzter Fehler|Último error
+Copier le chemin|Copier le chemin|Copy path|Pfad kopieren|Copiar ruta
+Actualiser|Actualiser|Refresh|Aktualisieren|Actualizar
+Rapport de diagnostic|Rapport de diagnostic|Diagnostic report|Diagnosebericht|Informe de diagnóstico
+Le rapport contient la version, Windows, le GPU, le modèle et la dernière erreur. Il ne contient ni son ni sous-titre.|Le rapport contient la version, Windows, le GPU, le modèle et la dernière erreur. Il ne contient ni son ni sous-titre.|The report contains the version, Windows, GPU, model and last error. It contains no audio or subtitles.|Der Bericht enthält Version, Windows, GPU, Modell und den letzten Fehler. Er enthält weder Ton noch Untertitel.|El informe contiene la versión, Windows, la GPU, el modelo y el último error. No contiene audio ni subtítulos.
+Enregistrer le rapport|Enregistrer le rapport|Save report|Bericht speichern|Guardar informe
+Chemin du journal copié.|Chemin du journal copié.|Journal path copied.|Journalpfad kopiert.|Ruta del registro copiada.
+Rapport enregistré.|Rapport enregistré.|Report saved.|Bericht gespeichert.|Informe guardado.
+Profil enregistré.|Profil enregistré.|Profile saved.|Profil gespeichert.|Perfil guardado.
+Profil chargé.|Profil chargé.|Profile loaded.|Profil geladen.|Perfil cargado.
+Nom du profil|Nom du profil|Profile name|Profilname|Nombre del perfil
+Enregistrer le profil actuel|Enregistrer le profil actuel|Save current profile|Aktuelles Profil speichern|Guardar el perfil actual
+Aucun profil enregistré.|Aucun profil enregistré.|No saved profiles.|Keine gespeicherten Profile.|No hay perfiles guardados.
+Ouvrir Audio|Ouvrir Audio|Open Audio|Audio öffnen|Abrir Audio
+Manquant|Manquant|Missing|Fehlt|Falta
+Aucun GPU détecté|Aucun GPU détecté|No GPU detected|Keine GPU erkannt|No se detectó ninguna GPU
+CUDA disponible|CUDA disponible|CUDA available|CUDA verfügbar|CUDA disponible
+CUDA absent|CUDA absent|CUDA unavailable|CUDA nicht verfügbar|CUDA no disponible
+o|o|B|B|B
+Ko|Ko|KB|KB|KB
+Mo|Mo|MB|MB|MB
+Réinitialiser|Réinitialiser|Reset|Zurücksetzen|Restablecer
+Fenêtre|Fenêtre|Window|Fenster|Ventana
+Aperçu en direct|Aperçu en direct|Live preview|Live-Vorschau|Vista previa
+Le journal ne contient ni son ni sous-titre.|Le journal ne contient ni son ni sous-titre.|The journal contains no audio or subtitles.|Das Journal enthält weder Ton noch Untertitel.|El registro no contiene audio ni subtítulos.
+Effacer|Effacer|Clear|Leeren|Borrar
+Installation incomplète|Installation incomplète|Incomplete installation|Unvollständige Installation|Instalación incompleta
+Vérifiez l’installation, le journal et le rapport de diagnostic.|Vérifiez l’installation, le journal et le rapport de diagnostic.|Check the installation, the journal and the diagnostic report.|Prüfen Sie Installation, Journal und Diagnosebericht.|Compruebe la instalación, el registro y el informe de diagnóstico.
+Journal effacé. Les réglages et les modèles sont conservés.|Journal effacé. Les réglages et les modèles sont conservés.|Journal cleared. Settings and models are kept.|Journal gelöscht. Einstellungen und Modelle bleiben erhalten.|Registro borrado. Se conservan los ajustes y los modelos.
+"""
+for _row in _SESSION_ROWS.strip().splitlines():
+    _key,_fr,_en,_de,_es=_row.split('|')
+    _FRENCH_UI_COPY[_key]=_fr
+    TRANSLATIONS[_key]=dict(en=_en,de=_de,es=_es)
+    TRANSLATIONS.setdefault(_fr,dict(en=_en,de=_de,es=_es))

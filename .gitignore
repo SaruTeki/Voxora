@@ -13,4 +13,5 @@ __pycache__/
 *.zip
 *.exe
 *.log
+dist/
 exports/

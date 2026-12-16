@@ -1,91 +1,759 @@
-let S=null,selectedStyle='discord',colorPart='color',hue=.73,sat=.55,val=1,pending={},flushTimer=null;
-let viewGeneration=0;
-let last={discord:null,microphone:null},cursor={discord:0,microphone:0},active={discord:false,microphone:false},revision=-1;
-const icons={conversation:'<path d="M4 3h16v13H9l-5 5z"/>',headphones:'<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h4v8H3zM17 13h4v8h-4z"/>',microphone:'<rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 10v3a7 7 0 0 0 14 0v-3M12 20v3M8 23h8"/>',appearance:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v5M7 22h10"/>',models:'<path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/>',profiles:'<circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/>',history:'<path d="M3 12a9 9 0 1 0 3-7M3 3v6h6M12 7v6l4 2"/>',export:'<path d="M12 16V2m-5 5 5-5 5 5M3 13v8h18v-8"/>',play:'<path d="m6 3 15 9-15 9z"/>',stop:'<rect x="4" y="4" width="16" height="16" rx="2"/>',window:'<rect x="2" y="3" width="20" height="17" rx="3"/><path d="M2 8h20M6 5h.1M9 5h.1"/>',external:'<path d="M14 3h7v7M21 3l-9 9M9 5H3v16h16v-6"/>'};
+let S=null,selectedStyle='discord',pending={},flushTimer=null,viewGeneration=0;
+let last={discord:null,microphone:null},cursor={discord:0,microphone:0},active={discord:false,microphone:false};
+let sessionStart={discord:null,microphone:null},lineCount={discord:0,microphone:0};
+let currentPage='conversation',histTab='all';
+let historyModel={discord:[],microphone:[]},historySeq=0;
+let helpData=null,profilesData={},booted=false;
+const audioTesting={discord:false,microphone:false};
 const $=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>Array.from(p.querySelectorAll(s));
-function svg(name){return `<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]||icons.conversation}</svg></span>`}
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+
+function svg(name){return `<svg class="i" aria-hidden="true"><use href="#i-${esc(name)}"/></svg>`}
 function t(key){return (S?.translations[key]||key).replace(/^[▶●]\s*/,'')}
 function esc(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function translateDOM(root=document){$$('[data-t]',root).forEach(n=>n.textContent=t(n.dataset.t));$$('[data-icon]',root).forEach(n=>n.innerHTML=svg(n.dataset.icon));$$('[data-t-title]',root).forEach(n=>n.title=t(n.dataset.tTitle));$$('[data-t-label]',root).forEach(n=>n.setAttribute('aria-label',t(n.dataset.tLabel)))}
-function showAlert(message){$('#alert-title').textContent=message.title||t('Erreur');$('#alert-text').textContent=message.text||'';$('#alert-details').hidden=!message.details;$('#alert-details pre').textContent=message.details||'';$('#alert').hidden=false}
-async function api(name,...args){try{return await window.pywebview.api[name](...args)}catch(error){let message=error.message||String(error);try{showAlert(await window.pywebview.api.error_message(message))}catch(e){showAlert({title:t('Erreur'),text:message})}return null}}
+function translateDOM(root=document){
+  $$('[data-t]',root).forEach(n=>n.textContent=t(n.dataset.t));
+  $$('[data-icon]',root).forEach(n=>n.innerHTML=svg(n.dataset.icon));
+  $$('[data-t-title]',root).forEach(n=>n.title=t(n.dataset.tTitle));
+  $$('[data-t-label]',root).forEach(n=>n.setAttribute('aria-label',t(n.dataset.tLabel)));
+  $$('[data-t-placeholder]',root).forEach(n=>n.placeholder=t(n.dataset.tPlaceholder));
+}
 function options(values,value,localized=true){return values.map(v=>`<option value="${esc(v)}"${v===value?' selected':''}>${esc(localized?t(v):v)}</option>`).join('')}
 function cfgKey(channel,key){return (channel==='microphone'?'mic_':'')+key}
-function setting(key,value){S.config[key]=value;pending[key]=value;paintStyles();clearTimeout(flushTimer);flushTimer=setTimeout(flush,150)}
-async function flush(){let batch=pending;pending={};for(const [key,value]of Object.entries(batch)){let result=await api('setting',key,value);if(result){S={...result,config:{...result.config,...batch,...pending}};revision=S.revision}}}
-function rangeProgress(input){let lo=Number(input.min),hi=Number(input.max);input.style.setProperty('--progress',((Number(input.value)-lo)/(hi-lo)*100)+'%')}
-function bindSettings(root=document){$$('[data-key]',root).forEach(input=>{const key=input.dataset.key;input.value=S.config[key];if(input.type==='range')rangeProgress(input);input.oninput=()=>{let value=input.type==='range'?Number(input.value):input.value;setting(key,value);if(input.type==='range'){rangeProgress(input);$$(`[data-value="${key}"]`).forEach(o=>o.textContent=value)}}})}
-function buildNavigation(){let entries=[['conversation','conversation','Conversation'],['audio','headphones','Audio'],['appearance','appearance','Apparence'],['models','models','Modèles'],['history','history','Historique'],['profiles','profiles','Profils']];$('#navigation').innerHTML=entries.map(([id,icon,label],i)=>`<button data-page="${id}" class="${i===0?'selected':''}" onclick="page('${id}')">${svg(icon)}<span>${esc(t(label))}</span></button>`).join('')+`<button onclick="openGuide()">${svg('profiles')}<span>${esc(t('Assistant'))}</span></button>`}
-function page(id){$$('.page').forEach(p=>p.classList.toggle('selected',p.id===id));$$('nav button').forEach(b=>b.classList.toggle('selected',b.dataset.page===id))}
-function panel(channel){let mic=channel==='microphone',title=mic?'Ma voix':'Ce que j’entends',source=mic?'mic_source':'source',target=mic?'mic_target':'target';let el=$('#'+channel+'-panel');el.innerHTML=`<div class="panel-title"><h2>${svg(mic?'microphone':'headphones')}<span>${esc(t(title))}</span></h2><button class="export" onclick="api('export','${channel}')">${svg('export')}<span>${esc(t('Exporter'))}</span></button></div><div class="language-row"><select data-key="${source}">${options(S.languages,S.config[source])}</select><span>→</span><select data-key="${target}">${options(S.languages.slice(1),S.config[target])}</select></div><div class="source-label">${svg(mic?'microphone':'conversation')}<span>${esc(t(mic?'Microphone':'Discord'))}</span></div><div class="subtitle-card"><div class="original"></div><div class="translation empty">${esc(t('Les traductions apparaîtront ici'))}</div></div><div class="stream-history"></div><div class="channel-status">${esc(t(mic?'Microphone arrêté.':'Capture arrêtée.'))}</div><div class="waveform">${Array.from({length:34},()=>'<span></span>').join('')}</div>${mic?`<div class="mic-controls"><button class="primary" onclick="api('start','microphone')">${svg('microphone')}<span>${esc(t('Démarrer mon micro'))}</span></button><button onclick="api('stop','microphone')">${esc(t('Arrêter'))}</button></div>`:''}`;bindSettings(el)}
-function styleForm(channel,inspector=false){return `<div class="field"><label>${esc(t(inspector?'Fenêtre flottante':channel==='microphone'?'Ma voix':'Ce que j’entends'))}</label>${inspector?`<select class="style-channel"><option value="discord"${channel==='discord'?' selected':''}>${esc(t('Ce que j’entends'))}</option><option value="microphone"${channel==='microphone'?' selected':''}>${esc(t('Ma voix'))}</option></select>`:''}</div><div class="field"><label>${esc(t('Police'))}</label><select data-style="font_family">${options(['Segoe UI','Arial','Calibri','Consolas','Verdana','Tahoma'],S.config[cfgKey(channel,'font_family')],false)}</select></div><div class="field"><label>${esc(t('Taille de traduction'))}<output data-output="font"></output></label><input type="range" min="12" max="60" step="1" data-style="font"></div><div class="field"><label>${esc(t('Opacité de la fenêtre'))}<output data-output="opacity"></output></label><input type="range" min="0.2" max="1" step="0.05" data-style="opacity"></div><div class="field"><label>${esc(t('Couleur du texte'))}</label><div class="swatches">${['#b8a7ff','#ffffff','#98dfbe','#90c9ec','#f5dc8e','#efaacb'].map(c=>`<button class="swatch" style="background:${c}" data-swatch="${c}" aria-label="${c}"></button>`).join('')}</div></div><div class="field"><label>${esc(t('Couleur personnalisée'))}</label><select class="color-part">${[['color','Texte'],['background','Fond'],['original_color','Original']].map(([key,label])=>`<option value="${key}">${esc(t(label))}</option>`).join('')}</select></div><div class="color-picker"><div class="color-surface"><canvas class="color-square" width="250" height="155"></canvas><span class="picker-cursor"></span></div><div class="hue"><span class="hue-indicator"></span></div></div><div class="hex-row"><label>HEX</label><input class="hex" maxlength="7" spellcheck="false"></div><div class="color-actions"><button class="color-cancel">${esc(t('Annuler'))}</button><button class="primary color-apply">${esc(t('Appliquer'))}</button></div><div class="preview-box"><label>${esc(t('Aperçu des sous-titres'))}</label><div class="preview-text">${esc(t('Salut ! On joue ensemble ce soir ?'))}</div></div><details class="extra-styles"><summary>${esc(t('Autres réglages'))}</summary><div class="field"><label>${esc(t('Alignement'))}</label><select data-style="align">${options(['left','center','right'],S.config[cfgKey(channel,'align')])}</select></div>${[['bold','Traduction en gras'],['original','Afficher le texte original (sans doublons)'],['borderless','Masquer la barre de titre · glisser pour déplacer']].map(([key,label])=>`<label class="check"><input type="checkbox" data-style="${key}"><span>${esc(t(label))}</span></label>`).join('')}<div class="field"><label>${esc(t('Taille du texte original'))}<output data-output="original_size"></output></label><input type="range" min="10" max="36" step="1" data-style="original_size"></div><div class="field"><label>${esc(t('Effacer après · secondes'))}<output data-output="display_duration"></output></label><input type="range" min="0" max="60" step="1" data-style="display_duration"></div><button class="preview-open">${esc(t('Ouvrir l’aperçu'))}</button></details>`}
-function hsv(h,s,v){let a=h*6,i=Math.floor(a),f=a-i,p=v*(1-s),q=v*(1-f*s),z=v*(1-(1-f)*s),rgb=[[v,z,p],[q,v,p],[p,v,z],[p,q,v],[z,p,v],[v,p,q]][i%6];return '#'+rgb.map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
-function picker(canvas,h,saturation=.55,brightness=1){let ctx=canvas.getContext('2d');ctx.fillStyle=hsv(h,1,1);ctx.fillRect(0,0,canvas.width,canvas.height);let white=ctx.createLinearGradient(0,0,canvas.width,0);white.addColorStop(0,'white');white.addColorStop(1,'#ffffff00');ctx.fillStyle=white;ctx.fillRect(0,0,canvas.width,canvas.height);let black=ctx.createLinearGradient(0,0,0,canvas.height);black.addColorStop(0,'#00000000');black.addColorStop(1,'black');ctx.fillStyle=black;ctx.fillRect(0,0,canvas.width,canvas.height);let marker=canvas.parentElement.querySelector('.picker-cursor');if(marker){marker.style.left=(saturation*100)+'%';marker.style.top=((1-brightness)*100)+'%'}}
-function bindStyle(root,channel){let localHue=.73,localSat=.55,localVal=1;root.dataset.channel=channel;$$('[data-style]',root).forEach(input=>{let key=input.dataset.style,v=S.config[cfgKey(channel,key)];if(input.type==='checkbox')input.checked=Boolean(v);else input.value=v;if(input.type==='range')rangeProgress(input);input.oninput=()=>{let value=input.type==='checkbox'?input.checked:input.type==='range'?Number(input.value):input.value;setting(cfgKey(channel,key),value)}});let select=$('.style-channel',root);if(select)select.onchange=()=>{selectedStyle=select.value;renderInspector()};$('.preview-open',root).onclick=()=>api('show_overlay',channel);$$('[data-swatch]',root).forEach(b=>b.onclick=()=>setting(cfgKey(channel,'color'),b.dataset.swatch));let canvas=$('.color-square',root),hueEl=$('.hue',root),hex=$('.hex',root);picker(canvas,localHue,localSat,localVal);$('.color-part',root).onchange=e=>{root.dataset.colorPart=e.target.value;hex.value=S.config[cfgKey(channel,e.target.value)]};root.dataset.colorPart='color';hex.value=S.config[cfgKey(channel,'color')];let drag=(target,callback)=>{target.onpointerdown=e=>{target.setPointerCapture(e.pointerId);callback(e)};target.onpointermove=e=>{if(e.buttons===1)callback(e)}};drag(canvas,e=>{let r=canvas.getBoundingClientRect();localSat=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));localVal=1-Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));hex.value=hsv(localHue,localSat,localVal).toUpperCase();picker(canvas,localHue,localSat,localVal)});drag(hueEl,e=>{let r=hueEl.getBoundingClientRect();localHue=Math.max(0,Math.min(.999,(e.clientY-r.top)/r.height));$('.hue-indicator',root).style.top=localHue*100+'%';picker(canvas,localHue,localSat,localVal);hex.value=hsv(localHue,localSat,localVal).toUpperCase()});$('.color-cancel',root).onclick=()=>hex.value=S.config[cfgKey(channel,root.dataset.colorPart)];$('.color-apply',root).onclick=()=>{if(!/^#[a-fA-F0-9]{6}$/.test(hex.value.trim())){showAlert({text:t('Couleur HEX invalide.')});return}setting(cfgKey(channel,root.dataset.colorPart),hex.value.trim())}}
-function renderInspector(){let root=$('#inspector');root.innerHTML=styleForm(selectedStyle,true);bindStyle(root,selectedStyle);paintStyles()}
-function paintStyles(){if(!S)return;$$('[data-channel]').forEach(root=>{let channel=root.dataset.channel;$$('[data-style]',root).forEach(input=>{if(document.activeElement!==input){let value=S.config[cfgKey(channel,input.dataset.style)];if(input.type==='checkbox')input.checked=Boolean(value);else input.value=value}if(input.type==='range')rangeProgress(input)});$$('[data-output]',root).forEach(o=>{let key=o.dataset.output,value=S.config[cfgKey(channel,key)];o.textContent=key==='opacity'?Math.round(value*100)+' %':key==='font'||key==='original_size'?value+' px':value+' s'});let preview=$('.preview-text',root),box=$('.preview-box',root);if(preview){preview.style.fontFamily=S.config[cfgKey(channel,'font_family')];preview.style.fontSize=Math.min(34,S.config[cfgKey(channel,'font')])+'px';preview.style.fontWeight=S.config[cfgKey(channel,'bold')]?700:400;preview.style.color=S.config[cfgKey(channel,'color')];box.style.background=S.config[cfgKey(channel,'background')]}});for(let channel of ['discord','microphone']){let box=$('#'+channel+'-panel .subtitle-card'),text=$('.translation',box),original=$('.original',box);text.style.fontFamily=S.config[cfgKey(channel,'font_family')];text.style.color=S.config[cfgKey(channel,'color')];if(!text.classList.contains('empty'))text.style.fontSize=Math.max(30,Math.min(48,S.config[cfgKey(channel,'font')]*1.4))+'px';text.style.fontWeight=S.config[cfgKey(channel,'bold')]?700:400;original.style.fontFamily=S.config[cfgKey(channel,'font_family')];original.style.color=S.config[cfgKey(channel,'original_color')];original.style.visibility=S.config[cfgKey(channel,'original')]&&(!last[channel]||last[channel].original.trim().toLowerCase()!==last[channel].translation.trim().toLowerCase())?'visible':'hidden'}}
-function renderSettings(){for(let key of ['device_name','mic_device_name'])$$(`[data-key="${key}"]`).forEach(s=>s.innerHTML=options(S.devices[key==='device_name'?'discord':'microphone'],S.config[key],false));$('[data-key="model"]').innerHTML=options(['tiny','base','small','medium','large-v3','turbo'],S.config.model,false);$('[data-key="device"]').innerHTML=['cuda','cpu'].map(v=>`<option value="${v}">${esc(v==='cuda'?t('Carte graphique NVIDIA'):t('Processeur'))}</option>`).join('');bindSettings();$$('[data-value]').forEach(n=>n.textContent=S.config[n.dataset.value])}
-function renderAll(){viewGeneration++;last={discord:null,microphone:null};let current=$('nav button.selected')?.dataset.page||'conversation';translateDOM();$('#locale').innerHTML=options(S.interfaces,S.config.interface_language,false);buildNavigation();panel('discord');panel('microphone');renderSettings();renderInspector();for(let channel of ['discord','microphone']){let root=$('#style-'+channel);root.innerHTML=styleForm(channel);bindStyle(root,channel)}paintStyles();page(current);cursor={discord:0,microphone:0};$('#history-discord').replaceChildren();$('#history-microphone').replaceChildren();if(typeof loadModelCatalog==='function')loadModelCatalog()}
-function appendHistory(target,item){let el=document.createElement('div');el.className='history-entry';let meta=document.createElement('span');meta.textContent=`${item.time} · ${item.original}`;let text=document.createElement('b');text.textContent=item.translation;el.append(meta,text);target.append(el);if(target.children.length>1000)target.firstChild.remove();target.scrollTop=target.scrollHeight}
-async function tick(){let generation=viewGeneration;try{let result=await api('snapshot',cursor);if(result&&generation===viewGeneration){for(let [channel,state]of Object.entries(result.states)){active[channel]=state.active;let panelEl=$('#'+channel+'-panel');$('.channel-status',panelEl).textContent=state.status;let original=$('.original',panelEl),translation=$('.translation',panelEl);if(JSON.stringify(last[channel])!==JSON.stringify(state.last)){last[channel]=state.last;original.textContent=state.last?state.last.original:'';translation.textContent=state.last?state.last.translation:t('Les traductions apparaîtront ici');translation.classList.toggle('empty',!state.last);if(!state.last)translation.style.fontSize='23px'}for(let item of state.history){appendHistory($('.stream-history',panelEl),item);appendHistory($('#history-'+channel),item)}cursor[channel]=state.count;let micButton=$('.mic-controls .primary',panelEl);if(micButton)micButton.disabled=state.active||result.busy}$('.dock .primary').disabled=active.discord||result.busy;for(let alert of result.alerts)showAlert(alert);paintStyles();if(typeof paintModelJob==='function')paintModelJob(result.download,result.busy)}}catch(e){}setTimeout(tick,100)}
-async function refreshDevices(){let result=await api('refresh_devices');if(result){S=result;renderSettings()}}
-async function saveProfile(){let result=await api('save_profile',$('#profile-name').value);if(result)$('#profile-list').innerHTML=options(result,result.at(-1),false)}
-async function loadProfile(){let result=await api('load_profile',$('#profile-list').value);if(result){S=result;renderAll()}}
-let booting=false,booted=false;
-async function boot(){
- if(booting||booted||!window.pywebview?.api)return;
- booting=true;
- try{
-  S=await window.pywebview.api.bootstrap();if(!S)throw Error('Initialisation indisponible');
-  revision=S.revision;renderAll();
-  $('#locale').onchange=async e=>{await flush();let result=await api('setting','interface_language',e.target.value);if(result){S=result;renderAll()}};
-  let profiles=await api('profiles');$('#profile-list').innerHTML=options(Object.keys(profiles||{}),'',false);
-  booted=true;$('#startup').remove();clearInterval(bootRetry);tick();if(!S.config.setup_completed&&!S.config.setup_dismissed)openGuide();
- }catch(error){$('#startup-message').textContent='Voxora · Chargement / Loading…';console.error(error)}
- finally{booting=false}
+
+/* ---------- alerts, toasts, copy ---------- */
+function showAlert(message){
+  $('#alert-title').textContent=message.title||t('Erreur');
+  $('#alert-text').textContent=message.text||'';
+  $('#alert-details').hidden=!message.details;
+  $('#alert-details').open=false;
+  $('#alert-details pre').textContent=message.details||'';
+  $('#alert').hidden=false;
 }
-window.addEventListener('pywebviewready',boot);
-const bootRetry=setInterval(boot,500);boot();
-setTimeout(()=>{if(!booted)$('#startup-message').textContent='Voxora · Démarrage en cours / Starting…';},10000);
+async function api(name,...args){
+  try{return await window.pywebview.api[name](...args)}
+  catch(error){
+    let message=error.message||String(error);
+    try{showAlert(await window.pywebview.api.error_message(message))}
+    catch(e){showAlert({title:t('Erreur'),text:message})}
+    return null;
+  }
+}
+function toast(message,warn=false){
+  const box=$('#toasts');if(!box||!message)return;
+  const el=document.createElement('div');
+  el.className='toast'+(warn?' warn':'');
+  el.innerHTML=svg(warn?'warn':'check')+'<span></span>';
+  el.querySelector('span').textContent=message;
+  box.append(el);
+  while(box.children.length>3)box.firstElementChild.remove();
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),230)},3400);
+}
+async function copyText(text,message){
+  if(!text)return;
+  let copied=await api('copy_text',text);
+  if(!copied){
+    try{await navigator.clipboard.writeText(text);copied=true}
+    catch(error){showAlert({title:t('Copier le diagnostic'),text:t('Copie automatique impossible. Sélectionnez le texte ci-dessous.'),details:text});return}
+  }
+  toast(message||t('Ligne copiée.'));
+}
+function copyLine(button){copyText(button.dataset.copy||'')}
+async function copyDiagnostic(){
+  const button=$('#copy-diagnostic');if(!button||button.disabled)return;
+  const label=button.querySelector('.diag-label');
+  button.disabled=true;
+  try{
+    const result=await api('copy_diagnostic');
+    if(result?.ok){
+      button.classList.add('copied');
+      if(label)label.textContent=t('Diagnostic copié');
+      toast(t('Diagnostic copié dans le presse-papiers.'));
+      setTimeout(()=>{button.classList.remove('copied');if(label)label.textContent=t('Copier le diagnostic')},2200);
+    }else if(result?.text){
+      showAlert({title:t('Copier le diagnostic'),text:t('Copie automatique impossible. Sélectionnez le texte ci-dessous.'),details:result.text});
+      $('#alert-details').open=true;
+    }
+  }finally{button.disabled=false}
+}
 
+/* ---------- settings ---------- */
+const audioThresholds={discord:'threshold',microphone:'mic_threshold'};
+function thresholdPosition(value){return Math.sqrt(Math.min(1,Math.max(0,Number(value)||0)/.1))}
+function paintThresholdMarks(){
+  if(!S)return;
+  for(const [channel,key]of Object.entries(audioThresholds)){
+    const mark=$('#audio-threshold-mark-'+channel);
+    if(mark)mark.style.left=(thresholdPosition(S.config[key])*100)+'%';
+  }
+}
+function setting(key,value){
+  S.config[key]=value;pending[key]=value;paintStyles();paintThresholdMarks();
+  clearTimeout(flushTimer);flushTimer=setTimeout(flush,150);
+}
+async function flush(){
+  const batch=pending;pending={};
+  for(const [key,value]of Object.entries(batch)){
+    let result=await api('setting',key,value);
+    if(result)S={...result,config:{...result.config,...batch,...pending}};
+  }
+}
+function rangeProgress(input){
+  const lo=Number(input.min),hi=Number(input.max);
+  input.style.setProperty('--progress',((Number(input.value)-lo)/(hi-lo)*100)+'%');
+}
+function bindSettings(root=document){
+  $$('[data-key]',root).forEach(input=>{
+    const key=input.dataset.key;
+    if(input.tagName==='SELECT'&&!input.options.length)return;
+    input.value=S.config[key];
+    if(input.type==='range')rangeProgress(input);
+    input.oninput=()=>{
+      const value=input.type==='range'?Number(input.value):input.value;
+      setting(key,value);
+      if(input.type==='range'){
+        rangeProgress(input);
+        $$(`[data-value="${key}"]`).forEach(o=>o.textContent=value);
+      }
+    };
+  });
+}
 
-document.addEventListener('keydown',event=>{if(event.key==='Escape')document.querySelector('#alert').hidden=true});
+/* ---------- navigation ---------- */
+const PAGE_TITLES={conversation:'Conversation',audio:'Audio',appearance:'Apparence',models:'Modèles',history:'Historique',profiles:'Profils',help:'Aide & diagnostic'};
+function buildNavigation(){
+  const groups=[
+    ['Écoute',[['conversation','conversation','Conversation'],['audio','headphones','Audio']]],
+    ['Personnaliser',[['appearance','appearance','Apparence'],['profiles','profiles','Profils']]],
+    ['Système',[['models','models','Modèles'],['history','history','Historique'],['help','help','Aide & diagnostic']]]
+  ];
+  let html=groups.map(([group,entries])=>`<p class="nav-group">${esc(t(group))}</p>`+entries.map(([id,icon,label])=>
+    `<button data-page="${id}" class="${id===currentPage?'selected':''}" onclick="page('${id}')" title="${esc(t(label))}" aria-label="${esc(t(label))}">${svg(icon)}<span class="label">${esc(t(label))}</span></button>`
+  ).join('')).join('');
+  html+=`<p class="nav-group">&nbsp;</p><button onclick="openGuide()" title="${esc(t('Assistant'))}" aria-label="${esc(t('Assistant'))}">${svg('profiles')}<span class="label">${esc(t('Assistant'))}</span></button>`;
+  $('#navigation').innerHTML=html;
+}
+function page(id){
+  if(!PAGE_TITLES[id])return;
+  currentPage=id;
+  translateDOM();
+  $$('.page').forEach(p=>p.classList.toggle('selected',p.id===id));
+  $$('#navigation button[data-page]').forEach(b=>b.classList.toggle('selected',b.dataset.page===id));
+  $('#page-title').textContent=t(PAGE_TITLES[id]);
+  pageSubtitle();
+  closeInspector();
+  const scroller=$('.page.selected .docs')||$('.page.selected');
+  if(scroller)scroller.scrollTop=0;
+  if(id==='history')renderHistory();
+  if(id==='models'&&typeof loadModelCatalog==='function'&&!modelCatalogData)loadModelCatalog();
+  if(id==='help'&&booted)refreshHelp();
+}
+function pageSubtitle(){
+  const sub=$('#page-sub');if(!sub)return;
+  if(currentPage==='conversation'&&S){
+    const source=t(S.config.source),target=t(S.config.target),micSource=t(S.config.mic_source),micTarget=t(S.config.mic_target);
+    sub.textContent=`${source} → ${target} · ${micSource} → ${micTarget}`;
+  }else if(currentPage==='history'){
+    sub.textContent=`${lineCount.discord+lineCount.microphone} · ${t('Vue fusionnée et exports')}`;
+  }else if(currentPage==='models'&&S){
+    sub.textContent=`${S.config.model} · ${S.config.device==='cuda'?'NVIDIA':t('Processeur')}`;
+  }else if(currentPage==='help'&&S){
+    sub.textContent='Voxora '+S.version;
+  }else sub.textContent='';
+}
 
-// Sample audio independently of settings/model work; interpolate on display frames.
+/* ---------- conversation panels ---------- */
+function panel(channel){
+  const mic=channel==='microphone';
+  const title=mic?'Ma voix':'Ce que j’entends';
+  const source=mic?'mic_source':'source',target=mic?'mic_target':'target';
+  const el=$('#'+channel+'-panel');if(!el)return;
+  el.innerHTML=`<header class="panel-head">
+      <div class="panel-id"><span class="tile">${svg(mic?'microphone':'headphones')}</span><div><h2>${esc(t(title))}</h2><p>${esc(t(mic?'Microphone · traduction':'Discord · sortie stéréo'))}</p></div></div>
+      <div class="panel-tools">
+        <button class="icon-btn" onclick="api('show_overlay','${channel}')" title="${esc(t('Ouvrir la fenêtre'))}" aria-label="${esc(t('Ouvrir la fenêtre'))}">${svg('window')}</button>
+        <button class="icon-btn" onclick="api('export','${channel}','json')" title="${esc(t('Exporter'))}" aria-label="${esc(t('Exporter'))}">${svg('export')}</button>
+      </div>
+    </header>
+    <div class="langbar"><select data-key="${source}" aria-label="${esc(t('Langue parlée'))}">${options(S.languages,S.config[source])}</select><span class="arrow">→</span><select data-key="${target}" aria-label="${esc(t('Traduire vers'))}">${options(S.languages.slice(1),S.config[target])}</select><span class="auto">${esc(t(mic?'Ma voix':'Sortie Discord'))}</span></div>
+    <div class="now state-idle" id="now-${channel}">
+      <div class="now-meta"><span class="tag">${esc(t('Arrêté'))}</span><span class="time"></span><button class="now-copy" data-copy="" title="${esc(t('Copier la ligne'))}" aria-label="${esc(t('Copier la ligne'))}" hidden>${svg('copy')}</button></div>
+      <p class="now-tr translation empty">${esc(t('Les traductions apparaîtront ici'))}</p>
+      <p class="now-or original"></p>
+    </div>
+    <div class="hist-head"><span>${esc(t('Lignes précédentes'))}</span><span id="hist-count-${channel}">0</span></div>
+    <div class="messages stream-history" id="messages-${channel}" aria-live="polite"></div>
+    <footer class="panel-foot"><span class="level-bar"><i></i></span><span class="channel-status">${esc(t(mic?'Microphone arrêté.':'Capture arrêtée.'))}</span><span class="secure">${svg('shield')}${esc(t('Traitement local'))}</span></footer>`;
+  bindSettings(el);
+  renderNow(channel,last[channel]);
+}
+function renderNow(channel,item){
+  const now=$('#now-'+channel);if(!now)return;
+  const text=$('.now-tr',now),original=$('.now-or',now);
+  text.textContent=item?item.translation:t('Les traductions apparaîtront ici');
+  text.classList.toggle('empty',!item);
+  original.textContent=item?item.original:'';
+  now.classList.toggle('state-idle',!item);
+  $('.tag',now).textContent=t(item?'EN DIRECT':'Arrêté');
+  $('.time',now).textContent=item?item.time:'';
+  const copy=$('.now-copy',now);
+  copy.hidden=!item;copy.dataset.copy=item?item.translation:'';
+  syncCurrentLine(channel);
+  paintStyles();
+}
+function appendHistory(channel,item){
+  const list=$('#messages-'+channel);if(!list)return;
+  const record={...item,channel,seq:++historySeq};
+  historyModel[channel].push(record);
+  if(historyModel[channel].length>600)historyModel[channel].shift();
+  const row=document.createElement('div');
+  row.className='msg';
+  row.innerHTML=`<div class="meta"><span class="time"></span><span class="src"></span><button class="copy" data-copy="" title="${esc(t('Copier la ligne'))}" aria-label="${esc(t('Copier la ligne'))}">${svg('copy')}</button></div><p class="tr"></p><p class="or"></p>`;
+  $('.time',row).textContent=item.time||'';
+  $('.src',row).textContent=channel==='discord'?'Discord':t('Ma voix');
+  $('.tr',row).textContent=item.translation||'';
+  $('.or',row).textContent=item.original||'';
+  $('.copy',row).dataset.copy=item.translation||'';
+  list.append(row);
+  while(list.children.length>1000)list.firstElementChild.remove();
+  list.scrollTop=list.scrollHeight;
+  const count=$('#hist-count-'+channel);if(count)count.textContent=lineCount[channel];
+  syncCurrentLine(channel);
+  if(currentPage==='history')renderHistory();
+}
+function syncCurrentLine(channel){
+  const list=$('#messages-'+channel);if(!list)return;
+  const current=last[channel];
+  Array.from(list.children).forEach(row=>{
+    const sameTime=current&&row.querySelector('.time')?.textContent===current.time;
+    const sameText=current&&row.querySelector('.tr')?.textContent===current.translation;
+    row.classList.toggle('current',Boolean(sameTime&&sameText));
+  });
+}
+
+/* ---------- history page ---------- */
+function setHistoryTab(tab){
+  histTab=tab;
+  $$('[data-hist]').forEach(b=>{b.classList.toggle('active',b.dataset.hist===tab);b.setAttribute('aria-selected',b.dataset.hist===tab?'true':'false')});
+  renderHistory();
+}
+function renderHistory(){
+  const list=$('#hist-list'),empty=$('#hist-empty');if(!list)return;
+  const query=($('#hist-search')?.value||'').trim().toLowerCase();
+  let rows=[];
+  for(const channel of ['discord','microphone']){
+    if(histTab!=='all'&&histTab!==channel)continue;
+    rows.push(...historyModel[channel]);
+  }
+  if(query)rows=rows.filter(r=>`${r.translation} ${r.original}`.toLowerCase().includes(query));
+  rows.sort((a,b)=>(b.time||'').localeCompare(a.time||'')||b.seq-a.seq);
+  rows=rows.slice(0,300);
+  list.innerHTML=rows.map(r=>{
+    const channel=r.channel==='discord'?'discord':'microphone';
+    const label=channel==='discord'?'Discord':t('Ma voix');
+    return `<div class="hist-row"><span class="time">${esc(r.time||'')}</span><span class="chan ${channel==='discord'?'lav':'mint'}">${esc(label)}</span><div class="body"><b>${esc(r.translation||'')}</b><span>${esc(r.original||'')}</span></div><button class="copy icon-btn" data-copy="${esc(r.translation||'')}" title="${esc(t('Copier la ligne'))}" aria-label="${esc(t('Copier la ligne'))}">${svg('copy')}</button></div>`;
+  }).join('');
+  if(empty)empty.hidden=rows.length>0;
+}
+function exportHistory(fmt){
+  api('export',histTab,fmt);
+}
+
+/* ---------- appearance ---------- */
+function styleForm(channel){
+  return `<div class="field"><label>${esc(t('Police'))}</label><select data-style="font_family">${options(['Segoe UI','Arial','Calibri','Consolas','Verdana','Tahoma'],S.config[cfgKey(channel,'font_family')],false)}</select></div>
+  <div class="field"><label><span>${esc(t('Taille de traduction'))}</span><output data-output="font"></output></label><input type="range" min="12" max="60" step="1" data-style="font"></div>
+  <div class="field"><label><span>${esc(t('Opacité de la fenêtre'))}</span><output data-output="opacity"></output></label><input type="range" min="0.2" max="1" step="0.05" data-style="opacity"></div>
+  <div class="field"><label>${esc(t('Couleur du texte'))}</label><div class="swatches">${['#b8a7ff','#ffffff','#98dfbe','#90c9ec','#f5dc8e','#efaacb'].map(c=>`<button class="swatch" style="background:${c}" data-swatch="${c}" aria-label="${c}"></button>`).join('')}</div></div>
+  <div class="field"><label>${esc(t('Couleur personnalisée'))}</label><select class="color-part">${[['color','Texte'],['background','Fond'],['original_color','Original']].map(([key,label])=>`<option value="${key}">${esc(t(label))}</option>`).join('')}</select></div>
+  <div class="color-picker"><div class="color-surface"><canvas class="color-square" width="250" height="155"></canvas><span class="picker-cursor"></span></div><div class="hue"><span class="hue-indicator"></span></div></div>
+  <div class="hex-row"><label>HEX</label><input class="hex" maxlength="7" spellcheck="false"></div>
+  <div class="color-actions"><button class="color-cancel">${esc(t('Annuler'))}</button><button class="primary color-apply">${esc(t('Appliquer'))}</button></div>
+  <div class="preview-box"><label>${esc(t('Aperçu des sous-titres'))}</label><div class="preview-text">${esc(t('Salut ! On joue ensemble ce soir ?'))}</div></div>
+  <details class="extra-styles"><summary>${esc(t('Autres réglages'))}</summary>
+    <div class="field"><label>${esc(t('Alignement'))}</label><select data-style="align">${options(['left','center','right'],S.config[cfgKey(channel,'align')])}</select></div>
+    ${[['bold','Traduction en gras'],['original','Afficher le texte original (sans doublons)'],['borderless','Masquer la barre de titre · glisser pour déplacer']].map(([key,label])=>`<label class="check"><input type="checkbox" data-style="${key}"><span>${esc(t(label))}</span></label>`).join('')}
+    <div class="field"><label><span>${esc(t('Taille du texte original'))}</span><output data-output="original_size"></output></label><input type="range" min="10" max="36" step="1" data-style="original_size"></div>
+    <div class="field"><label><span>${esc(t('Effacer après · secondes'))}</span><output data-output="display_duration"></output></label><input type="range" min="0" max="60" step="1" data-style="display_duration"></div>
+    <button class="preview-open">${esc(t('Ouvrir l’aperçu'))}</button>
+  </details>`;
+}
+function hsv(h,s,v){
+  const a=h*6,i=Math.floor(a),f=a-i,p=v*(1-s),q=v*(1-f*s),z=v*(1-(1-f)*s);
+  const rgb=[[v,z,p],[q,v,p],[p,v,z],[p,q,v],[z,p,v],[v,p,q]][i%6];
+  return '#'+rgb.map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');
+}
+function picker(canvas,h,saturation=.55,brightness=1){
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle=hsv(h,1,1);ctx.fillRect(0,0,canvas.width,canvas.height);
+  const white=ctx.createLinearGradient(0,0,canvas.width,0);white.addColorStop(0,'white');white.addColorStop(1,'#ffffff00');
+  ctx.fillStyle=white;ctx.fillRect(0,0,canvas.width,canvas.height);
+  const black=ctx.createLinearGradient(0,0,0,canvas.height);black.addColorStop(0,'#00000000');black.addColorStop(1,'black');
+  ctx.fillStyle=black;ctx.fillRect(0,0,canvas.width,canvas.height);
+  const marker=canvas.parentElement.querySelector('.picker-cursor');
+  if(marker){marker.style.left=(saturation*100)+'%';marker.style.top=((1-brightness)*100)+'%'}
+}
+function bindStyle(root,channel){
+  if(!root)return;
+  let localHue=.73,localSat=.55,localVal=1;
+  root.dataset.channel=channel;
+  $$('[data-style]',root).forEach(input=>{
+    const key=input.dataset.style,value=S.config[cfgKey(channel,key)];
+    if(input.type==='checkbox')input.checked=Boolean(value);else input.value=value;
+    if(input.type==='range')rangeProgress(input);
+    input.oninput=()=>{
+      const next=input.type==='checkbox'?input.checked:input.type==='range'?Number(input.value):input.value;
+      setting(cfgKey(channel,key),next);
+    };
+  });
+  const select=$('.style-channel',root);
+  if(select)select.onchange=()=>setStyleChannel(select.value);
+  const openButton=$('.preview-open',root);
+  if(openButton)openButton.onclick=()=>api('show_overlay',channel);
+  $$('[data-swatch]',root).forEach(b=>b.onclick=()=>setting(cfgKey(channel,'color'),b.dataset.swatch));
+  const canvas=$('.color-square',root),hueEl=$('.hue',root),hex=$('.hex',root);
+  picker(canvas,localHue,localSat,localVal);
+  const part=$('.color-part',root);
+  if(part)part.onchange=e=>{root.dataset.colorPart=e.target.value;if(hex)hex.value=S.config[cfgKey(channel,e.target.value)]};
+  root.dataset.colorPart='color';
+  if(hex)hex.value=S.config[cfgKey(channel,'color')];
+  const drag=(target,callback)=>{
+    if(!target)return;
+    target.onpointerdown=e=>{target.setPointerCapture(e.pointerId);callback(e)};
+    target.onpointermove=e=>{if(e.buttons===1)callback(e)};
+  };
+  drag(canvas,e=>{
+    const r=canvas.getBoundingClientRect();
+    localSat=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+    localVal=1-Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+    if(hex)hex.value=hsv(localHue,localSat,localVal).toUpperCase();
+    picker(canvas,localHue,localSat,localVal);
+  });
+  drag(hueEl,e=>{
+    const r=hueEl.getBoundingClientRect();
+    localHue=Math.max(0,Math.min(.999,(e.clientY-r.top)/r.height));
+    const indicator=$('.hue-indicator',root);if(indicator)indicator.style.top=localHue*100+'%';
+    picker(canvas,localHue,localSat,localVal);
+    if(hex)hex.value=hsv(localHue,localSat,localVal).toUpperCase();
+  });
+  const cancel=$('.color-cancel',root);
+  if(cancel)cancel.onclick=()=>{if(hex)hex.value=S.config[cfgKey(channel,root.dataset.colorPart)]};
+  const apply=$('.color-apply',root);
+  if(apply)apply.onclick=()=>{
+    const value=hex.value.trim();
+    if(!/^#[a-fA-F0-9]{6}$/.test(value)){showAlert({text:t('Couleur HEX invalide.')});return}
+    setting(cfgKey(channel,root.dataset.colorPart),value.toUpperCase());
+  };
+}
+function renderInspector(){
+  const root=$('#inspector');if(!root)return;
+  root.innerHTML=styleForm(selectedStyle);
+  bindStyle(root,selectedStyle);
+  paintStyles();
+}
+function setStyleChannel(channel){
+  selectedStyle=channel;
+  $$('#inspector-tabs [data-ins]').forEach(b=>{
+    const on=b.dataset.ins===channel;
+    b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');
+  });
+  renderInspector();
+}
+function paintStyles(){
+  if(!S)return;
+  $$('[data-channel]').forEach(root=>{
+    const channel=root.dataset.channel;
+    $$('[data-style]',root).forEach(input=>{
+      if(document.activeElement!==input){
+        const value=S.config[cfgKey(channel,input.dataset.style)];
+        if(input.type==='checkbox')input.checked=Boolean(value);else input.value=value;
+      }
+      if(input.type==='range')rangeProgress(input);
+    });
+    $$('[data-output]',root).forEach(o=>{
+      const key=o.dataset.output,value=S.config[cfgKey(channel,key)];
+      o.textContent=key==='opacity'?Math.round(value*100)+' %':key==='font'||key==='original_size'?value+' px':value+' s';
+    });
+    const preview=$('.preview-text',root);
+    if(preview){
+      preview.style.fontFamily=S.config[cfgKey(channel,'font_family')];
+      preview.style.fontSize=Math.min(26,S.config[cfgKey(channel,'font')])+'px';
+      preview.style.fontWeight=S.config[cfgKey(channel,'bold')]?700:400;
+      preview.style.color=S.config[cfgKey(channel,'color')];
+      preview.style.textAlign=S.config[cfgKey(channel,'align')];
+    }
+  });
+  for(const channel of ['discord','microphone']){
+    const panelEl=$('#'+channel+'-panel');if(!panelEl)continue;
+    const text=$('.now-tr',panelEl),original=$('.now-or',panelEl);
+    if(text){
+      text.style.fontFamily=S.config[cfgKey(channel,'font_family')];
+      text.style.fontWeight=S.config[cfgKey(channel,'bold')]?700:600;
+      if(last[channel])text.style.color=S.config[cfgKey(channel,'color')];
+      else text.style.color='';
+      text.style.fontSize=Math.max(15,Math.min(24,S.config[cfgKey(channel,'font')]*0.7))+'px';
+    }
+    if(original){
+      original.style.fontFamily=S.config[cfgKey(channel,'font_family')];
+      original.style.color=S.config[cfgKey(channel,'original_color')];
+      original.style.fontSize=Math.max(10,Math.min(16,S.config[cfgKey(channel,'original_size')]))+'px';
+      const show=Boolean(S.config[cfgKey(channel,'original')])&&last[channel]&&last[channel].original.trim().toLowerCase()!==last[channel].translation.trim().toLowerCase();
+      original.style.visibility=show?'visible':'hidden';
+    }
+  }
+}
+
+/* ---------- settings pages ---------- */
+function renderSettings(){
+  for(const key of ['device_name','mic_device_name']){
+    const channel=key==='device_name'?'discord':'microphone';
+    $$(`[data-key="${key}"]`).forEach(select=>select.innerHTML=options(S.devices[channel],S.config[key],false));
+  }
+  const model=$('[data-key="model"]');
+  if(model)model.innerHTML=options(['tiny','base','small','medium','large-v3','turbo'],S.config.model,false);
+  const device=$('[data-key="device"]');
+  if(device)device.innerHTML=['cuda','cpu'].map(v=>`<option value="${v}"${v===S.config.device?' selected':''}>${esc(v==='cuda'?t('Carte graphique NVIDIA'):t('Processeur'))}</option>`).join('');
+  bindSettings();
+  $$('[data-value]').forEach(n=>n.textContent=S.config[n.dataset.value]);
+  paintThresholdMarks();
+}
+async function refreshDevices(){
+  const result=await api('refresh_devices');
+  if(!result)return;
+  S=result;
+  renderSettings();
+  paintChannelCards();
+}
+function renderAll(){
+  viewGeneration++;
+  last={discord:null,microphone:null};active={discord:false,microphone:false};
+  sessionStart={discord:null,microphone:null};lineCount={discord:0,microphone:0};
+  cursor={discord:0,microphone:0};historyModel={discord:[],microphone:[]};
+  translateDOM();
+  const version=$('#app-version');if(version)version.textContent=S.version;
+  const locale=$('#locale');if(locale)locale.innerHTML=options(S.interfaces,S.config.interface_language,false);
+  buildNavigation();
+  panel('discord');panel('microphone');
+  renderSettings();
+  renderInspector();
+  for(const channel of ['discord','microphone']){
+    const root=$('#style-'+channel);
+    if(root){root.innerHTML=styleForm(channel);bindStyle(root,channel)}
+  }
+  paintStyles();
+  page(currentPage);
+  const list=$('#hist-list');if(list)list.replaceChildren();
+  for(const channel of ['discord','microphone']){
+    const messages=$('#messages-'+channel);if(messages)messages.replaceChildren();
+    const count=$('#hist-count-'+channel);if(count)count.textContent='0';
+  }
+  paintChannelCards();
+  renderProfiles();
+  if(typeof loadModelCatalog==='function')loadModelCatalog();
+}
+
+/* ---------- session ---------- */
+function paintChannelCards(){
+  if(!S)return;
+  for(const channel of ['discord','microphone']){
+    const card=$('#channel-'+channel);if(!card)return;
+    const mic=channel==='microphone';
+    const live=Boolean(active[channel]);
+    card.classList.toggle('off',!live);
+    const state=$('.state-label',card);if(state)state.textContent=t(live?'En écoute':'Arrêté');
+    const source=$('.lang-source',card),target=$('.lang-target',card),device=$('.device-label',card);
+    if(source)source.textContent=t(S.config[mic?'mic_source':'source']);
+    if(target)target.textContent=t(S.config[mic?'mic_target':'target']);
+    if(device)device.textContent=S.config[mic?'mic_device_name':'device_name']||'—';
+    const button=$('[data-toggle]',card);
+    if(button){
+      button.innerHTML=svg(live?'stop':'play');
+      button.title=t(live?'Arrêter l’écoute':'Démarrer l’écoute');
+      button.setAttribute('aria-label',button.title);
+      button.classList.toggle('start',!live);
+    }
+    const lat=$('.channel-lat',card);
+    if(lat){
+      const elapsed=last[channel]?.elapsed;
+      lat.textContent=elapsed!=null?Number(elapsed).toFixed(1).replace('.',',')+' s':'—';
+      lat.title=t('Dernier segment');
+    }
+    const badge=$('#audio-badge-'+channel);
+    if(badge){badge.textContent=t(live?'En écoute':'Arrêté');badge.className='badge'+(live?'':' neutral')}
+    const timer=$('[data-timer]',card);
+    if(timer)timer.textContent=sessionStart[channel]?formatDuration(Date.now()-sessionStart[channel]):'00:00';
+  }
+  const chip=$('#model-chip-label');
+  if(chip)chip.textContent=`${S.config.model} · ${S.config.device==='cuda'?'NVIDIA':t('Processeur')}`;
+  pageSubtitle();
+}
+function formatDuration(ms){
+  const total=Math.max(0,Math.floor(ms/1000));
+  return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
+}
+function tickChannelStates(result){
+  for(const [channel,state]of Object.entries(result.states||{})){
+    const wasActive=active[channel];
+    active[channel]=Boolean(state.active);
+    if(active[channel]&&!wasActive)sessionStart[channel]=Date.now();
+    if(!active[channel])sessionStart[channel]=null;
+    const panelEl=$('#'+channel+'-panel');if(!panelEl)continue;
+    const status=$('.channel-status',panelEl);if(status)status.textContent=state.status;
+    if(JSON.stringify(last[channel])!==JSON.stringify(state.last)){last[channel]=state.last;renderNow(channel,state.last)}
+    lineCount[channel]=Number(state.count)||0;
+    for(const item of state.history||[])appendHistory(channel,item);
+    cursor[channel]=state.count;
+    const count=$('#hist-count-'+channel);if(count)count.textContent=lineCount[channel];
+  }
+  paintChannelCards();
+}
+async function tick(){
+  const generation=viewGeneration;
+  try{
+    const result=await api('snapshot',cursor);
+    if(result&&generation===viewGeneration){
+      tickChannelStates(result);
+      for(const alert of result.alerts||[])showAlert(alert);
+      paintStyles();
+      if(typeof paintModelJob==='function')paintModelJob(result.download,result.busy);
+    }
+  }catch(error){}
+  setTimeout(tick,100);
+}
+
+/* ---------- profiles ---------- */
+async function refreshProfiles(){
+  const data=await api('profiles');
+  if(data)profilesData=data;
+  renderProfiles();
+}
+function renderProfiles(){
+  const root=$('#profile-grid');if(!root)return;
+  const names=Object.keys(profilesData||{});
+  if(!names.length){root.innerHTML=`<div class="profile-empty">${esc(t('Aucun profil enregistré.'))}</div>`;return}
+  root.innerHTML=names.map(name=>{
+    const config=profilesData[name]||{};
+    const chips=[`${esc(t(config.source||''))} → ${esc(t(config.target||''))}`,`${esc(config.model||'')}`,`${esc(config.device==='cuda'?'NVIDIA':t('Processeur'))}`,`${esc(t(config.mic_source||''))} → ${esc(t(config.mic_target||''))}`];
+    return `<article class="profile"><div class="top"><span class="tile">${svg('profiles')}</span><div><h3>${esc(name)}</h3><p>${esc(profileSummary(config))}</p></div></div><div class="chips">${chips.map(c=>`<span>${c}</span>`).join('')}</div><div class="foot"><button class="btn small" onclick="loadProfile(${esc(JSON.stringify(name))})">${esc(t('Charger'))}</button></div></article>`;
+  }).join('');
+}
+function profileSummary(config){
+  const seconds=config.seconds?String(config.seconds).replace('.',',')+' s':'';
+  return seconds?seconds+' · '+(config.device==='cuda'?'NVIDIA':t('Processeur')):'';
+}
+async function saveProfile(){
+  const input=$('#profile-name');if(!input)return;
+  const name=input.value.trim();
+  if(!name){input.focus();return}
+  const result=await api('save_profile',name);
+  if(result){
+    input.value='';
+    await refreshProfiles();
+    toast(t('Profil enregistré.'));
+  }
+}
+async function loadProfile(name){
+  const result=await api('load_profile',name);
+  if(result){S=result;renderAll();toast(t('Profil chargé.'))}
+}
+
+/* ---------- audio tests ---------- */
+async function runAudioTest(channel){
+  if(audioTesting[channel])return;
+  audioTesting[channel]=true;
+  const button=$(`[data-test="${channel}"]`);
+  const status=$('#audio-status-'+channel);
+  if(button)button.disabled=true;
+  if(status){status.textContent=t('Restez silencieux 2 s, puis parlez.');status.classList.remove('good')}
+  const ok=await api('test_audio',channel);
+  if(!ok){audioTesting[channel]=false;if(button)button.disabled=false;return}
+  let heard=false;
+  for(let i=0;i<44;i++){
+    await sleep(250);
+    const state=await api('setup_state');
+    const test=state?.tests?.[channel];
+    if(test&&status&&test.phase)status.textContent=t(test.phase);
+    if(test)heard=Boolean(test.heard);
+    if(test&&!test.running)break;
+  }
+  audioTesting[channel]=false;
+  if(button)button.disabled=false;
+  if(status)status.classList.toggle('good',heard);
+}
+
+/* ---------- help ---------- */
+async function refreshHelp(){
+  if(!S)return;
+  const data=await api('help_info');
+  if(!data)return;
+  helpData=data;
+  $('#stat-version').textContent='Voxora '+data.version;
+  $('#stat-windows').textContent=data.windows;
+  const gpuNames=(data.gpu?.names||[]).join(', ')||t('Aucun GPU détecté');
+  $('#stat-gpu').textContent=`${gpuNames} · ${t(data.gpu?.cuda?'CUDA disponible':'CUDA absent')}`;
+  $('#stat-model').textContent=`${data.model} · ${data.device==='cuda'?'NVIDIA':t('Processeur')}`;
+  const none=!data.last_error;
+  const notice=$('#help-notice');
+  if(notice)notice.hidden=none;
+  if(!none)$('#help-error').textContent=data.last_error||'';
+  const health=$('#help-health');
+  if(health){
+    const rows=Object.entries(data.models||{}).map(([channel,state])=>{
+      const label=t(channel==='discord'?'Ce que j’entends':'Ma voix');
+      const missing=(state.missing||[]).filter(Boolean);
+      const detail=state.ready?`<span class="ok">${svg('check')}${esc(t('Prêt'))}</span>`:`<span class="missing">${esc(t('Manquant'))}${missing.length?' · '+esc(missing.join(', ')):''}</span>`;
+      return `<div class="health-row"><span class="name">${esc(label)}${state.voice?'':' · Whisper '+esc(data.model)}</span>${detail}</div>`;
+    });
+    health.innerHTML=rows.join('')||`<p class="muted">—</p>`;
+  }
+  const logBox=$('#help-log');
+  if(logBox){
+    const entries=(data.log_entries||[]).slice().reverse();
+    logBox.innerHTML=entries.map(entry=>`<div class="${entry.level==='ERREUR'?'err':entry.level==='INFO'?'info':''}">${esc((entry.date||'').slice(5))} ${esc(entry.time)} ${esc(entry.level)} ${esc(entry.message)}</div>`).join('')||'<div>—</div>';
+  }
+  const meta=$('#help-log-meta');
+  if(meta)meta.textContent=formatBytes(data.log_size);
+  const path=$('#help-log-path');
+  if(path)path.textContent=data.log_path;
+}
+function formatBytes(bytes){
+  const value=Number(bytes)||0;
+  if(value<1024)return value+' '+t('o');
+  if(value<1048576)return Math.round(value/1024)+' '+t('Ko');
+  return (value/1048576).toFixed(1).replace('.',',')+' '+t('Mo');
+}
+function copyJournalPath(){
+  if(helpData?.log_path)copyText(helpData.log_path,t('Chemin du journal copié.'));
+}
+async function saveDiagnostic(){
+  const saved=await api('save_diagnostic');
+  if(saved)toast(t('Rapport enregistré.'));
+}
+async function openJournal(){await api('open_journal')}
+async function clearJournal(){
+  if(!await api('clear_journal'))return;
+  await refreshHelp();
+  toast(t('Journal effacé. Les réglages et les modèles sont conservés.'));
+}
+
+/* ---------- inspector drawer ---------- */
+function openInspector(){
+  if(currentPage!=='conversation')page('conversation');
+  $('#inspector-wrap')?.classList.add('open');$('#ins-backdrop')?.classList.add('open');
+}
+function closeInspector(){$('#inspector-wrap')?.classList.remove('open');$('#ins-backdrop')?.classList.remove('open')}
+
+/* ---------- meters ---------- */
 const audioMeters={discord:{target:0,value:0},microphone:{target:0,value:0}};
-let meterSampleAt=0;
+let meterSampleAt=0,meterFrameAt=0;
 function meterAmplitude(level){return Math.sqrt(Math.min(1,Math.max(0,Number(level)||0)/.1))}
 async function pollAudioMeters(){
- try{
-  const testing=!$('#setup-guide').hidden&&guideStep===1;
-  if(!document.hidden&&(testing||active.discord||active.microphone)){
-   const sample=await window.pywebview.api.audio_levels();meterSampleAt=performance.now();
-   for(const channel of ['discord','microphone']){
-    const test=sample.tests[channel];
-    audioMeters[channel].target=meterAmplitude(testing?test.level:sample.levels[channel]);
-    const label=$('#test-state-'+channel);if(testing&&label&&label.textContent!==t(test.phase))label.textContent=t(test.phase);
-   }
-  }else for(const meter of Object.values(audioMeters))meter.target=0;
- }catch(error){for(const meter of Object.values(audioMeters))meter.target=0}
- setTimeout(pollAudioMeters,40);
+  try{
+    const testingGuide=!$('#setup-guide').hidden&&typeof guideStep!=='undefined'&&guideStep===1;
+    const testing=testingGuide||audioTesting.discord||audioTesting.microphone;
+    if(!document.hidden&&(testing||active.discord||active.microphone)){
+      const sample=await window.pywebview.api.audio_levels();
+      meterSampleAt=performance.now();
+      for(const channel of ['discord','microphone']){
+        const test=testingGuide||audioTesting[channel];
+        audioMeters[channel].target=meterAmplitude(test?sample.tests?.[channel]?.level:sample.levels?.[channel]);
+        const label=$('#test-state-'+channel);
+        if(testingGuide&&label&&sample.tests?.[channel]?.phase&&label.textContent!==t(sample.tests[channel].phase))label.textContent=t(sample.tests[channel].phase);
+      }
+    }else for(const meter of Object.values(audioMeters))meter.target=0;
+  }catch(error){for(const meter of Object.values(audioMeters))meter.target=0}
+  setTimeout(pollAudioMeters,40);
 }
-let meterFrameAt=0;
+function meterBar(element,value){
+  if(element)element.style.transform=`scaleX(${value})`;
+}
 function animateAudioMeters(now){
- const dt=Math.min(100,Math.max(0,now-(meterFrameAt||now)));meterFrameAt=now;
- if(!document.hidden){
-  for(const [channel,meter] of Object.entries(audioMeters)){
-   const target=now-meterSampleAt>300?0:meter.target;
-   meter.value+=(target-meter.value)*(1-Math.exp(-dt/(target>meter.value?45:160)));
-   const value=meter.value<.001?0:meter.value;
-   const fill=$('#test-'+channel+' span');if(fill)fill.style.transform=`scaleX(${value})`;
-   const track=$('#test-'+channel);if(track)track.setAttribute('aria-valuenow',Math.round(value*100));
-   $$('#'+channel+'-panel .waveform span').forEach((bar,i)=>{
-    const height=5+value*(10+Math.abs(Math.sin(i*1.7+now/190))*40);
-    bar.style.transform=`scaleY(${height/55})`;
-   });
+  const dt=Math.min(100,Math.max(0,now-(meterFrameAt||now)));meterFrameAt=now;
+  if(!document.hidden){
+    for(const [channel,meter]of Object.entries(audioMeters)){
+      const target=now-meterSampleAt>300?0:meter.target;
+      meter.value+=(target-meter.value)*(1-Math.exp(-dt/(target>meter.value?45:160)));
+      const value=meter.value<.001?0:meter.value;
+      meterBar($(`#test-${channel} span`),value);
+      meterBar($(`#audio-test-${channel}`),value);
+      meterBar($(`#channel-${channel} .meter span`),value);
+      meterBar($(`#${channel}-panel .panel-foot .level-bar i`),value);
+      const db=$('#audio-db-'+channel);
+      if(db)db.textContent=value>0?('−'+Math.max(3,Math.round(42-value*32))+' dB'):'—';
+    }
   }
- }
- requestAnimationFrame(animateAudioMeters);
+  requestAnimationFrame(animateAudioMeters);
 }
 requestAnimationFrame(animateAudioMeters);
 setTimeout(pollAudioMeters,100);
+
+/* ---------- boot ---------- */
+async function boot(){
+  if(booted||!window.pywebview?.api)return;
+  try{
+    S=await window.pywebview.api.bootstrap();
+    if(!S)throw Error('Initialisation indisponible');
+    renderAll();
+    booted=true;
+    $('#startup')?.remove();
+    clearInterval(bootRetry);
+    tick();
+    refreshProfiles();
+    refreshHelp();
+    if(!S.config.setup_completed&&!S.config.setup_dismissed)openGuide();
+  }catch(error){
+    const message=$('#startup-message');
+    if(message)message.textContent='Voxora · Chargement / Loading…';
+    console.error(error);
+  }
+}
+window.addEventListener('pywebviewready',boot);
+const bootRetry=setInterval(boot,500);boot();
+setTimeout(()=>{if(!booted){const message=$('#startup-message');if(message)message.textContent='Voxora · Démarrage en cours / Starting…'}},10000);
+
+/* ---------- static bindings ---------- */
+$('#locale')?.addEventListener('change',async event=>{
+  await flush();
+  const result=await api('setting','interface_language',event.target.value);
+  if(result){S=result;renderAll()}
+});
+$('#inspector-toggle')?.addEventListener('click',openInspector);
+$('#inspector-close')?.addEventListener('click',closeInspector);
+$('#ins-backdrop')?.addEventListener('click',closeInspector);
+$$('[data-toggle]').forEach(button=>button.addEventListener('click',async()=>{
+  const channel=button.dataset.toggle;
+  button.disabled=true;
+  await api(active[channel]?'stop':'start',channel);
+  button.disabled=false;
+}));
+$$('[data-test]').forEach(button=>button.addEventListener('click',()=>runAudioTest(button.dataset.test)));
+$$('[data-reset-style]').forEach(button=>button.addEventListener('click',async()=>{
+  const result=await api('reset_style',button.dataset.resetStyle);
+  if(result){
+    S=result;
+    renderSettings();renderInspector();
+    for(const channel of ['discord','microphone']){
+      const root=$('#style-'+channel);
+      if(root){root.innerHTML=styleForm(channel);bindStyle(root,channel)}
+    }
+    paintStyles();
+  }
+}));
+$('#hist-search')?.addEventListener('input',renderHistory);
+document.addEventListener('click',event=>{
+  const target=event.target.closest('[data-copy]');
+  if(target&&target.dataset.copy)copyLine(target);
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){
+    const alert=$('#alert');if(alert)alert.hidden=true;
+    closeInspector();
+  }
+});
+setInterval(()=>{
+  for(const channel of ['discord','microphone']){
+    const timer=$(`#channel-${channel} [data-timer]`);
+    if(timer)timer.textContent=sessionStart[channel]?formatDuration(Date.now()-sessionStart[channel]):'00:00';
+  }
+},1000);

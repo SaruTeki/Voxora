@@ -3,6 +3,18 @@ import json,threading
 from collections import deque
 import runtime
 
+# Packages used by the download and inference path. A packaged install has them all.
+REQUIRED_MODULES=('huggingface_hub','faster_whisper','argostranslate','minisbd','onnxruntime')
+
+def missing_modules():
+    import importlib.util
+    missing=[]
+    for name in REQUIRED_MODULES:
+        try:
+            if importlib.util.find_spec(name) is None:missing.append(name)
+        except (ImportError,ValueError):missing.append(name)
+    return missing
+
 def installed_pairs():
     pairs=set()
     for path in (runtime.ROOT/'models'/'argos').glob('*/metadata.json'):
@@ -24,8 +36,8 @@ def translation_route(source,target,edges):
     return None
 
 def whisper_path(size):
-    from faster_whisper.utils import download_model
     try:
+        from faster_whisper.utils import download_model
         from pathlib import Path
         path=Path(download_model(size,cache_dir=str(runtime.ROOT/'models'/'whisper'),local_files_only=True))
         if all((path/name).is_file() for name in ('model.bin','config.json','tokenizer.json')):return path
@@ -54,7 +66,9 @@ def readiness(config):
         missing=[s+' → '+target for s in sources if translation_route(s,target,pairs) is None]
         edges=set()
         for source in sources:edges.update(translation_route(source,target,pairs) or [])
-        missing += ['MiniSBD '+code for code,path in sbd_assets(edges).items() if not path.is_file()]
+        try:assets=sbd_assets(edges)
+        except Exception:assets={};missing.append('MiniSBD')
+        missing += ['MiniSBD '+code for code,path in assets.items() if not path.is_file()]
         channels[channel]={'ready':bool(voice) and not missing,'missing':missing,'voice':bool(voice)}
     return channels
 
@@ -131,8 +145,10 @@ def catalog():
     for label,code in LANGS.items():
         if code=='auto':continue
         a=translation_route(code,'en',pairs);b=translation_route('en',code,pairs)
-        edges=set((a or [])+(b or []));assets=sbd_assets(edges)
-        installed=a is not None and b is not None and all(path.is_file() for path in assets.values())
+        edges=set((a or [])+(b or []))
+        try:assets=sbd_assets(edges)
+        except Exception:assets={}
+        installed=a is not None and b is not None and bool(assets) and all(path.is_file() for path in assets.values())
         languages.append(dict(code=code,label=label,installed=installed,partial=not installed and (bool(a) or bool(b))))
     import base64
     flags={path.stem:'data:image/svg+xml;base64,'+base64.b64encode(path.read_bytes()).decode('ascii') for path in (runtime.APP_ROOT/'assets'/'flags').glob('*.svg')}

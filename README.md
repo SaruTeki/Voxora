@@ -4,11 +4,9 @@
 
 Free, offline voice transcription and translation for Windows and Discord, with customizable live subtitles.
 
-**1.5.2:** Fixed choppy audio-test meters. Audio levels are sampled independently of model checks, with smoother animation for both channels. Voxora now opens centered on the screen.
+**1.5.3:** New single-window interface with a navigation rail, session cards, appearance drawer, merged history, profiles, and Help & diagnostics. Added a local technical journal and a diagnostic report. Fixed blank startup when an optional package is missing and audio tests freezing on silent loopback devices. The installer is now a standalone offline setup that verifies its payload.
 
-**1.5.1 hotfix:** repeated model-download clicks no longer report an active listening channel. The setup assistant is shown automatically once and stays accessible from the sidebar. Color-picker handles keep a crisp circular shape at any panel width. Setup can reuse an existing 1.5.0 runtime in the same installation folder; otherwise it downloads the verified 1.5.0 runtime and applies the small 1.5.2 patch.
-
-**Recommended download: only `Voxora-1.5.2-Setup.exe`.** Setup downloads the required runtime/update files automatically. You do not need to download the Patch ZIP yourself.
+**Recommended download: only `Voxora-1.5.3-Setup.exe`.** It contains the application and its Python runtime. No Patch ZIP is needed.
 
 ## Screenshots
 
@@ -27,7 +25,7 @@ Conversation and independent subtitle styles (English interface, capture stopped
 
 - Two independent audio channels: desktop/Discord output and your microphone.
 - Two subtitle windows, with separate fonts, colors, opacity, alignment and original-text settings.
-- Side-by-side conversation histories and separate TXT/JSON exports.
+- Merged and per-channel history views, with TXT/JSON export.
 - Local speech recognition with faster-whisper and local translation with Argos Translate.
 - French, English, German and Spanish interface languages.
 - Translation models for French, English, German and Spanish can be prepared on demand. Additional languages require compatible models.
@@ -37,31 +35,29 @@ Voxora captures the selected Windows audio output, including other applications 
 
 ## Download and install (Windows)
 
-You can choose the installation drive/folder with Browse. For a custom location, model data and download files are kept on that same drive under the chosen Voxora folder. The default installation retains settings/models in LocalAppData/Voxora. Setup remembers the selected folder for later runs. Connection failures time out, pause responds immediately, and unavailable Release files are reported clearly.
+You can choose the installation drive/folder with Browse. For a custom location, model data and download files are kept on that same drive under the chosen Voxora folder. The default installation retains settings/models in LocalAppData/Voxora. Setup remembers the selected folder for later runs. Pause stops the installation and removes the partial copy.
 
 ### Recommended: one setup program
 
-Download **[Voxora-1.5.2-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.2/Voxora-1.5.2-Setup.exe)** from [Releases](https://github.com/SaruTeki/Voxora/releases).
+Download **[Voxora-1.5.3-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.3/Voxora-1.5.3-Setup.exe)** from [Releases](https://github.com/SaruTeki/Voxora/releases).
 
-1. Run the setup program. It downloads the Windows application and installs it for your Windows account, without requiring administrator rights. It installs Microsoft's WebView2 Runtime if needed, after verifying the Microsoft signature.
+1. Close Voxora, then run the setup program. It installs the application and its Python runtime for your Windows account, without requiring administrator rights. It verifies its payload, then installs Microsoft's WebView2 Runtime if needed, after verifying the Microsoft signature.
 2. Open Voxora. Choose the languages for desktop audio and your microphone in the setup assistant.
 3. Test both audio devices: stay silent for the first two seconds, then speak or play Discord audio. Tests do not save audio.
 4. Apply the suggested settings (NVIDIA + Small, or CPU + Base), then download only the missing models for your selected directions.
 5. Finish the assistant when both models and audio tests are ready. You can reopen it from the sidebar, or choose Later and continue setting up manually.
 
-The setup program resumes its application download after interruption. Translation model downloads also support pause/resume; Whisper downloads use Hugging Face's resumable cache. Retry a failed download to resume. Automatic source language prepares French, English, German and Spanish; a specific source downloads only the translation directions needed. Some translations use English as an intermediate language.
+The setup program is standalone: it does not download the application. Translation model downloads support pause/resume; Whisper downloads use Hugging Face's resumable cache. Retry a failed download to resume. Automatic source language prepares French, English, German and Spanish; a specific source downloads only the translation directions needed. Some translations use English as an intermediate language.
 
-The setup EXE is small, but the application runtime download is approximately **1.75 GB**, followed by the chosen models. Allow several GB of disk space. Downloading additional models needs internet; recognition and translation work offline once prepared.
+The setup file is approximately **1.77 GB (1.65 GiB)**. It installs without downloading the application. Internet is needed for models, and for Microsoft WebView2 if it is missing. Recognition and translation work offline once models are prepared.
 
-Disk space: approximately **3.3 GB** for the application, **0.3–1.3 GB** for typical Base/Small models, and a **1.75 GB** temporary application download. Setup requires **7 GB free** and removes its downloaded ZIP after successful installation. Larger models can need more space.
+Disk space: approximately **3.3 GB** for the application, **0.3–1.3 GB** for typical Base/Small models, and a **1.77 GB** setup file. Setup requires **7 GB free**. Larger models can need more space.
 
 ### Manual / portable installation
 
-For version 1.5.2, extract the 1.5.0 application ZIP first, then extract [Voxora-1.5.2-Patch.zip](https://github.com/SaruTeki/Voxora/releases/download/v1.5.2/Voxora-1.5.2-Patch.zip) into the same destination, merging the Voxora folders and replacing application files. The Setup EXE handles these steps automatically.
+The 1.5.3 setup is the supported installation. It installs the application and its Python runtime together and does not download the application. No separate portable ZIP is published for this version.
 
-Download `Voxora-1.5.0-App-Windows.zip`, extract it completely, and run `Voxora.exe`. Use the assistant to prepare models. Existing compatible `models/` folders can be reused beside the portable application. The optional [1.4.0 model archive](https://github.com/SaruTeki/Voxora/releases/download/v1.4.0/Voxora-1.4.0-Models.zip) remains compatible: extract its `Voxora/models/` into the portable folder for the four prepackaged languages.
-
-The installed version keeps settings and models in `%LOCALAPPDATA%/Voxora`; the manual portable version keeps them beside the application. Keep all portable files together. Do not copy a `data-location.txt` file from an installed version into a portable folder.
+The installed version keeps settings and models in `%LOCALAPPDATA%/Voxora`; a custom installation keeps them in its `Data` folder. Do not copy a `data-location.txt` file from an installed version into a portable folder.
 
 Requirements: Windows 10/11 64-bit, Microsoft Edge WebView2 Runtime, and enough free disk space. A compatible NVIDIA GPU and driver are optional; CPU mode is available. Latency and recognition quality depend on your computer, selected model and audio.
 
@@ -71,13 +67,13 @@ Requirements: Windows 10/11 64-bit, Microsoft Edge WebView2 Runtime, and enough 
 2. Choose the spoken language and the language you want to read in each column.
 3. Start desktop listening and/or microphone listening.
 4. Open either subtitle window. Customize each one independently in Appearance.
-5. Export each history using its own Export button.
+5. Export the active history view (merged or per channel) in TXT or JSON.
 
 Prepared models allow offline use. **Prepare models** requires internet when downloading missing models. Automatic language detection can make mistakes on short or noisy speech; select a specific source language for more predictable results. Recognition and translation can contain errors, and subtitles have processing latency.
 
 ## Privacy
 
-Speech recognition and translation run locally. Audio is not saved by the application. Transcript history stays in memory unless you explicitly export it. Settings and profiles are saved locally. Muting Discord does not stop Voxora's microphone capture: use Voxora's microphone Stop button.
+Speech recognition and translation run locally. Audio is not saved by the application. Transcript history stays in memory unless you explicitly export it. Settings and profiles are saved locally. The support journal stores technical events only; it never contains audio or subtitle text. Muting Discord does not stop Voxora's microphone capture: use Voxora's microphone Stop button.
 
 The interface uses a local WebView2 page. Microsoft Windows, WebView2 and third-party libraries have their own behavior and terms. Preparing additional models contacts their download services.
 
@@ -102,3 +98,5 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Third-party software and m
 ## Feedback
 
 Please use [Issues](https://github.com/SaruTeki/Voxora/issues) for bugs. Include your Windows version, GPU/CPU mode and reproduction steps; remove private conversation text from screenshots and logs before posting.
+
+Click **Copy diagnostics** at the bottom of the sidebar to copy the app version, Windows build, GPU, model and last error. The local `journal.log` file named in that text contains technical events only: no audio and no subtitle text.

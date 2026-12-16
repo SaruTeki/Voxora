@@ -114,21 +114,34 @@ class App:
         self.style_overlay();self.stop.clear(); self.worker=threading.Thread(target=self.run,args=(c,device),daemon=True);self.worker.start()
 
     def run(self,c,device):
-        from streaming import SpeechBuffer,enqueue_latest
+        from streaming import SpeechBuffer,LatestChunks
         from recognition import reliable_text,clean_text
-        audio_queue=queue.Queue(maxsize=1)
+        audio_queue=LatestChunks()
         def capture():
             stream=None
             try:
                 rate=int(device['defaultSampleRate']);channels=int(device['maxInputChannels'])
-                buffer=SpeechBuffer(rate,interval=c['seconds'],threshold=c['threshold'])
+                holder=getattr(self,'threshold_holder',None)
+                buffer=SpeechBuffer(rate,interval=c['seconds'],threshold=holder[0] if holder is not None else c['threshold'])
+                self._buffer=buffer
+                silence=np.zeros(1024,np.float32)
                 stream=self.audio.open(format=pa.paFloat32,channels=channels,rate=rate,input=True,input_device_index=device['index'],frames_per_buffer=1024)
+                last_level=0.0
                 while not self.stop.is_set():
+                    # A loopback device sends nothing while the output is silent; never block on read.
+                    if stream.get_read_available()<1024:
+                        now=time.monotonic()
+                        if buffer.active:
+                            # Feed silence while idle so a finished utterance is finalized promptly.
+                            for chunk in buffer.feed(silence,now):audio_queue.put((chunk,rate))
+                        if now-last_level>.1:self.events.put(('level',0.0));last_level=now
+                        time.sleep(.02);continue
                     data=np.frombuffer(stream.read(1024,exception_on_overflow=False),np.float32).reshape(-1,channels).mean(axis=1)
                     self.events.put(('level',float(np.sqrt(np.mean(data**2)))))
-                    for chunk in buffer.feed(data,time.monotonic()):enqueue_latest(audio_queue,(chunk,rate))
+                    for chunk in buffer.feed(data,time.monotonic()):audio_queue.put((chunk,rate))
             except Exception as e:self.events.put(('error','Capture : '+str(e)));self.stop.set()
             finally:
+                self._buffer=None
                 if stream:stream.close()
         capture_thread=None
         try:
@@ -149,25 +162,30 @@ class App:
                 except queue.Empty:continue
                 if chunk.utterance!=utterance:
                     if last_result and last_final!=utterance:
-                        self.events.put(('commit',last_result))
+                        self._displayed_result=last_result
+                        self.events.put(('subtitle',last_result));last_final=utterance
                     utterance=chunk.utterance;detected=None;previous_text=None;last_result=None
                 divisor=gcd(rate,16000)
                 audio=resample_poly(chunk.audio,16000//divisor,rate//divisor).astype(np.float32)
                 started=time.monotonic()
                 language=LANGS[c['source']] if LANGS[c['source']]!='auto' else detected
+                preview=not chunk.final
                 with runtime.MODEL_LOCK:
-                    segments,info=model.transcribe(audio,language=language,beam_size=1,temperature=0,vad_filter=True,condition_on_previous_text=False)
-                    original=reliable_text(list(segments))
+                    # Previews skip the VAD pass for lower latency and use a slightly looser text filter.
+                    segments,info=model.transcribe(audio,language=language,beam_size=1,temperature=0,vad_filter=not preview,vad_parameters=None if preview else dict(min_speech_duration_ms=100,speech_pad_ms=100),condition_on_previous_text=False)
+                    original=reliable_text(list(segments),preview=preview)
                 if not original:
                     if chunk.final and last_result and last_final!=utterance:
-                        self.events.put(('commit',last_result));last_final=utterance
+                        # The final VAD pass can reject a short utterance already transcribed in preview.
+                        self._displayed_result=last_result
+                        self.events.put(('subtitle',last_result));last_final=utterance
                     continue
                 if LANGS[c['source']]=='auto' and info.language not in allowed:
                     # A short/noisy French phrase can be detected as e.g. Polish.
                     # Wait for the next preview instead of stopping both channels.
                     self.events.put(('notice','Langue incertaine : passage ignoré, écoute maintenue.'))
                     continue
-                if LANGS[c['source']]=='auto' and info.language_probability<.45:
+                if LANGS[c['source']]=='auto' and info.language_probability<(.3 if preview else .45):
                     self.events.put(('notice','Langue incertaine : passage ignoré, écoute maintenue.'));continue
                 if LANGS[c['source']]=='auto' and info.language_probability>=0.6:detected=info.language
                 if original==previous_text and last_result:
@@ -180,6 +198,7 @@ class App:
                     result=(original,translated,info.language,round(time.monotonic()-started,2))
                     previous_text=original;last_result=result
                 if self.stop.is_set():break
+                if not chunk.final and audio_queue.has_newer(chunk):continue
                 if not chunk.final and result==getattr(self,'_displayed_result',None):continue
                 self._displayed_result=result
                 self.events.put(('subtitle' if chunk.final else 'partial',result))

@@ -4,11 +4,9 @@
 
 Kostenlose lokale Spracherkennung und Übersetzung für Windows und Discord, nach Installation der Modelle auch offline nutzbar.
 
-**1.5.2:** Ruckelnde Audiopegelanzeigen behoben. Die Pegel werden unabhängig von Modellprüfungen erfasst und für beide Kanäle flüssiger animiert. Voxora öffnet sich jetzt in der Bildschirmmitte.
+**1.5.3:** Neue Ein-Fenster-Oberfläche mit Navigationsleiste, Sitzungskarten, Darstellungsleiste, zusammengeführter Historie, Profilen und Hilfe & Diagnose. Lokales technisches Journal und Diagnosebericht ergänzt. Leeres Fenster bei fehlendem optionalen Paket und hängende Audiotests bei stummen Loopback-Geräten behoben. Das Setup ist jetzt eigenständig und offline; es prüft seinen Inhalt.
 
-**Korrektur 1.5.1:** Wiederholte Modelldownload-Klicks melden keine angeblich aktive Aufnahme mehr. Der Assistent erscheint automatisch nur einmal und bleibt im Menü verfügbar. Farbauswahl-Markierungen bleiben bei jeder Breite rund. Setup kann eine vorhandene 1.5.0-Laufzeit im selben Installationsordner verwenden; sonst lädt es die geprüfte Laufzeit und wendet die kleine 1.5.2-Korrektur an.
-
-**Empfohlener Download: nur `Voxora-1.5.2-Setup.exe`.** Setup lädt Laufzeit und Korrektur automatisch. Die Patch-ZIP muss nicht manuell heruntergeladen werden.
+**Empfohlener Download: nur `Voxora-1.5.3-Setup.exe`.** Es enthält die Anwendung und ihre Python-Laufzeit. Keine Patch-ZIP nötig.
 
 ## Screenshots
 
@@ -27,7 +25,7 @@ Gesprächsansicht und getrennte Untertitelstile (englische Oberfläche, Erfassun
 
 - Zwei unabhängige Audiokanäle: Discord/Desktop-Ausgabe und Mikrofon.
 - Zwei Untertitelfenster mit getrennten Einstellungen für Schrift, Größe, Farben, Deckkraft, Ausrichtung und Originaltext.
-- Verlauf nebeneinander und getrennte TXT-/JSON-Exporte.
+- Zusammengeführte und kanalgetrennte Historie mit TXT/JSON-Export.
 - Lokale Spracherkennung mit faster-whisper und Übersetzung mit Argos Translate.
 - Oberfläche auf Deutsch, Englisch, Französisch und Spanisch; vorbereitete Übersetzungsmodelle für diese vier Sprachen.
 - Beschleunigung mit kompatiblen NVIDIA-Grafikkarten oder Verarbeitung auf der CPU.
@@ -36,31 +34,29 @@ Voxora erfasst die gesamte ausgewählte Audioausgabe, einschließlich anderer An
 
 ## Download und Installation
 
-Über Durchsuchen kannst du Laufwerk und Installationsordner wählen. Bei einem eigenen Speicherort bleiben Modelle und Downloads auf demselben Laufwerk im gewählten Voxora-Ordner. Standardmäßig bleiben die Daten in LocalAppData/Voxora. Der Speicherort wird gespeichert. Verbindungen haben ein Zeitlimit, Pause reagiert sofort und fehlende Release-Dateien werden deutlich gemeldet.
+Über Durchsuchen kannst du Laufwerk und Installationsordner wählen. Bei einem eigenen Speicherort bleiben Modelle und Downloads auf demselben Laufwerk im gewählten Voxora-Ordner. Standardmäßig bleiben die Daten in LocalAppData/Voxora. Der Speicherort wird gespeichert. Pause beendet die Installation und entfernt die teilweise Kopie.
 
 ### Empfohlen: ein Setup-Programm
 
-Lade **[Voxora-1.5.2-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.2/Voxora-1.5.2-Setup.exe)** unter [Releases](https://github.com/SaruTeki/Voxora/releases) herunter.
+Lade **[Voxora-1.5.3-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.3/Voxora-1.5.3-Setup.exe)** unter [Releases](https://github.com/SaruTeki/Voxora/releases) herunter.
 
-1. Starte Setup. Es lädt die Anwendung und installiert sie ohne Administratorrechte für dein Windows-Konto. Falls WebView2 fehlt, wird die offizielle Microsoft-Komponente nach Signaturprüfung installiert.
+1. Schließe Voxora und starte dann das Setup. Es installiert die Anwendung und ihre Python-Laufzeit ohne Administratorrechte für dein Windows-Konto. Es prüft seinen Inhalt und installiert bei Bedarf Microsoft WebView2 nach Signaturprüfung.
 2. Öffne Voxora und wähle beide Übersetzungsrichtungen im Assistenten.
 3. Teste Mikrofon und Discord-Ausgabe: zuerst zwei Sekunden still bleiben, dann sprechen oder Audio abspielen. Es wird kein Audio gespeichert.
 4. Übernimm die Empfehlung (NVIDIA + Small oder CPU + Base) und lade nur fehlende Modelle für deine Auswahl.
 5. Schließe den Assistenten nach erfolgreichen Audio- und Modellprüfungen ab. Er bleibt über das Menü erreichbar; „Später“ erlaubt die manuelle Einrichtung.
 
-Unterbrochene Anwendungsdownloads werden fortgesetzt. Übersetzungsmodelle unterstützen Pause/Fortsetzen; Sprachmodelle nutzen den fortsetzbaren Hugging-Face-Cache. Starte unterbrochene Downloads erneut. Automatisch bereitet Französisch, Englisch, Deutsch und Spanisch vor; eine feste Ausgangssprache beschränkt Downloads auf die benötigten Richtungen. Manche Übersetzungen verwenden Englisch als Zwischensprache.
+Das Setup ist eigenständig: Es lädt die Anwendung nicht herunter. Übersetzungsmodelle unterstützen Pause/Fortsetzen; Sprachmodelle nutzen den fortsetzbaren Hugging-Face-Cache. Starte unterbrochene Downloads erneut. Automatisch bereitet Französisch, Englisch, Deutsch und Spanisch vor; eine feste Ausgangssprache beschränkt Downloads auf die benötigten Richtungen. Manche Übersetzungen verwenden Englisch als Zwischensprache.
 
-Die Setup-EXE ist klein, lädt aber etwa **1,75 GB** für die Anwendung und danach die ausgewählten Modelle. Mehrere GB freier Speicher sind nötig. Internet ist für Downloads erforderlich; danach funktionieren Erkennung und Übersetzung offline.
+Die Setup-Datei ist etwa **1,77 GB (1,65 GiB)** groß. Sie installiert die Anwendung ohne Download. Internet ist für Modelle und bei Bedarf für Microsoft WebView2 nötig. Nach der Modellvorbereitung funktionieren Erkennung und Übersetzung offline.
 
-Speicherplatz: etwa **3,3 GB** für die Anwendung, **0,3–1,3 GB** für übliche Base/Small-Modelle und **1,75 GB** für den temporären Download. Setup benötigt **7 GB frei** und entfernt seine ZIP nach erfolgreicher Installation. Größere Modelle können mehr Platz benötigen.
+Speicherplatz: etwa **3,3 GB** für die Anwendung, **0,3–1,3 GB** für übliche Base/Small-Modelle und eine **1,77 GB** große Setup-Datei. Das Setup benötigt **7 GB frei**. Größere Modelle können mehr Platz benötigen.
 
 ### Manuelle / portable Installation
 
-Für Version 1.5.2 zuerst die 1.5.0-Anwendungs-ZIP entpacken, danach [Voxora-1.5.2-Patch.zip](https://github.com/SaruTeki/Voxora/releases/download/v1.5.2/Voxora-1.5.2-Patch.zip) in denselben Zielordner entpacken, Voxora-Ordner zusammenführen und Dateien ersetzen. Die Setup-EXE erledigt dies automatisch.
+Das Setup 1.5.3 ist die unterstützte Installation. Es installiert die Anwendung und ihre Python-Laufzeit zusammen und lädt die Anwendung nicht herunter. Eine separate portable ZIP wird für diese Version nicht veröffentlicht.
 
-Entpacke `Voxora-1.5.0-App-Windows.zip` vollständig und starte `Voxora.exe`. Bereite Modelle im Assistenten vor oder verwende einen kompatiblen `models/`-Ordner. Das optionale [Modellpaket 1.4.0](https://github.com/SaruTeki/Voxora/releases/download/v1.4.0/Voxora-1.4.0-Models.zip) bleibt kompatibel: seinen Ordner `Voxora/models/` in die portable Installation übernehmen.
-
-Die installierte Version speichert Einstellungen und Modelle in `%LOCALAPPDATA%/Voxora`, die portable Version neben der Anwendung. Alle portablen Dateien zusammen behalten. `data-location.txt` nicht aus einer installierten Version in eine portable kopieren.
+Die installierte Version behält Einstellungen und Modelle in `%LOCALAPPDATA%/Voxora`; eine eigene Installation behält sie in ihrem Ordner `Data`. Kopiere `data-location.txt` nicht aus einer installierten Version in einen portablen Ordner.
 
 Voraussetzungen: Windows 10/11 (64 Bit), Microsoft Edge WebView2 und genügend Speicherplatz. Eine kompatible NVIDIA-Karte mit Treiber ist optional; CPU-Modus ist verfügbar. Leistung und Qualität hängen von Rechner, Modell und Audio ab.
 
@@ -70,7 +66,7 @@ Voraussetzungen: Windows 10/11 (64 Bit), Microsoft Edge WebView2 und genügend S
 2. Stellen Sie in jeder Spalte Ausgangs- und Zielsprache ein.
 3. Starten Sie die Ausgabe- und/oder Mikrofonerfassung.
 4. Öffnen Sie die Untertitelfenster und passen Sie deren Darstellung getrennt an.
-5. Exportieren Sie die Verläufe über den jeweiligen Exportknopf.
+5. Exportieren Sie die aktive Verlaufsansicht (zusammengeführt oder pro Kanal) als TXT oder JSON.
 
 Vorbereitete Modelle ermöglichen Offline-Nutzung. Zum Herunterladen fehlender Modelle über „Modelle vorbereiten“ ist Internet nötig. Weitere angebotene Sprachen benötigen kompatible Modelle. Die automatische Spracherkennung kann bei kurzen Sätzen oder Hintergrundgeräuschen Fehler machen; eine feste Ausgangssprache ist oft zuverlässiger. Erkennung und Übersetzung können Fehler enthalten und benötigen Verarbeitungszeit.
 

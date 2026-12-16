@@ -1,10 +1,300 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'"><style>/*INLINE_CSS*/</style></head>
-<body><div id="startup" style="position:fixed;inset:0;z-index:9999;background:#10111b;display:grid;place-content:center;text-align:center;color:#d9c8ff;font:20px Segoe UI"><strong style="font-size:38px">Voxora</strong><p id="startup-message">Chargement / Loading…</p></div><header><div class="brand pywebview-drag-region"><svg viewBox="0 0 42 36"><defs><linearGradient id="logo" x2="1" y2="1"><stop stop-color="#e0cbff"/><stop offset="1" stop-color="#9c73ed"/></linearGradient></defs><path d="M1 3h10l12 28H13zM18 3h10l-6 14-5-12zM31 3h10L27 33H16z" fill="url(#logo)"/></svg><strong>Voxora</strong></div><div class="tagline pywebview-drag-region" data-t="Votre conversation, sans frontières"></div><span class="offline"><i></i><span data-t="Hors ligne"></span></span><select id="locale" aria-label="Interface language" data-t-label="Langue de l’interface"></select><div class="window-actions"><button onclick="api('window_action','minimize')" title="Minimize" data-t-title="Réduire">−</button><button onclick="api('window_action','maximize')" title="Maximize" data-t-title="Agrandir">□</button><button onclick="api('window_action','close')" title="Close" data-t-title="Fermer">×</button></div></header>
-<div class="shell"><nav><div id="navigation"></div><span class="version">Voxora 1.5.2 · <span data-t="Hors ligne"></span></span></nav><main>
-<section id="conversation" class="page selected"><div class="workspace"><div id="discord-panel" class="conversation-panel"></div><div id="microphone-panel" class="conversation-panel mint"></div><aside class="inspector"><h2><span data-icon="appearance"></span><span data-t="Apparence"></span></h2><div class="inspector-body" id="inspector"></div></aside></div><div class="dock"><button class="primary" onclick="api('start','discord')"><span data-icon="play"></span><span data-t="▶  Démarrer"></span></button><button onclick="api('stop','discord')"><span data-icon="stop"></span><span data-t="Arrêter"></span></button><span class="divider"></span><button onclick="api('show_overlay','discord')"><span data-icon="window"></span><span data-t="Ce que j’entends"></span><span data-icon="external"></span></button><button onclick="api('show_overlay','microphone')"><span data-icon="window"></span><span data-t="Ma voix"></span><span data-icon="external"></span></button></div></section>
-<section id="audio" class="page settings-page"><h1 data-t="Audio"></h1><p class="muted" data-t="Choisissez la même sortie audio que Discord. Les autres sons de cette sortie seront aussi capturés."></p><div class="settings-card"><label data-t="Périphérique"></label><select data-key="device_name"></select><label data-t="Microphone"></label><select data-key="mic_device_name"></select><label data-t="Intervalle des sous-titres · secondes"></label><input type="range" min="0.6" max="4" step="0.2" data-key="seconds"><output data-value="seconds"></output><label data-t="Seuil de silence"></label><input type="range" min="0.001" max="0.05" step="0.001" data-key="threshold"><output data-value="threshold"></output><button onclick="refreshDevices()" data-t="Actualiser les périphériques"></button></div><div class="settings-card"><h2 data-t="Ma voix"></h2><p data-t="Partager uniquement ma voix"></p><p class="muted" data-t="Dans Discord ou OBS, partagez la fenêtre « Voxora — Ma voix ». Elle contient uniquement la traduction de votre micro. Le partage reste à lancer vous-même ; aucune voix synthétique n’est envoyée."></p></div></section>
-<section id="appearance" class="page settings-page"><h1 data-t="Apparence"></h1><p class="muted" data-t="Les changements de style s’appliquent immédiatement à l’aperçu et à la fenêtre flottante."></p><div class="style-columns"><div class="settings-card" id="style-discord"></div><div class="settings-card" id="style-microphone"></div></div></section>
-<section id="models" class="page settings-page model-manager"><h1 id="models-heading"></h1><p id="models-subtitle" class="muted"></p><div class="catalog-columns"><div class="catalog-card" id="voice-catalog"></div><div class="catalog-card" id="language-catalog"></div></div><div class="model-summary"><div><strong id="model-selection"></strong><p id="models-note" class="muted"></p></div><button id="model-install" class="primary" onclick="installModelSelection()"></button><button id="model-clear" onclick="clearModelSelection()"></button></div><div class="model-download"><progress id="models-progress" max="100" value="0"></progress><div class="button-row"><span id="model-status"></span><span id="models-bytes" class="muted"></span><button id="models-pause" onclick="api('cancel_prepare')" disabled></button></div><details id="models-error" hidden><summary data-t="Détails techniques"></summary><pre></pre></details></div><details class="settings-card model-use-settings"><summary data-t="Modèle utilisé pour écouter"></summary><label data-t="Modèle Whisper"></label><select data-key="model"></select><label data-t="Calcul · cuda = NVIDIA"></label><select data-key="device"></select></details></section>
-<section id="history" class="page settings-page"><h1 data-t="Historique"></h1><div class="history-columns"><div class="settings-card"><div class="panel-title"><h2 data-t="Ce que j’entends"></h2><button onclick="api('export','discord')" data-t="Exporter"></button></div><div class="history-list" id="history-discord"></div></div><div class="settings-card"><div class="panel-title"><h2 data-t="Ma voix"></h2><button onclick="api('export','microphone')" data-t="Exporter"></button></div><div class="history-list" id="history-microphone"></div></div></div></section>
-<section id="profiles" class="page settings-page"><h1 data-t="Profils"></h1><div class="settings-card"><label data-t="Mon profil"></label><input id="profile-name" maxlength="100"><div class="button-row"><button class="primary" onclick="saveProfile()" data-t="Enregistrer"></button><select id="profile-list"></select><button onclick="loadProfile()" data-t="Charger"></button></div><p class="muted" data-t="Enregistrez une combinaison de langues, de capture et de style pour la réutiliser."></p></div></section>
-</main></div><div class="modal-backdrop" id="alert" hidden><div class="modal"><h2 id="alert-title"></h2><p id="alert-text"></p><details id="alert-details"><summary data-t="Détails techniques"></summary><pre></pre></details><button class="primary" onclick="document.querySelector('#alert').hidden=true" data-t="Fermer"></button></div></div><div id="setup-guide" class="modal-backdrop" hidden><div class="guide-dialog"><div class="panel-title"><h2 data-t="Bienvenue dans Voxora"></h2><button onclick="deferGuide()" data-t="Plus tard"></button></div><div id="guide-steps"></div><div id="guide-content"></div><div class="guide-footer"><button id="guide-back" onclick="guideStep--;renderGuide()" data-t="Retour"></button><button id="guide-next" class="primary" onclick="guideNext()"></button></div></div></div><script>/*INLINE_JS*/</script><script>/*SETUP_JS*/</script><script>/*MODELS_JS*/</script></body></html>
+<body>
+<div id="startup" style="position:fixed;inset:0;z-index:9999;background:#10111b;display:grid;place-content:center;text-align:center;color:#d9c8ff;font:20px Segoe UI"><strong style="font-size:38px">Voxora</strong><p id="startup-message">Chargement / Loading…</p></div>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-conversation" viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/></symbol>
+  <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 0 1 18 0v3M3 14h4v7H3zM17 14h4v7h-4z"/></symbol>
+  <symbol id="i-microphone" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 10v3a7 7 0 0 0 14 0v-3M12 20v3M8 23h8"/></symbol>
+  <symbol id="i-appearance" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v5M7 22h10"/></symbol>
+  <symbol id="i-models" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="i-profiles" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-7M3 3v6h6M12 7v6l4 2"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 16V2m-5 5 5-5 5 5M3 13v8h18v-8"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 15 9-15 9z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></symbol>
+  <symbol id="i-window" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="17" rx="3"/><path d="M2 8h20M6 5h.1M9 5h.1"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M9 5H3v16h16v-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 9v5M12 18h.01"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6z"/><path d="m8.5 12 2.5 2.5L16 9"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1 1-1.1 1.9M12 17h.01"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 9 5 5 5-5"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="rail">
+    <div class="brand pywebview-drag-region">
+      <svg class="logo" viewBox="0 0 42 36" aria-hidden="true"><defs><linearGradient id="logo" x2="1" y2="1"><stop stop-color="#e6d3ff"/><stop offset="1" stop-color="#9c73ed"/></linearGradient></defs><path d="M1 3h10l12 28H13zM18 3h10l-6 14-5-12zM31 3h10L27 33H16z" fill="url(#logo)"/></svg>
+      <strong>Voxora</strong><span class="ver">v<span id="app-version">1.5.3</span></span>
+    </div>
+    <nav class="nav" id="navigation" aria-label="Navigation principale"></nav>
+    <div class="support">
+      <p class="support-title" data-t="Besoin d’aide ?"></p>
+      <p class="support-text" data-t="Un rapport prêt à envoyer, sans son ni sous-titre."></p>
+      <button id="copy-diagnostic" class="diag" onclick="copyDiagnostic()" title="Copier version, Windows, GPU, modèle et dernière erreur" data-t-title="Copier le diagnostic">
+        <span data-icon="copy"></span><span class="diag-label" data-t="Copier le diagnostic"></span>
+      </button>
+      <button class="support-link" onclick="page('help')"><span data-icon="folder"></span><span data-t="Aide &amp; diagnostic"></span></button>
+    </div>
+    <div class="rail-foot"><span class="dot"></span><span data-t="Hors ligne"></span></div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="heading pywebview-drag-region"><h1 id="page-title">Conversation</h1><p id="page-sub"></p></div>
+      <div class="top-actions">
+        <button class="chip" id="model-chip" onclick="page('models')" title="Modèles" data-t-title="Modèles"><span data-icon="models"></span><span id="model-chip-label"></span><span class="chev" data-icon="chevron"></span></button>
+        <span class="chip hide-mid"><i class="pulse"></i><span data-t="Traitement local"></span></span>
+        <select id="locale" aria-label="Interface language" data-t-label="Langue de l’interface"></select>
+        <button class="icon-btn only-narrow" id="inspector-toggle" title="Apparence" data-t-title="Apparence" aria-label="Apparence" data-t-label="Apparence"><span data-icon="appearance"></span></button>
+        <div class="win-actions">
+          <button onclick="api('window_action','minimize')" title="Minimize" data-t-title="Réduire">−</button>
+          <button onclick="api('window_action','maximize')" title="Maximize" data-t-title="Agrandir">□</button>
+          <button onclick="api('window_action','close')" title="Close" data-t-title="Fermer">×</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="pages">
+      <section id="conversation" class="page selected">
+        <div class="session">
+          <article class="channel" data-channel="discord" id="channel-discord">
+            <div class="tile"><span data-icon="headphones"></span></div>
+            <div class="channel-main">
+              <div class="channel-top"><strong data-t="Ce que j’entends"></strong><span class="channel-state"><i></i><span class="state-label"></span></span><span class="channel-time" data-timer>00:00</span></div>
+              <div class="channel-sub"><b class="lang-source"></b><span>→</span><b class="lang-target"></b><span>·</span><span class="device-label"></span></div>
+              <div class="channel-meter"><div class="meter"><span></span></div><span class="channel-lat">—</span></div>
+            </div>
+            <button class="chan-btn" data-toggle="discord" title="Arrêter l’écoute" aria-label="Arrêter l’écoute"><span data-icon="play"></span></button>
+          </article>
+          <article class="channel mic" data-channel="microphone" id="channel-microphone">
+            <div class="tile"><span data-icon="microphone"></span></div>
+            <div class="channel-main">
+              <div class="channel-top"><strong data-t="Ma voix"></strong><span class="channel-state"><i></i><span class="state-label"></span></span><span class="channel-time" data-timer>00:00</span></div>
+              <div class="channel-sub"><b class="lang-source"></b><span>→</span><b class="lang-target"></b><span>·</span><span class="device-label"></span></div>
+              <div class="channel-meter"><div class="meter"><span></span></div><span class="channel-lat">—</span></div>
+            </div>
+            <button class="chan-btn" data-toggle="microphone" title="Arrêter l’écoute" aria-label="Arrêter l’écoute"><span data-icon="play"></span></button>
+          </article>
+        </div>
+        <div class="conv-grid">
+          <article class="conv-panel" id="discord-panel"></article>
+          <article class="conv-panel mic" id="microphone-panel"></article>
+          <aside class="inspector" id="inspector-wrap" aria-label="Apparence">
+            <header class="ins-head">
+              <h2><span data-icon="appearance"></span><span data-t="Apparence"></span></h2>
+              <p data-t="Fenêtre flottante"></p>
+              <button class="icon-btn close-ins" id="inspector-close" aria-label="Fermer" data-t-label="Fermer"><span data-icon="close"></span></button>
+            </header>
+            <div class="seg" id="inspector-tabs" role="tablist" aria-label="Fenêtre à modifier">
+              <button class="active" data-ins="discord" role="tab" aria-selected="true" onclick="setStyleChannel('discord')" data-t="Ce que j’entends"></button>
+              <button data-ins="microphone" role="tab" aria-selected="false" onclick="setStyleChannel('microphone')" data-t="Ma voix"></button>
+            </div>
+            <div class="ins-body" id="inspector"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="audio" class="page">
+        <div class="docs">
+          <div class="page-lead">
+            <div><p data-t="Choisissez la même sortie audio que Discord. Les autres sons de cette sortie seront aussi capturés."></p></div>
+            <button class="btn" onclick="refreshDevices()" data-t="Actualiser les périphériques"></button>
+          </div>
+          <div class="grid-2">
+            <article class="card audio-card">
+              <div class="card-head">
+                <div class="tile"><span data-icon="headphones"></span></div>
+                <div><h2 data-t="Ce que j’entends"></h2><p data-t="La sortie audio que Discord utilise"></p></div>
+                <span class="badge neutral" id="audio-badge-discord">—</span>
+              </div>
+              <div class="device"><label for="audio-device-discord" data-t="Périphérique"></label><select id="audio-device-discord" data-key="device_name"></select></div>
+              <div class="big-meter"><div class="track"><span id="audio-test-discord"></span><i class="threshold-mark" id="audio-threshold-mark-discord"></i></div><span class="db" id="audio-db-discord">—</span></div>
+              <div class="threshold-field">
+                <div class="line"><label for="audio-threshold-discord" data-t="Seuil d’activation · Discord"></label><output data-value="threshold"></output></div>
+                <input id="audio-threshold-discord" type="range" min="0.001" max="0.05" step="0.001" data-key="threshold">
+              </div>
+              <div class="audio-foot"><button class="btn small" data-test="discord" data-t="Tester le son"></button><span class="status" id="audio-status-discord" data-t="Jouez un son dans Discord pendant 3 s."></span></div>
+            </article>
+            <article class="card audio-card mic">
+              <div class="card-head">
+                <div class="tile mint"><span data-icon="microphone"></span></div>
+                <div><h2 data-t="Ma voix"></h2><p data-t="La source de la traduction de votre micro"></p></div>
+                <span class="badge neutral" id="audio-badge-microphone">—</span>
+              </div>
+              <div class="device"><label for="audio-device-microphone" data-t="Microphone"></label><select id="audio-device-microphone" data-key="mic_device_name"></select></div>
+              <div class="big-meter"><div class="track"><span id="audio-test-microphone"></span><i class="threshold-mark" id="audio-threshold-mark-microphone"></i></div><span class="db" id="audio-db-microphone">—</span></div>
+              <div class="threshold-field">
+                <div class="line"><label for="audio-threshold-microphone" data-t="Seuil d’activation · micro"></label><output data-value="mic_threshold"></output></div>
+                <input id="audio-threshold-microphone" type="range" min="0.001" max="0.05" step="0.001" data-key="mic_threshold">
+              </div>
+              <div class="audio-foot"><button class="btn small" data-test="microphone" data-t="Tester le micro"></button><span class="status" id="audio-status-microphone" data-t="Restez silencieux 2 s, puis parlez."></span></div>
+            </article>
+          </div>
+          <div class="info-line"><span data-icon="shield"></span><span data-t="Le son n’est jamais enregistré. Un casque évite l’écho entre les haut-parleurs et le microphone."></span></div>
+          <article class="card">
+            <div class="card-head">
+              <div class="tile"><span data-icon="history"></span></div>
+              <div><h2 data-t="Réactivité"></h2><p data-t="Compromis entre vitesse d’affichage et phrases complètes"></p></div>
+            </div>
+            <div class="slider-card single">
+              <div class="slider-field">
+                <div class="line"><label data-t="Intervalle des sous-titres · secondes"></label><output data-value="seconds"></output></div>
+                <input type="range" min="0.6" max="4" step="0.2" data-key="seconds">
+                <p data-t="Court : plus réactif, mais les phrases longues arrivent en morceaux. Long : plus fluide, mais plus lent."></p>
+              </div>
+            </div>
+            <p class="threshold-help" data-t="Chaque carte audio a son propre seuil d’activation. Montez-le si le bruit de fond déclenche des lignes ; descendez-le si une voix est peu détectée."></p>
+          </article>
+        </div>
+      </section>
+
+      <section id="appearance" class="page">
+        <div class="docs">
+          <div class="page-lead"><div><p data-t="Les changements de style s’appliquent immédiatement à l’aperçu et à la fenêtre flottante."></p></div></div>
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head">
+                <div class="tile"><span data-icon="headphones"></span></div>
+                <div><h2 data-t="Ce que j’entends"></h2><p data-t="Fenêtre flottante"></p></div>
+                <button class="btn small right" onclick="api('show_overlay','discord')" data-t="Fenêtre"></button>
+              </div>
+              <div id="style-discord"></div>
+              <div class="actions-row"><button class="btn small" data-reset-style="discord" data-t="Réinitialiser"></button><button class="btn small primary" onclick="api('show_overlay','discord')" data-t="Ouvrir la fenêtre"></button></div>
+            </article>
+            <article class="card">
+              <div class="card-head">
+                <div class="tile mint"><span data-icon="microphone"></span></div>
+                <div><h2 data-t="Ma voix"></h2><p data-t="Fenêtre flottante"></p></div>
+                <button class="btn small right" onclick="api('show_overlay','microphone')" data-t="Fenêtre"></button>
+              </div>
+              <div id="style-microphone"></div>
+              <div class="actions-row"><button class="btn small" data-reset-style="microphone" data-t="Réinitialiser"></button><button class="btn small primary" onclick="api('show_overlay','microphone')" data-t="Ouvrir la fenêtre"></button></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="models" class="page">
+        <div class="docs">
+          <div class="page-lead"><div><h1 id="models-heading"></h1><p id="models-subtitle" class="muted"></p></div></div>
+          <div class="catalog-columns">
+            <div class="catalog-card" id="voice-catalog"></div>
+            <div class="catalog-card" id="language-catalog"></div>
+          </div>
+          <div class="model-summary"><div><strong id="model-selection"></strong><p id="models-note" class="muted"></p></div><button id="model-install" class="primary" onclick="installModelSelection()"></button><button id="model-clear" onclick="clearModelSelection()"></button></div>
+          <div class="model-download">
+            <progress id="models-progress" max="100" value="0"></progress>
+            <div class="button-row"><span id="model-status"></span><span id="models-bytes" class="muted"></span><button id="models-pause" onclick="api('cancel_prepare')" disabled></button></div>
+            <details id="models-error" hidden><summary data-t="Détails techniques"></summary><pre></pre></details>
+          </div>
+          <details class="settings-card model-use-settings"><summary data-t="Modèle utilisé pour écouter"></summary><label data-t="Modèle Whisper"></label><select data-key="model"></select><label data-t="Calcul · cuda = NVIDIA"></label><select data-key="device"></select></details>
+        </div>
+      </section>
+
+      <section id="history" class="page">
+        <div class="docs">
+          <div class="page-lead"><div><p data-t="Tout est conservé en mémoire. Rien n’est sauvegardé sans export."></p></div></div>
+          <div class="toolbar">
+            <div class="seg" role="tablist" aria-label="Historique">
+              <button class="active" data-hist="all" role="tab" onclick="setHistoryTab('all')" data-t="Fusionné"></button>
+              <button data-hist="discord" role="tab" onclick="setHistoryTab('discord')" data-t="Ce que j’entends"></button>
+              <button data-hist="microphone" role="tab" onclick="setHistoryTab('microphone')" data-t="Ma voix"></button>
+            </div>
+            <label class="search"><span data-icon="search"></span><input id="hist-search" type="search" placeholder="Rechercher une phrase…" data-t-placeholder="Rechercher une phrase…" aria-label="Rechercher une phrase…" data-t-label="Rechercher une phrase…"></label>
+            <span class="spacer"></span>
+            <div class="export-group"><button class="btn small" onclick="exportHistory('txt')">TXT</button><button class="btn small" onclick="exportHistory('json')">JSON</button></div>
+          </div>
+          <article class="card history-card"><div class="hist" id="hist-list"></div><div class="hist-empty" id="hist-empty" hidden data-t="Aucune ligne ne correspond à la recherche."></div></article>
+          <div class="hist-note"><span data-icon="shield"></span><span data-t="Le journal ne contient ni son ni sous-titre."></span></div>
+        </div>
+      </section>
+
+      <section id="profiles" class="page">
+        <div class="docs">
+          <div class="page-lead"><div><p data-t="Enregistrez une combinaison de langues, de capture et de style pour la réutiliser."></p></div></div>
+          <div class="card profile-save">
+            <div class="field"><label for="profile-name" data-t="Nom du profil"></label><input id="profile-name" maxlength="100"></div>
+            <button class="btn primary" onclick="saveProfile()" data-t="Enregistrer le profil actuel"></button>
+          </div>
+          <div class="profile-grid" id="profile-grid"></div>
+        </div>
+      </section>
+
+      <section id="help" class="page">
+        <div class="docs">
+          <div class="page-lead"><div><p data-t="Vérifiez l’installation, le journal et le rapport de diagnostic."></p></div><button class="btn" onclick="refreshHelp()" data-t="Actualiser"></button></div>
+          <div class="stats">
+            <div class="stat"><div class="k" data-t="Version"></div><div class="v" id="stat-version">—</div></div>
+            <div class="stat"><div class="k" data-t="Windows"></div><div class="v" id="stat-windows">—</div></div>
+            <div class="stat"><div class="k">GPU</div><div class="v" id="stat-gpu">—</div></div>
+            <div class="stat"><div class="k" data-t="Modèle"></div><div class="v" id="stat-model">—</div></div>
+          </div>
+          <div class="notice" id="help-notice" hidden>
+            <div class="tile"><span data-icon="warn"></span></div>
+            <div class="body">
+              <div class="eyebrow" data-t="Dernière erreur"></div>
+              <p id="help-error"></p>
+              <div class="actions">
+                <button class="btn primary small" onclick="page('audio')" data-t="Ouvrir Audio"></button>
+                <button class="btn small" onclick="copyDiagnostic()" data-t="Copier le diagnostic"></button>
+                <button class="btn small ghost" onclick="saveDiagnostic()" data-t="Enregistrer le rapport"></button>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head"><div class="tile mint"><span data-icon="check"></span></div><div><h2 data-t="État de l’installation"></h2></div></div>
+              <div id="help-health"></div>
+            </article>
+            <article class="card">
+              <div class="card-head"><div class="tile amber"><span data-icon="folder"></span></div><div><h2 data-t="Journal local"></h2><p id="help-log-meta">—</p></div></div>
+              <div class="logbox" id="help-log"></div>
+              <div class="actions-row">
+                <button class="btn small" onclick="openJournal()"><span data-icon="folder"></span><span data-t="Ouvrir le journal"></span></button>
+                <button class="btn small ghost" onclick="copyJournalPath()" data-t="Copier le chemin"></button>
+                <button class="btn small ghost" onclick="clearJournal()" data-t="Effacer"></button>
+              </div>
+              <p class="tiny" style="margin:9px 0 0" data-t="Le journal ne contient ni son ni sous-titre."></p>
+            </article>
+          </div>
+          <article class="card report" style="margin-top:14px">
+            <div class="card-head"><div class="tile"><span data-icon="shield"></span></div><div><h2 data-t="Rapport de diagnostic"></h2></div></div>
+            <p data-t="Le rapport contient la version, Windows, le GPU, le modèle et la dernière erreur. Il ne contient ni son ni sous-titre."></p>
+            <div class="actions-row"><button class="btn primary" onclick="copyDiagnostic()" data-t="Copier le diagnostic"></button><button class="btn ghost" onclick="saveDiagnostic()" data-t="Enregistrer le rapport"></button></div>
+            <p class="tiny" id="help-log-path"></p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="ins-backdrop" id="ins-backdrop"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<div class="modal-backdrop" id="alert" hidden>
+  <div class="modal">
+    <h2 id="alert-title"></h2>
+    <p id="alert-text"></p>
+    <details id="alert-details"><summary data-t="Détails techniques"></summary><pre></pre></details>
+    <button class="primary" onclick="document.querySelector('#alert').hidden=true" data-t="Fermer"></button>
+  </div>
+</div>
+
+<div id="setup-guide" class="modal-backdrop" hidden>
+  <div class="guide-dialog">
+    <div class="panel-title"><h2 data-t="Bienvenue dans Voxora"></h2><button onclick="deferGuide()" data-t="Plus tard"></button></div>
+    <div id="guide-steps"></div>
+    <div id="guide-content"></div>
+    <div class="guide-footer"><button id="guide-back" onclick="guideStep--;renderGuide()" data-t="Retour"></button><button id="guide-next" class="primary" onclick="guideNext()"></button></div>
+  </div>
+</div>
+
+<script>/*INLINE_JS*/</script><script>/*SETUP_JS*/</script><script>/*MODELS_JS*/</script>
+</body></html>

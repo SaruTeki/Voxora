@@ -17,12 +17,16 @@ def clean_text(text):
         words=result
     return ' '.join(words)
 
-def reliable_text(segments):
+def reliable_text(segments,preview=False):
     accepted=[]
+    min_logprob=-1.8 if preview else -1.2
+    silence_limit=.75 if preview else .6
+    silent_logprob=-.9 if preview else -.7
+    ratio_limit=3.2 if preview else 2.8
     for segment in segments:
         logprob=getattr(segment,'avg_logprob',0)
         silence=getattr(segment,'no_speech_prob',0)
         ratio=getattr(segment,'compression_ratio',0)
-        if logprob < -1.2 or (silence>.6 and logprob<-.7) or ratio>2.8:continue
+        if logprob<min_logprob or (silence>silence_limit and logprob<silent_logprob) or ratio>ratio_limit:continue
         accepted.append(segment.text.strip())
     return clean_text(' '.join(accepted))
