@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import io
+import json
 import os
 import re
 import shutil
@@ -119,11 +120,15 @@ def validate_version(version: str) -> None:
         raise BuildError("version must use the form X.Y.Z, for example 1.5.4")
 
 
+def is_temporary_entry(relative: str) -> bool:
+    return any(part.startswith(".tmp") or part.lower().endswith(".tmp") for part in relative.split("/"))
+
+
 def collect_repo_files(repo_dir: Path) -> dict[str, Path]:
     files: dict[str, Path] = {}
     for pattern in SYNC_TOP_GLOBS:
         for path in repo_dir.glob(pattern):
-            if path.is_file() and path.name.lower() not in SYNC_EXCLUDED:
+            if path.is_file() and path.name.lower() not in SYNC_EXCLUDED and not is_temporary_entry(path.name):
                 files[path.relative_to(repo_dir).as_posix()] = path
     for name in SYNC_TOP_FILES:
         path = repo_dir / name
@@ -334,6 +339,8 @@ def rewrite_payload(
         with zipfile.ZipFile(dest_path, "w", compression=zipfile.ZIP_DEFLATED, allowZip64=True, compresslevel=6) as target:
             target.comment = zip_source.comment
             for index, info in enumerate(infos, 1):
+                if not info.is_dir() and info.filename.startswith(PAYLOAD_PREFIX) and is_temporary_entry(info.filename[len(PAYLOAD_PREFIX):]):
+                    continue
                 handled = False
                 if info.filename == "Voxora/Voxora.exe" and launcher_bytes is not None:
                     if zip_source.read(info) != launcher_bytes:
@@ -489,6 +496,96 @@ def assemble_setup(stub_path: Path, payload_path: Path, payload_digest: bytes, s
     return digest.hexdigest(), stub_size + payload_size + FOOTER_SIZE
 
 
+WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+
+
+def update_path_allowed(relative: str) -> bool:
+    if is_temporary_entry(relative):
+        return False
+    parts = relative.split("/")
+    for part in parts:
+        if not part or part in (".", "..") or part != part.strip() or part.endswith("."):
+            return False
+        if any(ord(char) < 32 or char in '<>:"|?*' for char in part):
+            return False
+        if part.split(".", 1)[0].upper() in WINDOWS_RESERVED:
+            return False
+    if not parts or parts[0].lower() == "python":
+        return False
+    return relative.lower() not in ("data-location.txt", "installation-info.txt")
+
+
+def runtime_fingerprint_zip(archive: zipfile.ZipFile) -> str:
+    digest = hashlib.sha256()
+    for info in archive.infolist():
+        name = info.filename
+        if name.startswith("Voxora/python/") and not name.endswith("/"):
+            digest.update(name.encode("utf-8"))
+            digest.update(b"\0")
+            digest.update(str(info.file_size).encode("ascii"))
+            digest.update(b":")
+            digest.update(str(info.CRC).encode("ascii"))
+            digest.update(b"\n")
+    return digest.hexdigest()
+
+
+def runtime_fingerprint(source_kind: str, source_path: Path) -> str:
+    if source_kind == "setup":
+        offset, length, _ = read_footer(source_path)
+        region = RegionFile(source_path, offset, length)
+        buffered = io.BufferedReader(region, buffer_size=1024 * 1024)
+        try:
+            with zipfile.ZipFile(buffered, "r") as archive:
+                return runtime_fingerprint_zip(archive)
+        finally:
+            buffered.close()
+            region.close()
+    with zipfile.ZipFile(source_path, "r") as archive:
+        return runtime_fingerprint_zip(archive)
+
+
+def stage_update_package(payload_path: Path, version: str, output_dir: Path, staged_tmp_paths: list[Path]) -> tuple[Path, Path, str, int, int]:
+    zip_name = f"Voxora-{version}-Update.zip"
+    manifest_name = f"Voxora-{version}-Update.json"
+    staged_zip = output_dir / ("." + zip_name + ".tmp")
+    staged_manifest = output_dir / ("." + manifest_name + ".tmp")
+    staged_tmp_paths.extend([staged_zip, staged_manifest])
+    required = {"Voxora.exe", "desktop.py", "journal.py", "dashboard.html", "dashboard.js", "updater.py"}
+    seen: set[str] = set()
+    count = 0
+    try:
+        with zipfile.ZipFile(payload_path, "r") as source, zipfile.ZipFile(
+            staged_zip, "w", compression=zipfile.ZIP_DEFLATED, allowZip64=True, compresslevel=6
+        ) as target:
+            for info in source.infolist():
+                name = info.filename.replace("\\", "/")
+                if info.is_dir() or not name.startswith("Voxora/"):
+                    continue
+                relative = name[len("Voxora/"):]
+                if not update_path_allowed(relative):
+                    continue
+                entry = zipfile.ZipInfo("Voxora/" + relative, date_time=info.date_time)
+                entry.compress_type = zipfile.ZIP_DEFLATED
+                entry.external_attr = info.external_attr
+                target.writestr(entry, source.read(info))
+                seen.add(relative)
+                count += 1
+        missing = sorted(required - seen)
+        if missing:
+            raise BuildError("update package is missing " + ", ".join(missing))
+        digest = sha256_file(staged_zip).hex()
+        manifest = {
+            "version": version,
+            "asset": zip_name,
+            "sha256": digest,
+            "requires_full_setup": False,
+        }
+        staged_manifest.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    except OSError as error:
+        raise BuildError(f"cannot create update package: {error}") from error
+    return staged_zip, staged_manifest, digest, staged_zip.stat().st_size, count
+
+
 def write_atomic(path: Path, data: bytes) -> None:
     temporary = path.with_name("." + path.name + ".tmp")
     try:
@@ -586,6 +683,27 @@ def run_install_test(
         if not installed.is_file() or installed.read_bytes() != expected.read_bytes():
             raise BuildError(f"install test mismatch for {relative}")
     log(f"Install test passed: {marker_text}")
+    log(f"Running in-place update test in {test_root} ...")
+    update_result = subprocess.run(
+        [str(test_exe), "--update-test", str(staged_setup), str(test_root)],
+        cwd=str(repo_dir),
+        capture_output=True,
+    )
+    update_marker = test_root / "update-test.txt"
+    update_text = update_marker.read_text(encoding="utf-8", errors="replace").strip() if update_marker.is_file() else ""
+    if update_result.returncode != 0 or not update_text.startswith("passed"):
+        details = decode_output(update_result.stdout + update_result.stderr).strip()
+        message = f"update test failed (exit {update_result.returncode})"
+        if update_text:
+            message += f": {update_text}"
+        if details:
+            message += f"\n{details}"
+        raise BuildError(message)
+    for relative, expected in expected_files.items():
+        installed = install_dir / relative
+        if not installed.is_file() or installed.read_bytes() != expected.read_bytes():
+            raise BuildError(f"update test mismatch for {relative}")
+    log(f"Update test passed: {update_text}")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -615,7 +733,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-dir", metavar="DIR", help="output folder (default: <repo>/dist)")
     parser.add_argument("--repo-dir", metavar="DIR", help="repository folder (default: folder of this script)")
     parser.add_argument("--csc", metavar="CSC", help="path to csc.exe (default: .NET Framework 4.x)")
-    parser.add_argument("--test-root", metavar="DIR", help="compile a TEST stub and run the install test in DIR; DIR must be new or empty and is replaced")
+    parser.add_argument("--test-root", metavar="DIR", help="compile a TEST stub and run the install and in-place update tests in DIR; DIR must be new or empty and is replaced")
     parser.add_argument("--keep-work", action="store_true", help="keep the temporary stub and payload files")
     return parser
 
@@ -662,6 +780,14 @@ def main(argv: list[str] | None = None) -> int:
             if version not in notes_source.read_text(encoding="utf-8"):
                 raise BuildError(f"RELEASE_NOTES.md does not mention version {version}; update the release notes before building.")
 
+        journal_source = repo_dir / "journal.py"
+        if journal_source.is_file():
+            match = re.search(r"^VERSION\s*=\s*['\"]([^'\"]+)['\"]", journal_source.read_text(encoding="utf-8"), re.M)
+            if not match:
+                raise BuildError("journal.py does not define VERSION; update it before building.")
+            if match.group(1) != version:
+                raise BuildError(f"journal.py VERSION is {match.group(1)} but build version is {version}; update journal.py before building.")
+
         test_root = validate_test_root(args.test_root, repo_dir, output_dir, source_path) if args.test_root else None
         csc = find_csc(args.csc)
 
@@ -699,6 +825,7 @@ def main(argv: list[str] | None = None) -> int:
         origin = "embedded payload" if source_kind == "setup" else "runtime ZIP"
         log(f"Source: {source_path} ({origin})")
 
+        source_runtime = runtime_fingerprint(source_kind, source_path)
         changed, added = rewrite_payload(source_kind, source_path, repo_files, payload_path, csc, repo_dir, launcher_work, work_dir)
         if changed:
             log("Updated payload files: " + ", ".join(changed))
@@ -728,6 +855,19 @@ def main(argv: list[str] | None = None) -> int:
             (staged_setup, output_dir / setup_name),
             (staged_sha, output_dir / f"Voxora-{version}-SHA256.txt"),
         ]
+        update_name = f"Voxora-{version}-Update.zip"
+        manifest_name = f"Voxora-{version}-Update.json"
+        update_digest = ""
+        update_size = 0
+        update_count = 0
+        if source_runtime == runtime_fingerprint("zip", payload_path):
+            staged_update, staged_update_manifest, update_digest, update_size, update_count = stage_update_package(
+                payload_path, version, output_dir, staged_tmp_paths
+            )
+            staged.append((staged_update, output_dir / update_name))
+            staged.append((staged_update_manifest, output_dir / manifest_name))
+        else:
+            log("Warning: Python runtime changed; in-app update package skipped. Publish the full setup only.")
         notes_target = None
         if notes_source.is_file():
             staged_notes.write_bytes(notes_source.read_bytes())
@@ -783,6 +923,9 @@ def main(argv: list[str] | None = None) -> int:
         log(f"Size: {final_size} bytes ({final_size / 1024 ** 3:.2f} GiB)")
         log(f"SHA-256: {setup_digest}")
         log(f"SHA-256 file: {output_dir / f'Voxora-{version}-SHA256.txt'}")
+        if update_digest:
+            log(f"In-app update: {output_dir / update_name} ({update_size} bytes, {update_count} files, SHA-256 {update_digest})")
+            log(f"In-app update manifest: {output_dir / manifest_name}")
         if notes_target is not None:
             log(f"Release notes copy: {notes_target}")
         else:

@@ -305,6 +305,7 @@ Les deux directions sont préparées automatiquement|Both directions are prepare
 Certaines traductions passent par l’anglais.|Some translations use English as an intermediate language.|Einige Übersetzungen verwenden Englisch als Zwischensprache.|Algunas traducciones pasan por el inglés.
 Afficher les autres langues|Show more languages|Weitere Sprachen anzeigen|Mostrar otros idiomas
 Installé|Installed|Installiert|Instalado
+Inclus|Included|Enthalten|Incluido
 Partiellement installé|Partially installed|Teilweise installiert|Instalado parcialmente
 À télécharger|To download|Herunterzuladen|Por descargar
 Rapide · ordinateurs modestes|Fast · modest computers|Schnell · schwächere Rechner|Rápido · equipos modestos
@@ -448,6 +449,39 @@ Vérifiez l’installation, le journal et le rapport de diagnostic.|Vérifiez l�
 Journal effacé. Les réglages et les modèles sont conservés.|Journal effacé. Les réglages et les modèles sont conservés.|Journal cleared. Settings and models are kept.|Journal gelöscht. Einstellungen und Modelle bleiben erhalten.|Registro borrado. Se conservan los ajustes y los modelos.
 """
 for _row in _SESSION_ROWS.strip().splitlines():
+    _key,_fr,_en,_de,_es=_row.split('|')
+    _FRENCH_UI_COPY[_key]=_fr
+    TRANSLATIONS[_key]=dict(en=_en,de=_de,es=_es)
+    TRANSLATIONS.setdefault(_fr,dict(en=_en,de=_de,es=_es))
+
+# Interface strings for the in-app updater.
+_UPDATE_ROWS = r"""
+Mise à jour de Voxora|Mise à jour de Voxora|Update Voxora|Voxora aktualisieren|Actualizar Voxora
+Recherchez la dernière version publiée de Voxora.|Recherchez la dernière version publiée de Voxora.|Check for the latest published version of Voxora.|Prüfe die neueste veröffentlichte Version von Voxora.|Busca la última versión publicada de Voxora.
+Nouveautés|Nouveautés|What’s new|Neuerungen|Novedades
+Rechercher une mise à jour|Rechercher une mise à jour|Check for updates|Nach Updates suchen|Buscar actualizaciones
+Mettre à jour maintenant|Mettre à jour maintenant|Update now|Jetzt aktualisieren|Actualizar ahora
+Ouvrir la page Releases|Ouvrir la page Releases|Open Releases page|Release-Seite öffnen|Abrir página de versiones
+La mise à jour se télécharge depuis GitHub et redémarre Voxora automatiquement.|La mise à jour se télécharge depuis GitHub et redémarre Voxora automatiquement.|The update downloads from GitHub and restarts Voxora automatically.|Das Update wird von GitHub geladen und startet Voxora automatisch neu.|La actualización se descarga desde GitHub y reinicia Voxora automáticamente.
+Recherche d’une mise à jour…|Recherche d’une mise à jour…|Checking for updates…|Suche nach Updates…|Buscando actualizaciones…
+Voxora est à jour.|Voxora est à jour.|Voxora is up to date.|Voxora ist auf dem neuesten Stand.|Voxora está actualizado.
+Aucune version publiée pour le moment.|Aucune version publiée pour le moment.|No published release yet.|Noch keine veröffentlichte Version.|Todavía no hay ninguna versión publicada.
+Voxora {version} est disponible. La mise à jour se fait directement dans l’application.|Voxora {version} est disponible. La mise à jour se fait directement dans l’application.|Voxora {version} is available. The update installs directly in the application.|Voxora {version} ist verfügbar. Das Update wird direkt in der Anwendung installiert.|Voxora {version} está disponible. La actualización se instala directamente en la aplicación.
+Voxora {version} est disponible. Cette version demande l’installateur complet depuis la page Releases.|Voxora {version} est disponible. Cette version demande l’installateur complet depuis la page Releases.|Voxora {version} is available. This version needs the full setup from the Releases page.|Voxora {version} ist verfügbar. Diese Version benötigt das vollständige Setup von der Release-Seite.|Voxora {version} está disponible. Esta versión necesita el instalador completo desde la página de versiones.
+Téléchargement de la mise à jour…|Téléchargement de la mise à jour…|Downloading the update…|Update wird heruntergeladen…|Descargando la actualización…
+Installation de la mise à jour…|Installation de la mise à jour…|Installing the update…|Update wird installiert…|Instalando la actualización…
+Mise à jour installée. Redémarrage de Voxora…|Mise à jour installée. Redémarrage de Voxora…|Update installed. Restarting Voxora…|Update installiert. Voxora wird neu gestartet…|Actualización instalada. Reiniciando Voxora…
+Téléchargement de la mise à jour annulé.|Téléchargement de la mise à jour annulé.|Update download cancelled.|Update-Download abgebrochen.|Descarga de la actualización cancelada.
+Impossible de vérifier les mises à jour. Vérifiez la connexion Internet.|Impossible de vérifier les mises à jour. Vérifiez la connexion Internet.|Cannot check for updates. Check the Internet connection.|Updates können nicht geprüft werden. Prüfe die Internetverbindung.|No se pueden comprobar las actualizaciones. Revisa la conexión a internet.
+GitHub limite temporairement les vérifications. Réessayez plus tard.|GitHub limite temporairement les vérifications. Réessayez plus tard.|GitHub is temporarily limiting update checks. Try again later.|GitHub begrenzt die Update-Prüfungen vorübergehend. Versuche es später erneut.|GitHub limita temporalmente las comprobaciones. Inténtalo más tarde.
+La mise à jour a échoué. Vos fichiers actuels ont été conservés.|La mise à jour a échoué. Vos fichiers actuels ont été conservés.|The update failed. Your current files were kept.|Das Update ist fehlgeschlagen. Deine aktuellen Dateien wurden beibehalten.|La actualización ha fallado. Se conservaron tus archivos actuales.
+Impossible de vérifier les mises à jour.|Impossible de vérifier les mises à jour.|Cannot check for updates.|Updates können nicht geprüft werden.|No se pueden comprobar las actualizaciones.
+Recherche d’abord une mise à jour disponible.|Recherche d’abord une mise à jour disponible.|Check for an available update first.|Suche zuerst nach einem verfügbaren Update.|Busca primero una actualización disponible.
+Arrêtez les deux écoutes avant de mettre à jour Voxora.|Arrêtez les deux écoutes avant de mettre à jour Voxora.|Stop both channels before updating Voxora.|Stoppe beide Kanäle, bevor du Voxora aktualisierst.|Detén ambos canales antes de actualizar Voxora.
+Un test audio est en cours. Attendez sa fin avant de mettre à jour Voxora.|Un test audio est en cours. Attendez sa fin avant de mettre à jour Voxora.|An audio test is running. Wait for it to finish before updating Voxora.|Ein Audiotest läuft. Warte auf das Ende, bevor du Voxora aktualisierst.|Hay una prueba de audio en curso. Espera a que termine antes de actualizar Voxora.
+Attendez la fin du téléchargement des modèles avant de mettre à jour Voxora.|Attendez la fin du téléchargement des modèles avant de mettre à jour Voxora.|Wait for the model download to finish before updating Voxora.|Warte auf das Ende des Modelldownloads, bevor du Voxora aktualisierst.|Espera a que termine la descarga de modelos antes de actualizar Voxora.
+"""
+for _row in _UPDATE_ROWS.strip().splitlines():
     _key,_fr,_en,_de,_es=_row.split('|')
     _FRENCH_UI_COPY[_key]=_fr
     TRANSLATIONS[_key]=dict(en=_en,de=_de,es=_es)

@@ -387,6 +387,14 @@ img.language-flag{width:26px;height:18px;background:transparent}
 .stat{border:1px solid var(--line);border-radius:10px;background:#141522;padding:10px 12px;min-width:0}
 .stat .k{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#787286;font-weight:700}
 .stat .v{font-size:11.5px;color:#ded8ea;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.update-card{margin-bottom:13px}
+.update-card #update-message{margin:0 0 8px;font-size:11.5px;color:#cfc9dd;line-height:1.5}
+.update-notes-title{margin:0 0 4px}
+.update-notes{white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;border:1px solid #2a293c;border-radius:8px;background:#0d0e17;padding:8px 10px;font-size:10.5px;line-height:1.5;color:#a9a3bc;margin-bottom:4px}
+.update-progress{display:flex;align-items:center;gap:10px;margin:8px 0 2px}
+.update-progress progress{flex:1;height:8px;accent-color:#bfa5fb}
+.update-progress span{font-size:10px;color:#9d97b0;white-space:nowrap}
+#update-hint{margin:9px 0 0}
 .notice{display:flex;gap:13px;border:1px solid #58462a;border-radius:13px;background:linear-gradient(110deg,#2b2418,#1b1a23 70%);padding:14px 15px;margin-bottom:13px}
 .notice .tile{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:#3b3020;color:#f2d6a0;border:1px solid #6a5430;flex:none}
 .notice .tile .i{width:18px;height:18px}

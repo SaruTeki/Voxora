@@ -1,19 +1,28 @@
 VOXORA 1.5.3 — LOCAL VOICE SUBTITLES
 
-EASY INSTALLATION
+EASY INSTALLATION AND UPDATE
 Download Voxora-1.5.3-Setup.exe from the official release:
 https://github.com/SaruTeki/Voxora/releases/tag/v1.5.3
-Close Voxora before installing. Setup contains the application and its Python
-runtime, checks its payload, and installs for your Windows account without
-administrator rights. Microsoft WebView2 is installed if needed, after checking
-Microsoft's digital signature. The first-launch assistant prepares only the
-missing models for your chosen languages. No Patch ZIP is needed.
+Close Voxora before installing or updating. Setup contains the application and
+its Python runtime, checks its payload, and installs for your Windows account
+without administrator rights. Microsoft WebView2 is installed if needed, after
+checking Microsoft's digital signature. The first-launch assistant prepares only
+the missing models for your chosen languages. No Patch ZIP is needed.
+
+If Voxora is already installed, Setup detects it and offers "Update Voxora".
+The quick update replaces only the application files. The Python runtime, your
+settings and your models stay in place; a full reinstallation is not needed.
+
+Voxora can also check for updates in Help & diagnostics > Update Voxora.
+"Check for updates" finds the latest GitHub release. "Update now" downloads
+the update package, verifies its SHA-256, installs it and restarts Voxora.
+Settings, models and the Python runtime stay in place.
 
 DISK SPACE
 Application files: approximately 3.3 GB.
 Typical Base/Small speech and translation models: approximately 0.3–1.3 GB.
 Setup file: approximately 1.77 GB. Setup requires 7 GB of free space.
-Larger models chosen later can require more space.
+An update needs about 100 MB of free space. Larger models can need more space.
 
 FIRST LAUNCH
 Choose both translation directions, test each audio device, apply the suggested

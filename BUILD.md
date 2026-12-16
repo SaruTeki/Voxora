@@ -24,7 +24,7 @@ The icon is embedded in the setup executable and appears in Explorer, the title 
 
 ### Offline setup file
 
-Append the runtime ZIP directly to the compiled setup to install without network. Then append a 56-byte footer: the ASCII magic `VOXORAP1`, the 64-bit payload offset, the 64-bit payload length, and the raw SHA-256 of the ZIP. The setup reads this footer, verifies the hash against `PayloadHash`, then streams and extracts the ZIP directly from the setup file. Set `PayloadHash` to the ZIP hash before compiling the setup. Keep `PayloadUrl` for an online fallback. The ZIP root must contain the `Voxora` folder with `Voxora.exe` and `python/python.exe`. A TEST build supports `--payload-test <setup.exe> <workdir>` and `--install-test <setup.exe> <root>` to verify the payload and install into a temporary root without shortcuts or registry changes.
+Append the runtime ZIP directly to the compiled setup to install without network. Then append a 56-byte footer: the ASCII magic `VOXORAP1`, the 64-bit payload offset, the 64-bit payload length, and the raw SHA-256 of the ZIP. The setup reads this footer, verifies the hash against `PayloadHash`, then streams and extracts the ZIP directly from the setup file. Set `PayloadHash` to the ZIP hash before compiling the setup. Keep `PayloadUrl` for an online fallback. The ZIP root must contain the `Voxora` folder with `Voxora.exe` and `python/python.exe`. A TEST build supports `--payload-test <setup.exe> <workdir>`, `--install-test <setup.exe> <root>` and `--update-test <setup.exe> <root>` to verify the payload, install into a temporary root, then update that installation in place without shortcuts or registry changes. The update test checks that only application files are replaced and that the Python runtime and data location are preserved. An in-place update is used only when the installed Python runtime matches the setup payload; otherwise the setup falls back to a full install and keeps settings and models. A setup older than the installed version refuses to downgrade it.
 
 ### Rebuilding the setup
 
@@ -35,6 +35,7 @@ Append the runtime ZIP directly to the compiled setup to install without network
 - Writes the payload and computes its SHA-256.
 - Updates `Installer.cs`: `PayloadHash`, `Version`, `PayloadUrl`, `AssemblyVersion` and `AssemblyFileVersion`. With `--version X.Y.Z` it also updates `AssemblyVersion` and `AssemblyFileVersion` in `Launcher.cs`; when `Launcher.cs` differs from the payload copy, it recompiles `Voxora.exe` with `icon.ico` and the product metadata and embeds it in the payload.
 - Compiles the stub with `icon.ico` and `/codepage:65001`, appends the payload and `VOXORAP1` footer, and checks the footer.
+- Compares the Python runtime in the source payload and the new payload (file names, sizes and CRC). When it is unchanged, stages `Voxora-<version>-Update.zip` (application files only, without `python/`, `data-location.txt` or `INSTALLATION-INFO.txt`) and `Voxora-<version>-Update.json` (`version`, `asset`, `sha256`, `requires_full_setup`). When the runtime changes, the update package is skipped and the full setup must be published. Attach both update files to the GitHub release so the app can update itself.
 - Stages `Voxora-<version>-Setup.exe`, `Voxora-<version>-SHA256.txt` and a copy of `RELEASE_NOTES.md` in `--output-dir` (default `dist/`).
 - Replaces `Installer.cs`, `Launcher.cs` and the output files only after the build and optional install test succeed.
 
@@ -46,12 +47,12 @@ Rebuild 1.5.3 from the payload of an existing setup:
 python build_setup.py --from-setup Voxora-1.5.3-Setup.exe
 ```
 
-Prepare the next version. Update the version in the documents first, then pass the new version:
+Prepare the next version. Update the version in the documents and in `journal.py` (`VERSION`) first, then pass the new version:
 
 ```text
 python build_setup.py --from-setup Voxora-1.5.3-Setup.exe --version 1.5.4
 ```
 
-Use `--payload-zip runtime.zip` when the Python runtime or dependencies change, or when no previous setup is available. The ZIP root must contain `Voxora/Voxora.exe` and `Voxora/python/python.exe`. Add `--test-root C:\vx-test` to compile a TEST stub and run `--install-test` into a short, dedicated folder. The test folder must be new or empty, and must not overlap the repository, the output folder, the source folder or the user profile; it is replaced by the test installation. Add `--keep-work` to keep the temporary stub and payload.
+Use `--payload-zip runtime.zip` when the Python runtime or dependencies change, or when no previous setup is available. The ZIP root must contain `Voxora/Voxora.exe` and `Voxora/python/python.exe`. Add `--test-root C:\vx-test` to compile a TEST stub, run `--install-test` into a short, dedicated folder, then run `--update-test` on that installation. The test folder must be new or empty, and must not overlap the repository, the output folder, the source folder or the user profile; it is replaced by the test installation. Add `--keep-work` to keep the temporary stub and payload.
 
 When the inputs are unchanged, the payload hash stays the same. The .NET Framework compiler stamps each build, so the final setup SHA-256 can change between builds. Publish the `Voxora-<version>-SHA256.txt` file written by the script.

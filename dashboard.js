@@ -4,6 +4,7 @@ let sessionStart={discord:null,microphone:null},lineCount={discord:0,microphone:
 let currentPage='conversation',histTab='all';
 let historyModel={discord:[],microphone:[]},historySeq=0;
 let helpData=null,profilesData={},booted=false;
+let updatePolling=false,updateRestarting=false;
 const audioTesting={discord:false,microphone:false};
 const $=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>Array.from(p.querySelectorAll(s));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -616,7 +617,88 @@ async function refreshHelp(){
   if(meta)meta.textContent=formatBytes(data.log_size);
   const path=$('#help-log-path');
   if(path)path.textContent=data.log_path;
+  await refreshUpdateState();
 }
+function paintUpdate(state){
+  if(!state)return;
+  const current=state.current||S?.version||'';
+  const cur=$('#update-current');if(cur)cur.textContent='Voxora '+current;
+  const message=$('#update-message'),check=$('#update-check'),install=$('#update-install'),release=$('#update-release'),notesWrap=$('#update-notes-wrap'),notes=$('#update-notes'),progressWrap=$('#update-progress-wrap'),progress=$('#update-progress'),progressText=$('#update-progress-text'),hint=$('#update-hint');
+  const phase=state.phase||'idle',running=Boolean(state.running);
+  if(check)check.disabled=running||phase==='restart';
+  if(install){
+    install.hidden=!(state.available&&state.can_update&&!running&&phase!=='restart');
+    install.disabled=running;
+  }
+  if(release)release.hidden=!(state.available&&!state.can_update&&!running&&phase!=='restart');
+  if(notesWrap&&notes){
+    const show=Boolean(state.available&&state.notes);
+    notesWrap.hidden=!show;
+    if(show)notes.textContent=state.notes;
+  }
+  if(progressWrap&&progress){
+    const show=running&&(phase==='downloading'||phase==='applying');
+    progressWrap.hidden=!show;
+    if(show){
+      const pct=state.total>0?Math.min(100,Math.round(state.done*100/state.total)):0;
+      progress.value=state.total>0?pct:(phase==='applying'?100:0);
+      progressText.textContent=state.total>0?`${formatBytes(state.done)} / ${formatBytes(state.total)}`:t(state.status||'Téléchargement de la mise à jour…');
+    }
+  }
+  let text='';
+  if(phase==='checking')text=t('Recherche d’une mise à jour…');
+  else if(phase==='error'){
+    const code=state.error_code||'';
+    text=t(code==='network'?'Impossible de vérifier les mises à jour. Vérifiez la connexion Internet.':code==='rate_limit'?'GitHub limite temporairement les vérifications. Réessayez plus tard.':code==='install'?'La mise à jour a échoué. Vos fichiers actuels ont été conservés.':'Impossible de vérifier les mises à jour.');
+  }else if(phase==='restart')text=t('Mise à jour installée. Redémarrage de Voxora…');
+  else if(state.available){
+    if(state.can_update)text=t('Voxora {version} est disponible. La mise à jour se fait directement dans l’application.').replace('{version}',state.latest||'');
+    else text=t('Voxora {version} est disponible. Cette version demande l’installateur complet depuis la page Releases.').replace('{version}',state.latest||'');
+  }else if(state.checked){
+    text=t(state.no_release?'Aucune version publiée pour le moment.':'Voxora est à jour.');
+  }else text=t('Recherchez la dernière version publiée de Voxora.');
+  if(message)message.textContent=text;
+  if(hint)hint.hidden=phase==='restart';
+  if(phase==='restart'&&!updateRestarting){
+    updateRestarting=true;
+    setTimeout(()=>{try{window.pywebview?.api?.update_restart?.().catch(()=>{})}catch(error){}},900);
+  }else if(phase!=='restart'&&phase!=='downloading'&&phase!=='applying'&&phase!=='checking')updateRestarting=false;
+}
+async function refreshUpdateState(){
+  if(!window.pywebview?.api?.update_state)return null;
+  const state=await api('update_state');
+  if(state)paintUpdate(state);
+  if(state?.running)startUpdatePolling();
+  return state;
+}
+function startUpdatePolling(){
+  if(updatePolling)return;updatePolling=true;
+  (async()=>{
+    try{
+      while(true){
+        await sleep(350);
+        const state=await api('update_state');
+        if(!state)break;
+        paintUpdate(state);
+        if(!state.running&&state.phase!=='checking')break;
+      }
+    }finally{updatePolling=false}
+  })();
+}
+async function checkUpdate(){
+  const state=await api('update_state');
+  if(state?.running)return;
+  updateRestarting=false;
+  if(!await api('update_check'))return;
+  await refreshUpdateState();
+  startUpdatePolling();
+}
+async function installUpdate(){
+  if(!await api('update_install'))return;
+  await refreshUpdateState();
+  startUpdatePolling();
+}
+async function openReleasePage(){await api('open_release_page')}
 function formatBytes(bytes){
   const value=Number(bytes)||0;
   if(value<1024)return value+' '+t('o');
@@ -716,7 +798,7 @@ setTimeout(()=>{if(!booted){const message=$('#startup-message');if(message)messa
 $('#locale')?.addEventListener('change',async event=>{
   await flush();
   const result=await api('setting','interface_language',event.target.value);
-  if(result){S=result;renderAll()}
+  if(result){S=result;renderAll();if(currentPage==='help')refreshHelp();}
 });
 $('#inspector-toggle')?.addEventListener('click',openInspector);
 $('#inspector-close')?.addEventListener('click',closeInspector);

@@ -1,7 +1,7 @@
 """Local WebView2 interface; audio and translation remain Python/offline."""
 import json,pathlib,queue,threading,time,ctypes,re,os
 import pyaudiowpatch as pa
-import runtime,journal
+import runtime,journal,updater
 from app import App,DEFAULT,LANGS
 from styles import STYLE_KEYS,channel_key,migrate_styles,validate_styles
 from i18n import TRANSLATIONS,INTERFACES,translate_ui
@@ -51,6 +51,8 @@ class Desktop:
         if 'device' not in saved_config:self.config.update(device=self.recommendation['device'],model=self.recommendation['model'])
         self.test_states={c:dict(running=False,level=0,peak=0,noise=0,heard=False,phase='') for c in self.states}
         self.prepare_thread=None;self.download_cancel=threading.Event();self.preparation=dict(running=False,done=0,total=0,status='',error='')
+        self.update_lock=threading.RLock();self.update_cancel=threading.Event();self.update_info=None;self.restart_requested=False;self.update_thread=None;self.update_applying=False
+        self.update_state=dict(running=False,phase='idle',status='',error='',error_code='',current=journal.VERSION,latest='',available=False,can_update=False,requires_full_setup=False,no_release=False,checked=False,notes='',release_url=updater.RELEASES_URL,done=0,total=0)
     def t(self,text):return translate_ui(str(text),INTERFACES.get(self.config['interface_language'],'fr'))
     def error_message(self,message):
         journal.error('Interface · '+str(message))
@@ -123,6 +125,85 @@ class Desktop:
         os.startfile(runtime.ROOT)
         return str(journal.log_path())
     def clear_journal(self):return journal.clear()
+    def update_snapshot(self):
+        with self.update_lock:return dict(self.update_state)
+    def update_check(self):
+        with self.update_lock:
+            if self.update_state.get('running'):return True
+            self.update_state.update(running=True,phase='checking',status='Recherche d’une mise à jour…',error='',error_code='',done=0,total=0,checked=False,available=False,can_update=False,requires_full_setup=False,no_release=False)
+        def task():
+            try:result=updater.check_update()
+            except Exception as error:
+                journal.error('Recherche de mise à jour impossible · '+str(error))
+                result=dict(ok=False,current=journal.VERSION,error_code='network',error=str(error))
+            with self.update_lock:
+                available=bool(result.get('available'));ok=bool(result.get('ok'))
+                self.update_info=result
+                self.update_state.update(running=False,checked=True,done=0,total=0,current=result.get('current') or journal.VERSION,latest=result.get('latest') or '',available=available,can_update=bool(result.get('can_update')),requires_full_setup=bool(result.get('requires_full_setup')),no_release=bool(result.get('no_release')),notes=result.get('notes') or '',release_url=result.get('release_url') or updater.RELEASES_URL,error='',error_code='',phase='idle',status='')
+                if not ok:
+                    self.update_state.update(phase='error',error_code=result.get('error_code') or 'network',error=result.get('error') or '')
+                    journal.add('Recherche de mise à jour impossible · '+(result.get('error') or result.get('error_code') or 'erreur'))
+                elif available:
+                    self.update_state.update(phase='available')
+                    journal.add('Mise à jour disponible · Voxora '+str(result.get('latest')))
+                else:journal.add('Aucune mise à jour disponible · Voxora '+journal.VERSION)
+        threading.Thread(target=task,daemon=True).start();return True
+    def update_install(self):
+        with self.update_lock:
+            if self.update_state.get('running'):return True
+            info=self.update_info
+            if not info or not info.get('available') or not info.get('can_update'):raise RuntimeError('Recherche d’abord une mise à jour disponible.')
+            if any(self.active(c) for c in self.states):raise RuntimeError('Arrêtez les deux écoutes avant de mettre à jour Voxora.')
+            if any(t['running'] for t in self.test_states.values()):raise RuntimeError('Un test audio est en cours. Attendez sa fin avant de mettre à jour Voxora.')
+            if self.busy or (self.prepare_thread and self.prepare_thread.is_alive()):raise RuntimeError('Attendez la fin du téléchargement des modèles avant de mettre à jour Voxora.')
+            version=str(info.get('latest') or '')
+            self.update_cancel.clear()
+            self.update_applying=False
+            self.update_state.update(running=True,phase='downloading',done=0,total=0,status='Téléchargement de la mise à jour…',error='',error_code='',available=True,can_update=True,checked=True)
+        def progress(done,total):
+            with self.update_lock:self.update_state.update(done=int(done),total=int(total))
+        def task():
+            from downloads import DownloadCancelled
+            try:
+                journal.add('Mise à jour · téléchargement Voxora '+version)
+                target=runtime.ROOT/'updates'/f'Voxora-{version}-Update.zip'
+                manifest,archive=updater.download_update(info,target,progress=progress,cancel=self.update_cancel)
+                if self.update_cancel.is_set():raise DownloadCancelled()
+                with self.update_lock:
+                    if self.update_cancel.is_set():raise DownloadCancelled()
+                    self.update_applying=True
+                    self.update_state.update(phase='applying',status='Installation de la mise à jour…',done=0,total=0)
+                journal.add('Mise à jour · installation Voxora '+version)
+                try:updater.apply_update(archive,version)
+                finally:
+                    with self.update_lock:self.update_applying=False
+                try:archive.unlink(missing_ok=True)
+                except OSError:pass
+                with self.update_lock:
+                    self.update_state.update(running=False,phase='restart',done=100,total=100,status='Mise à jour installée. Redémarrage de Voxora…',current=version,latest=version,available=False,can_update=False,requires_full_setup=False,no_release=False,checked=True,error='',error_code='')
+                journal.add('Mise à jour installée · Voxora '+version)
+            except DownloadCancelled:
+                with self.update_lock:self.update_state.update(running=False,phase='idle',done=0,total=0,status='Téléchargement de la mise à jour annulé.',error='',error_code='')
+                journal.add('Téléchargement de la mise à jour annulé','AVERTISSEMENT')
+            except Exception as error:
+                journal.error('Mise à jour impossible · '+str(error))
+                with self.update_lock:self.update_state.update(running=False,phase='error',status='',error=str(error),error_code='install',done=0,total=0)
+        self.update_thread=threading.Thread(target=task,daemon=True);self.update_thread.start();return True
+    def restart_after_update(self):
+        with self.update_lock:
+            if self.update_state.get('phase')!='restart':return False
+            self.restart_requested=True
+        journal.add('Redémarrage pour appliquer la mise à jour')
+        self.shutdown()
+        try:self.window.destroy()
+        except Exception:pass
+        return True
+    def open_release_page(self):
+        import webbrowser
+        with self.update_lock:url=self.update_state.get('release_url') or updater.RELEASES_URL
+        if not (url==updater.RELEASES_URL or url.startswith(updater.RELEASES_URL+'/')):url=updater.RELEASES_URL
+        webbrowser.open(url)
+        return True
     def bootstrap(self):
         with self.lock:
             return dict(config=dict(self.config),languages=list(LANGS),interfaces=list(INTERFACES),devices={c:[d['name'] for d in v] for c,v in self.devices.items()},translations={key:self.t(key) for key in TRANSLATIONS},version=journal.VERSION,revision=self.revision,recommendation=self.recommendation,models=__import__('model_manager').readiness(self.config))
@@ -420,7 +501,12 @@ class Desktop:
         return True
     def shutdown(self):
         if self.closed.is_set():return
-        self.closed.set();self.download_cancel.set();journal.add('Fermeture de Voxora')
+        self.closed.set();self.download_cancel.set();self.update_cancel.set()
+        thread=getattr(self,'update_thread',None)
+        if thread and thread.is_alive():
+            with self.update_lock:applying=self.update_applying
+            thread.join(timeout=180 if applying else 2)
+        journal.add('Fermeture de Voxora')
         for channel,event in self.stops.items():
             event.set();window=self.overlays.get(channel)
             if window:
@@ -467,6 +553,11 @@ class Bridge:
     def open_journal(self):return self._desktop.open_journal()
     def clear_journal(self):return self._desktop.clear_journal()
     def reset_style(self,channel):return self._desktop.reset_style(channel)
+    def update_state(self):return self._desktop.update_snapshot()
+    def update_check(self):return self._desktop.update_check()
+    def update_install(self):return self._desktop.update_install()
+    def update_restart(self):return self._desktop.restart_after_update()
+    def open_release_page(self):return self._desktop.open_release_page()
 
 def centered_position(work, width, height):
     left, top, right, bottom = work
@@ -495,7 +586,7 @@ def center_native_window(window):
         raise ctypes.WinError(ctypes.get_last_error())
 
 def launch():
-    import webview,msvcrt
+    import webview,msvcrt,subprocess,sys
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('Voxora.Local.1')
     lock=open(runtime.ROOT/'application.lock','a+b');lock.seek(0);lock.write(b'0');lock.flush();lock.seek(0)
     try:msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
@@ -508,6 +599,17 @@ def launch():
     api.window.events.closed+=api.shutdown
     webview.settings['ALLOW_DOWNLOADS']=False;webview.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER']=False
     webview.start(gui='edgechromium',private_mode=True,storage_path=str(runtime.ROOT/'webview-cache'),icon=str(runtime.APP_ROOT/'icon.ico'))
+    if getattr(api,'restart_requested',False):
+        try:msvcrt.locking(lock.fileno(),msvcrt.LK_UNLCK,1)
+        except OSError:pass
+        try:lock.close()
+        except OSError:pass
+        try:
+            pythonw=pathlib.Path(sys.executable).with_name('pythonw.exe')
+            program=str(pythonw if pythonw.is_file() else sys.executable)
+            env=os.environ.copy();env['VOXORA_DATA_DIR']=str(runtime.ROOT)
+            subprocess.Popen([program,'-X','utf8',str(runtime.APP_ROOT/'desktop.py')],cwd=str(runtime.APP_ROOT),env=env,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        except Exception as error:journal.error('Redémarrage impossible · '+str(error))
 
 if __name__=='__main__':
     import traceback

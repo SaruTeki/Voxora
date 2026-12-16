@@ -144,6 +144,10 @@ def catalog():
     pairs=installed_pairs();languages=[]
     for label,code in LANGS.items():
         if code=='auto':continue
+        if code=='en':
+            # English is the pivot language: it is included automatically when another language needs it.
+            languages.append(dict(code=code,label=label,installed=True,included=True,partial=False))
+            continue
         a=translation_route(code,'en',pairs);b=translation_route('en',code,pairs)
         edges=set((a or [])+(b or []))
         try:assets=sbd_assets(edges)
