@@ -469,10 +469,14 @@ function paintChannelCards(){
     if(device)device.textContent=S.config[mic?'mic_device_name':'device_name']||'—';
     const button=$('[data-toggle]',card);
     if(button){
-      button.innerHTML=svg(live?'stop':'play');
       button.title=t(live?'Arrêter l’écoute':'Démarrer l’écoute');
       button.setAttribute('aria-label',button.title);
-      button.classList.toggle('start',!live);
+      if(button.dataset.state!==String(live)){
+        // Replacing the icon on every tick removes the click target under the mouse.
+        button.dataset.state=String(live);
+        button.innerHTML=svg(live?'stop':'play');
+        button.classList.toggle('start',!live);
+      }
     }
     const lat=$('.channel-lat',card);
     if(lat){
@@ -804,10 +808,10 @@ $('#inspector-toggle')?.addEventListener('click',openInspector);
 $('#inspector-close')?.addEventListener('click',closeInspector);
 $('#ins-backdrop')?.addEventListener('click',closeInspector);
 $$('[data-toggle]').forEach(button=>button.addEventListener('click',async()=>{
+  if(button.disabled)return;
   const channel=button.dataset.toggle;
   button.disabled=true;
-  await api(active[channel]?'stop':'start',channel);
-  button.disabled=false;
+  try{await api('toggle',channel)}finally{button.disabled=false}
 }));
 $$('[data-test]').forEach(button=>button.addEventListener('click',()=>runAudioTest(button.dataset.test)));
 $$('[data-reset-style]').forEach(button=>button.addEventListener('click',async()=>{

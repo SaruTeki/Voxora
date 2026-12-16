@@ -52,6 +52,22 @@ def install_languages(source, target, progress=print, cancel=None, transfer=None
     import argostranslate.translate as translator
     translator.get_installed_languages.cache_clear();WARMED_PAIRS.clear()
 
+def _translation_chain(languages, source, target):
+    if source == target:
+        return []
+    from model_manager import translation_route
+    edges = {(code, tr.to_lang.code) for code, language in languages.items() for tr in language.translations_from}
+    route = translation_route(source, target, edges)
+    if route is None:
+        return None
+    chain = []
+    for a, b in route:
+        tr = languages[a].get_translation(languages[b])
+        if tr is None:
+            return None
+        chain.append(tr)
+    return chain
+
 def _translate(text, source, target):
     if source == target:
         return text
@@ -60,10 +76,13 @@ def _translate(text, source, target):
     languages = {l.code: l for l in t.get_installed_languages()}
     if source not in languages or target not in languages:
         raise RuntimeError(f'Modèle {source} → {target} absent. Utilisez Préparer les modèles.')
-    tr = languages[source].get_translation(languages[target])
-    if tr is None:
+    chain = _translation_chain(languages, source, target)
+    if chain is None:
         raise RuntimeError(f'Modèle {source} → {target} absent.')
-    return tr.translate(text)
+    result = text
+    for tr in chain:
+        result = tr.translate(result)
+    return result
 
 def translate(text,source,target):
     with TRANSLATION_LOCK:
@@ -75,7 +94,7 @@ def supported_sources(target):
         import argostranslate.translate as translation
         languages={l.code:l for l in translation.get_installed_languages()}
         if target not in languages:return {target}
-        return {code for code,language in languages.items() if code==target or language.get_translation(languages[target]) is not None}
+        return {code for code in languages if _translation_chain(languages,code,target) is not None}
 
 def configure_sbd():
     import argostranslate.sbd,minisbd.models
@@ -90,9 +109,8 @@ def warm_translations(source,target):
         sources=[source] if source!='auto' else list(languages)
         for code in sources:
             if code==target or (code,target) in WARMED_PAIRS:continue
-            if code not in languages or target not in languages:
+            if code not in languages or target not in languages or _translation_chain(languages,code,target) is None:
                 if source!='auto':raise RuntimeError(f'Modèle {code} → {target} absent. Utilisez Préparer les modèles.')
                 continue
-            if languages[code].get_translation(languages[target]) is None:continue
-            translate({'de':'Hallo.','en':'Hello.','fr':'Bonjour.','es':'Hola.'}.get(code,'Hello.'),code,target)
+            _translate({'de':'Hallo.','en':'Hello.','fr':'Bonjour.','es':'Hola.'}.get(code,'Hello.'),code,target)
             WARMED_PAIRS.add((code,target))

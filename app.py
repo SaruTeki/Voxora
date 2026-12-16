@@ -115,8 +115,8 @@ class App:
 
     def run(self,c,device):
         from streaming import SpeechBuffer,LatestChunks
-        from recognition import reliable_text,clean_text
-        audio_queue=LatestChunks()
+        from recognition import accept_segment,clean_text
+        audio_queue=LatestChunks();stop=self.stop
         def capture():
             stream=None
             try:
@@ -127,7 +127,7 @@ class App:
                 silence=np.zeros(1024,np.float32)
                 stream=self.audio.open(format=pa.paFloat32,channels=channels,rate=rate,input=True,input_device_index=device['index'],frames_per_buffer=1024)
                 last_level=0.0
-                while not self.stop.is_set():
+                while not stop.is_set():
                     # A loopback device sends nothing while the output is silent; never block on read.
                     if stream.get_read_available()<1024:
                         now=time.monotonic()
@@ -139,25 +139,72 @@ class App:
                     data=np.frombuffer(stream.read(1024,exception_on_overflow=False),np.float32).reshape(-1,channels).mean(axis=1)
                     self.events.put(('level',float(np.sqrt(np.mean(data**2)))))
                     for chunk in buffer.feed(data,time.monotonic()):audio_queue.put((chunk,rate))
-            except Exception as e:self.events.put(('error','Capture : '+str(e)));self.stop.set()
+            except Exception as e:
+                if not stop.is_set():self.events.put(('error','Capture : '+str(e)))
+                stop.set()
             finally:
                 self._buffer=None
-                if stream:stream.close()
+                if stream:
+                    try:stream.close()
+                    except Exception:pass
         capture_thread=None
+        source=LANGS[c['source']];target=LANGS[c['target']]
+        vad=dict(threshold=0.35,neg_threshold=0.2,min_speech_duration_ms=80,min_silence_duration_ms=200,speech_pad_ms=100)
+        def decode(audio,language,preview,vad_filter,beam):
+            # Use the VAD for previews as well: short noisy game audio otherwise turns
+            # into hallucinated lines and makes language detection unreliable.
+            segments,info=model.transcribe(audio,language=language,beam_size=beam,temperature=0,
+                vad_filter=vad_filter,vad_parameters=dict(vad) if vad_filter else None,condition_on_previous_text=False)
+            accepted=[];seen=False
+            for segment in segments:
+                if stop.is_set():return None,info,seen
+                seen=True
+                if accept_segment(segment,preview):accepted.append(segment.text.strip())
+            return clean_text(' '.join(accepted)),info,seen
+        def transcribe_locked(audio,language,preview):
+            text,info,seen=decode(audio,language,preview,True,1 if preview else 3)
+            if text is None:return '',info
+            if text or preview or seen:return text,info
+            # Only retry without the VAD when it found no speech at all. If it returned a
+            # segment rejected as hallucinated, retrying without it would bring noise back.
+            if stop.is_set():return '',info
+            text,info,_=decode(audio,language,preview,False,3)
+            return (text or ''),info
+        def transcribe(audio,language,preview):
+            # Wait for the shared model lock, but leave at once when Stop is pressed.
+            while not stop.is_set():
+                if runtime.MODEL_LOCK.acquire(timeout=0.1):break
+            else:return '',None
+            try:
+                if stop.is_set():return '',None
+                return transcribe_locked(audio,language,preview)
+            finally:
+                runtime.MODEL_LOCK.release()
         try:
+            if stop.is_set():return
             self.events.put(('status','Chargement du modèle local…'))
             model=self.load_model(c['model'],c['device'])
+            if stop.is_set():return
             self.events.put(('status','Préparation de la traduction locale…'))
-            runtime.warm_translations(LANGS[c['source']],LANGS[c['target']])
+            runtime.warm_translations(source,target)
+            if stop.is_set():return
             # Initialize GPU kernels before we announce that listening is ready.
-            allowed=runtime.supported_sources(LANGS[c['target']])
-            with runtime.MODEL_LOCK:
-                list(model.transcribe(np.zeros(16000,np.float32),language='en',beam_size=1,condition_on_previous_text=False)[0])
-            if self.stop.is_set():return
+            allowed=runtime.supported_sources(target)
+            if stop.is_set():return
+            acquired=False
+            while not stop.is_set():
+                if runtime.MODEL_LOCK.acquire(timeout=0.1):acquired=True;break
+            if acquired:
+                try:
+                    if not stop.is_set():
+                        list(model.transcribe(np.zeros(16000,np.float32),language='en',beam_size=1,condition_on_previous_text=False)[0])
+                finally:
+                    runtime.MODEL_LOCK.release()
+            if stop.is_set():return
             capture_thread=threading.Thread(target=capture,daemon=True);capture_thread.start()
             self.events.put(('status','Écoute active • '+device['name']))
             utterance=None;detected=None;previous_text=None;last_result=None;last_final=None
-            while not self.stop.is_set():
+            while not stop.is_set():
                 try:chunk,rate=audio_queue.get(timeout=0.1)
                 except queue.Empty:continue
                 if chunk.utterance!=utterance:
@@ -168,46 +215,50 @@ class App:
                 divisor=gcd(rate,16000)
                 audio=resample_poly(chunk.audio,16000//divisor,rate//divisor).astype(np.float32)
                 started=time.monotonic()
-                language=LANGS[c['source']] if LANGS[c['source']]!='auto' else detected
                 preview=not chunk.final
-                with runtime.MODEL_LOCK:
-                    # Previews skip the VAD pass for lower latency and use a slightly looser text filter.
-                    segments,info=model.transcribe(audio,language=language,beam_size=1,temperature=0,vad_filter=not preview,vad_parameters=None if preview else dict(min_speech_duration_ms=100,speech_pad_ms=100),condition_on_previous_text=False)
-                    original=reliable_text(list(segments),preview=preview)
+                language=source if source!='auto' else detected
+                original,info=transcribe(audio,language,preview)
+                if stop.is_set():break
+                if preview and audio_queue.has_newer(chunk):continue
                 if not original:
                     if chunk.final and last_result and last_final!=utterance:
-                        # The final VAD pass can reject a short utterance already transcribed in preview.
+                        # The final pass can reject a short utterance already transcribed in preview.
                         self._displayed_result=last_result
                         self.events.put(('subtitle',last_result));last_final=utterance
                     continue
-                if LANGS[c['source']]=='auto' and info.language not in allowed:
-                    # A short/noisy French phrase can be detected as e.g. Polish.
-                    # Wait for the next preview instead of stopping both channels.
-                    self.events.put(('notice','Langue incertaine : passage ignoré, écoute maintenue.'))
-                    continue
-                if LANGS[c['source']]=='auto' and info.language_probability<(.3 if preview else .45):
-                    self.events.put(('notice','Langue incertaine : passage ignoré, écoute maintenue.'));continue
-                if LANGS[c['source']]=='auto' and info.language_probability>=0.6:detected=info.language
+                if source=='auto':
+                    lang=getattr(info,'language',None) or ''
+                    probability=float(getattr(info,'language_probability',0) or 0)
+                    if lang not in allowed or probability<(.75 if preview else .45):
+                        # A short/noisy phrase can be detected as an unexpected language.
+                        # Wait for the next preview instead of stopping both channels.
+                        self.events.put(('notice','Langue incertaine : passage ignoré, écoute maintenue.'))
+                        continue
+                    if probability>=.75:detected=lang
+                    translate_from=detected or lang
+                    if translate_from not in allowed:translate_from=lang
+                else:
+                    translate_from=source;lang=source
                 if original==previous_text and last_result:
                     result=last_result
                 else:
-                    try:translated=clean_text(runtime.translate(original,info.language,LANGS[c['target']]))
+                    try:translated=clean_text(runtime.translate(original,translate_from,target))
                     except Exception:
                         self.events.put(('notice','Traduction momentanément indisponible. Écoute maintenue.'));continue
                     if not translated:continue
-                    result=(original,translated,info.language,round(time.monotonic()-started,2))
+                    result=(original,translated,translate_from,round(time.monotonic()-started,2))
                     previous_text=original;last_result=result
-                if self.stop.is_set():break
-                if not chunk.final and audio_queue.has_newer(chunk):continue
-                if not chunk.final and result==getattr(self,'_displayed_result',None):continue
+                if stop.is_set():break
+                if preview and result==getattr(self,'_displayed_result',None):continue
                 self._displayed_result=result
                 self.events.put(('subtitle' if chunk.final else 'partial',result))
                 if chunk.final:last_final=utterance
-        except Exception as e:self.events.put(('error',str(e)))
+        except Exception as e:
+            if not stop.is_set():self.events.put(('error',str(e)))
         finally:
-            self.stop.set()
+            stop.set()
             if capture_thread:capture_thread.join(timeout=3)
-            self.events.put(('status','Capture arrêtée.'))
+            self.events.put(('status','Microphone arrêté.' if getattr(self,'channel','discord')=='microphone' else 'Capture arrêtée.'))
 
     def poll(self):
         for _ in range(100):

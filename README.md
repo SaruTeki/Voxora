@@ -4,9 +4,9 @@
 
 Free, offline voice transcription and translation for Windows and Discord, with customizable live subtitles.
 
-**1.5.3:** New single-window interface with a navigation rail, session cards, appearance drawer, merged history, profiles, and Help & diagnostics. Added a local technical journal and a diagnostic report. Fixed blank startup when an optional package is missing and audio tests freezing on silent loopback devices. The installer is now a standalone offline setup that verifies its payload.
+**1.5.4:** Fixed the Stop button, improved speech detection with VAD on previews and finals, made translation more reliable, and made subtitles appear faster.
 
-**Recommended download: only `Voxora-1.5.3-Setup.exe`.** It contains the application and its Python runtime. No Patch ZIP is needed.
+**Recommended download: only `Voxora-1.5.4-Setup.exe`.** It contains the application and its Python runtime. No Patch ZIP is needed.
 
 ## Screenshots
 
@@ -39,7 +39,7 @@ You can choose the installation drive/folder with Browse. For a custom location,
 
 ### Recommended: one setup program
 
-Download **[Voxora-1.5.3-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.3/Voxora-1.5.3-Setup.exe)** from [Releases](https://github.com/SaruTeki/Voxora/releases).
+Download **[Voxora-1.5.4-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.4/Voxora-1.5.4-Setup.exe)** from [Releases](https://github.com/SaruTeki/Voxora/releases).
 
 1. Close Voxora, then run the setup program. It installs the application and its Python runtime for your Windows account, without requiring administrator rights. It verifies its payload, then installs Microsoft's WebView2 Runtime if needed, after verifying the Microsoft signature.
 2. Open Voxora. Choose the languages for desktop audio and your microphone in the setup assistant.
@@ -55,7 +55,7 @@ Disk space: approximately **3.3 GB** for the application, **0.3–1.3 GB** for t
 
 ### Manual / portable installation
 
-The 1.5.3 setup is the supported installation. It installs the application and its Python runtime together and does not download the application. No separate portable ZIP is published for this version.
+The 1.5.4 setup is the supported installation. It installs the application and its Python runtime together and does not download the application. No separate portable ZIP is published for this version.
 
 The installed version keeps settings and models in `%LOCALAPPDATA%/Voxora`; a custom installation keeps them in its `Data` folder. Do not copy a `data-location.txt` file from an installed version into a portable folder.
 

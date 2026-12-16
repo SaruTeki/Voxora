@@ -257,7 +257,7 @@ class Desktop:
             if device is None:
                 journal.error(f'Démarrage impossible · {channel} · aucun périphérique audio')
                 self.alerts.append(dict(title=self.t('Erreur'),text=self.t('Aucun microphone disponible.' if channel=='microphone' else 'Aucun périphérique audio disponible.')));return False
-            engine=object.__new__(App);engine.audio=self.audio[channel];engine.events=TaggedEvents(self.events,channel);engine.stop=self.stops[channel];engine.load_model=self.load_model
+            engine=object.__new__(App);engine.audio=self.audio[channel];engine.events=TaggedEvents(self.events,channel);engine.stop=self.stops[channel];engine.load_model=self.load_model;engine.channel=channel
             self.thresholds[channel]=[float(config['threshold'])];engine.threshold_holder=self.thresholds[channel]
             self.engines[channel]=engine
             journal.add(f'Écoute démarrée · {channel} · {config["device_name"]} · {config["source"]} → {config["target"]} · {config["model"]}/{config["device"]}')
@@ -265,9 +265,18 @@ class Desktop:
             self.threads[channel]=threading.Thread(target=engine.run,args=(config,device),daemon=True);self.threads[channel].start();return True
     def stop(self,channel):
         if channel in self.stops:
-            if self.active(channel):journal.add(f'Arrêt demandé · {channel}')
+            active=self.active(channel)
+            if active:journal.add(f'Arrêt demandé · {channel}')
             self.stops[channel].set()
+            if active:
+                with self.lock:
+                    if self.active(channel):
+                        self.states[channel]['status']='Arrêt du microphone…' if channel=='microphone' else 'Arrêt de l’écoute…'
         return True
+    def toggle(self,channel):
+        if channel not in self.states:return False
+        if self.active(channel):return self.stop(channel)
+        return self.start(channel)
     def prepare(self,channel='both',selection=None):
         missing=__import__('model_manager').missing_modules()
         if missing:raise RuntimeError('Installation incomplète · paquets Python manquants : '+', '.join(missing))
@@ -535,6 +544,7 @@ class Bridge:
     def setting(self,key,value):return self._desktop.setting(key,value)
     def start(self,channel):return self._desktop.start(channel)
     def stop(self,channel):return self._desktop.stop(channel)
+    def toggle(self,channel):return self._desktop.toggle(channel)
     def prepare(self,channel):return self._desktop.prepare(channel)
     def model_catalog(self):return self._desktop.model_catalog()
     def prepare_selected(self,voices,languages):return self._desktop.prepare_selected(voices,languages)

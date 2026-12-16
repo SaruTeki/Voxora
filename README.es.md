@@ -4,9 +4,9 @@
 
 Transcripción y traducción de voz gratuitas para Windows y Discord, disponibles sin conexión después de instalar los modelos.
 
-**1.5.3:** Nueva interfaz de una sola ventana con barra de navegación, tarjetas de sesión, panel de apariencia, historial combinado, perfiles y Ayuda y diagnóstico. Se añadió un diario técnico local y un informe de diagnóstico. Se corrigió la ventana vacía cuando falta un paquete opcional y el bloqueo de las pruebas de audio con dispositivos loopback silenciosos. El instalador ahora es autónomo y sin conexión, y verifica su contenido.
+**1.5.4:** Botón de detención corregido, detección de voz con VAD para la vista previa y el texto final, traducción más fiable y subtítulos más rápidos.
 
-**Descarga recomendada: solo `Voxora-1.5.3-Setup.exe`.** Contiene la aplicación y su motor de Python. No hace falta el ZIP de actualización.
+**Descarga recomendada: solo `Voxora-1.5.4-Setup.exe`.** Contiene la aplicación y su motor de Python. No hace falta el ZIP de actualización.
 
 ## Capturas de pantalla
 
@@ -38,7 +38,7 @@ Examinar permite elegir la unidad y la carpeta de instalación. Con una ubicaci�
 
 ### Recomendado: un solo programa de instalación
 
-Descarga **[Voxora-1.5.3-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.3/Voxora-1.5.3-Setup.exe)** desde [Releases](https://github.com/SaruTeki/Voxora/releases).
+Descarga **[Voxora-1.5.4-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.4/Voxora-1.5.4-Setup.exe)** desde [Releases](https://github.com/SaruTeki/Voxora/releases).
 
 1. Cierra Voxora y ejecuta el instalador. Instala la aplicación y su motor de Python para tu cuenta de Windows sin permisos de administrador. Verifica su contenido e instala Microsoft WebView2 si falta, tras comprobar la firma de Microsoft.
 2. Abre Voxora y elige las dos direcciones de traducción en el asistente.
@@ -54,7 +54,7 @@ Almacenamiento: unos **3,3 GB** para la aplicación, **0,3–1,3 GB** para model
 
 ### Instalación manual / portátil
 
-El instalador 1.5.3 es la instalación admitida. Instala la aplicación y su motor de Python juntos y no descarga la aplicación. No se publica un ZIP portátil separado para esta versión.
+El instalador 1.5.4 es la instalación admitida. Instala la aplicación y su motor de Python juntos y no descarga la aplicación. No se publica un ZIP portátil separado para esta versión.
 
 La versión instalada conserva ajustes y modelos en `%LOCALAPPDATA%/Voxora`; una instalación personalizada los guarda en su carpeta `Data`. No copies `data-location.txt` de una instalación a una carpeta portátil.
 

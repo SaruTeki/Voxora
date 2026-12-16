@@ -15,13 +15,13 @@ class SpeechChunk:
     captured_at: float
 
 class SpeechBuffer:
-    FIRST_PREVIEW=0.6
+    FIRST_PREVIEW=0.8
     MIN_VOICED=0.15
-    def __init__(self,rate,interval=1.2,threshold=0.004,pause=0.3,max_seconds=8):
+    def __init__(self,rate,interval=1.2,threshold=0.004,pause=0.3,max_seconds=6):
         self.rate=rate;self.interval=interval;self.threshold=float(threshold)
         self.pause=pause;self.maximum=max(max_seconds,interval+1)
         self.preroll=deque(maxlen=max(1,int(rate*0.16/1024)))
-        self.frames=[];self.count=0;self.silent=0;self.voiced_seconds=0;self.last_emit=0;self.utterance=0;self.started_at=0
+        self.utterance=0;self.preroll_seconds=0.0;self.reset()
 
     @property
     def active(self):return bool(self.frames)
@@ -30,24 +30,28 @@ class SpeechBuffer:
 
     def feed(self,data,now):
         duration=len(data)/self.rate
-        voiced=float(np.sqrt(np.mean(data**2)))>=self.threshold
+        rms=float(np.sqrt(np.mean(np.square(data)))) if len(data) else 0.0
+        voiced=rms>=self.threshold
         if not self.frames:
             if not voiced:self.preroll.append(data);return []
             self.utterance+=1;self.frames=list(self.preroll);self.preroll.clear()
-            self.count=sum(len(f) for f in self.frames);self.started_at=now-duration-self.count/self.rate
+            self.count=sum(len(f) for f in self.frames);self.preroll_seconds=self.count/self.rate
+            self.started_at=now-duration-self.preroll_seconds
+            self.silent=0.0;self.voiced_seconds=0.0
         self.frames.append(data);self.count+=len(data)
-        if voiced:self.voiced_seconds+=duration
-        self.silent=0 if voiced else self.silent+duration
+        if voiced:self.voiced_seconds+=duration;self.silent=0.0
+        else:self.silent+=duration
         seconds=self.count/self.rate
+        speech_seconds=max(0.0,seconds-self.preroll_seconds)
         final=self.silent>=self.pause or seconds>=self.maximum
-        first_preview=self.last_emit==0 and seconds>=min(self.FIRST_PREVIEW,self.interval)
-        due=seconds-self.last_emit>=self.interval or first_preview
+        first_preview=self.last_emit==0 and speech_seconds>=self.FIRST_PREVIEW
+        due=speech_seconds-self.last_emit>=self.interval or first_preview
         if not final and not due:return []
         if self.voiced_seconds<self.MIN_VOICED:
             if final:self.reset()
             return []
         chunk=SpeechChunk(np.concatenate(self.frames),self.utterance,final,self.started_at,now)
-        self.last_emit=seconds
+        self.last_emit=speech_seconds
         if final:self.reset()
         return [chunk]
 

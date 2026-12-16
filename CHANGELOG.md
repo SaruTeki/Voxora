@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.4
+
+- Fixed the Stop button: its icon no longer gets rebuilt on every refresh, the click calls a backend toggle, and stopping shows immediate feedback and leaves the model wait at once. / Correction du bouton d’arrêt : son icône n’est plus reconstruite à chaque rafraîchissement, le clic appelle une bascule backend, et l’arrêt affiche un retour immédiat et quitte l’attente du modèle aussitôt.
+- Improved speech detection with Silero VAD on previews and finals, a first preview after 0.8 s of speech and a 6 s segment limit; improved automatic language confidence and translation routing with beam size 3 for finals. / Détection de parole améliorée avec le VAD Silero sur les aperçus et les finals, premier aperçu après 0,8 s de parole et segment limité à 6 s ; confiance de la langue automatique et routage de traduction améliorés, avec beam 3 pour les finals.
+- Subtitles skip stale previews, fall back to the last preview when a final is empty, and retry without VAD only when the VAD finds no speech. / Les sous-titres ignorent les aperçus obsolètes, reprennent le dernier aperçu si le final est vide, et ne relancent sans VAD que si le VAD ne trouve aucune parole.
+
 ## 1.5.3
 
 - New single-window interface: navigation rail, session cards, appearance drawer, merged history, profiles and Help & diagnostics. / Nouvelle interface à fenêtre unique : rail de navigation, cartes de session, tiroir Apparence, historique fusionné, profils et page Aide et diagnostic.

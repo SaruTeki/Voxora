@@ -21,12 +21,12 @@ using System.Security.Cryptography.X509Certificates;
 [assembly: AssemblyProduct("Voxora")]
 [assembly: AssemblyCompany("SaruTeki")]
 [assembly: AssemblyCopyright("Copyright © 2026 SaruTeki")]
-[assembly: AssemblyVersion("1.5.3.0")]
-[assembly: AssemblyFileVersion("1.5.3.0")]
+[assembly: AssemblyVersion("1.5.4.0")]
+[assembly: AssemblyFileVersion("1.5.4.0")]
 class Setup : Form {
- const string Version="1.5.3";
- const string PayloadUrl="https://github.com/SaruTeki/Voxora/releases/download/v1.5.3/Voxora-1.5.3-App-Windows.zip";
- const string PayloadHash="bbfca3f40af8a1898b33d612e74c7132e53ff585d049d3644362788eabc72be7";
+ const string Version="1.5.4";
+ const string PayloadUrl="https://github.com/SaruTeki/Voxora/releases/download/v1.5.4/Voxora-1.5.4-App-Windows.zip";
+ const string PayloadHash="15ea6f170ffdd2e6d3d64d308f706626b2feb8e3cabefbb6f1dbc8e30be8f53e";
  const long PayloadFooterSize=56L;
  Label heading=new Label(),info=new Label(),details=new Label(),subtitle=new Label(),steps=new Label(),storageHeading=new Label(),storageBody=new Label(),footnote=new Label();
  AccentProgress progress=new AccentProgress();Button action=new Button(),pause=new Button();ComboBox locale=new ComboBox();

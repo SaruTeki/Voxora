@@ -341,6 +341,8 @@ Sélection installée. Les modèles déjà présents ont été conservés.|Les m
 Arrêtez les deux écoutes avant de préparer les modèles.|Arrêtez les écoutes en cours avant de télécharger des modèles.|Stop listening before downloading models.|Beende die Aufnahme, bevor du Modelle herunterlädst.|Detén la escucha antes de descargar modelos.
 Attendez la fin du téléchargement des modèles.|Un téléchargement est en cours. Attendez sa fin ou mettez-le en pause.|A download is running. Wait for it to finish or pause it.|Ein Download läuft. Warte auf das Ende oder pausiere ihn.|Hay una descarga en curso. Espera a que termine o ponla en pausa.
 Capture arrêtée.|Écoute arrêtée.|Listening stopped.|Aufnahme gestoppt.|Escucha detenida.
+Arrêt de l’écoute…|Arrêt de l’écoute…|Stopping listening…|Aufnahme wird gestoppt…|Deteniendo la escucha…
+Arrêt du microphone…|Arrêt du microphone…|Stopping microphone…|Mikrofon wird gestoppt…|Deteniendo el micrófono…
 Intervalle des sous-titres · secondes|Actualiser les sous-titres toutes les… secondes|Update subtitles every… seconds|Untertitel aktualisieren alle… Sekunden|Actualizar subtítulos cada… segundos
 Seuil de silence|Niveau sonore minimum|Minimum sound level|Mindestlautstärke|Nivel mínimo de sonido
 Périphérique|Sortie audio de Discord|Discord audio output|Discord-Audioausgabe|Salida de audio de Discord

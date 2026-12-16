@@ -4,9 +4,9 @@
 
 Kostenlose lokale Spracherkennung und Übersetzung für Windows und Discord, nach Installation der Modelle auch offline nutzbar.
 
-**1.5.3:** Neue Ein-Fenster-Oberfläche mit Navigationsleiste, Sitzungskarten, Darstellungsleiste, zusammengeführter Historie, Profilen und Hilfe & Diagnose. Lokales technisches Journal und Diagnosebericht ergänzt. Leeres Fenster bei fehlendem optionalen Paket und hängende Audiotests bei stummen Loopback-Geräten behoben. Das Setup ist jetzt eigenständig und offline; es prüft seinen Inhalt.
+**1.5.4:** Stopp-Schaltfläche korrigiert, Spracherkennung mit VAD für Vorschau und Endtext verbessert, Übersetzungen zuverlässiger und Untertitel schneller.
 
-**Empfohlener Download: nur `Voxora-1.5.3-Setup.exe`.** Es enthält die Anwendung und ihre Python-Laufzeit. Keine Patch-ZIP nötig.
+**Empfohlener Download: nur `Voxora-1.5.4-Setup.exe`.** Es enthält die Anwendung und ihre Python-Laufzeit. Keine Patch-ZIP nötig.
 
 ## Screenshots
 
@@ -38,7 +38,7 @@ Voxora erfasst die gesamte ausgewählte Audioausgabe, einschließlich anderer An
 
 ### Empfohlen: ein Setup-Programm
 
-Lade **[Voxora-1.5.3-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.3/Voxora-1.5.3-Setup.exe)** unter [Releases](https://github.com/SaruTeki/Voxora/releases) herunter.
+Lade **[Voxora-1.5.4-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.4/Voxora-1.5.4-Setup.exe)** unter [Releases](https://github.com/SaruTeki/Voxora/releases) herunter.
 
 1. Schließe Voxora und starte dann das Setup. Es installiert die Anwendung und ihre Python-Laufzeit ohne Administratorrechte für dein Windows-Konto. Es prüft seinen Inhalt und installiert bei Bedarf Microsoft WebView2 nach Signaturprüfung.
 2. Öffne Voxora und wähle beide Übersetzungsrichtungen im Assistenten.
@@ -54,7 +54,7 @@ Speicherplatz: etwa **3,3 GB** für die Anwendung, **0,3–1,3 GB** für üblich
 
 ### Manuelle / portable Installation
 
-Das Setup 1.5.3 ist die unterstützte Installation. Es installiert die Anwendung und ihre Python-Laufzeit zusammen und lädt die Anwendung nicht herunter. Eine separate portable ZIP wird für diese Version nicht veröffentlicht.
+Das Setup 1.5.4 ist die unterstützte Installation. Es installiert die Anwendung und ihre Python-Laufzeit zusammen und lädt die Anwendung nicht herunter. Eine separate portable ZIP wird für diese Version nicht veröffentlicht.
 
 Die installierte Version behält Einstellungen und Modelle in `%LOCALAPPDATA%/Voxora`; eine eigene Installation behält sie in ihrem Ordner `Data`. Kopiere `data-location.txt` nicht aus einer installierten Version in einen portablen Ordner.
 

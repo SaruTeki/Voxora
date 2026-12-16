@@ -1,8 +1,8 @@
-VOXORA 1.5.3 — LOCAL VOICE SUBTITLES
+VOXORA 1.5.4 — LOCAL VOICE SUBTITLES
 
 EASY INSTALLATION AND UPDATE
-Download Voxora-1.5.3-Setup.exe from the official release:
-https://github.com/SaruTeki/Voxora/releases/tag/v1.5.3
+Download Voxora-1.5.4-Setup.exe from the official release:
+https://github.com/SaruTeki/Voxora/releases/tag/v1.5.4
 Close Voxora before installing or updating. Setup contains the application and
 its Python runtime, checks its payload, and installs for your Windows account
 without administrator rights. Microsoft WebView2 is installed if needed, after
@@ -31,7 +31,7 @@ first two seconds, then speak or play Discord audio. No audio is saved.
 Installed settings and models are kept in %LOCALAPPDATA%/Voxora.
 
 PORTABLE VERSION
-No separate portable ZIP is published for 1.5.3. The setup installs the
+No separate portable ZIP is published for 1.5.4. The setup installs the
 application and its runtime together. Do not copy data-location.txt from an
 installed version into a portable folder.
 
@@ -51,7 +51,7 @@ components retain their own licenses. See LICENSE and THIRD_PARTY_NOTICES.md.
 
 Translated project guides: README.fr.md, README.de.md, README.es.md.
 
-VERSION 1.5.3
+VERSION 1.5.4
 Use the navigation rail for Conversation, Audio, Appearance, Models, History,
 Profiles, Help & diagnostics. The setup assistant appears automatically once
 and remains available from Setup in the sidebar.
