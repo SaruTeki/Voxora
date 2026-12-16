@@ -1,82 +1,108 @@
 # Voxora
 
+![Version](https://img.shields.io/badge/version-1.5.4-c4a7ff?style=flat-square)
+![Plattform](https://img.shields.io/badge/plattform-Windows%2010%2F11%20x64-9d78ec?style=flat-square)
+![Offline](https://img.shields.io/badge/offline%20nach%20den%20Modellen-93e0be?style=flat-square)
+
 [English](README.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md)
 
-Kostenlose lokale Spracherkennung und Übersetzung für Windows und Discord, nach Installation der Modelle auch offline nutzbar.
+Kostenlose lokale Spracherkennung und Übersetzung für Windows und Discord, mit Live-Untertiteln in einem einzigen Fenster.
 
-**1.5.2:** Ruckelnde Audiopegelanzeigen behoben. Die Pegel werden unabhängig von Modellprüfungen erfasst und für beide Kanäle flüssiger animiert. Voxora öffnet sich jetzt in der Bildschirmmitte.
+**[Voxora-1.5.4-Setup.exe herunterladen](https://github.com/SaruTeki/Voxora/releases/download/v1.5.4/Voxora-1.5.4-Setup.exe)** — das vollständige Offline-Setup (etwa 1,77 GB). Keine Patch-ZIP nötig. Siehe die [Versionshinweise zu 1.5.4](https://github.com/SaruTeki/Voxora/releases/tag/v1.5.4) oder [alle Versionen](https://github.com/SaruTeki/Voxora/releases).
 
-**Korrektur 1.5.1:** Wiederholte Modelldownload-Klicks melden keine angeblich aktive Aufnahme mehr. Der Assistent erscheint automatisch nur einmal und bleibt im Menü verfügbar. Farbauswahl-Markierungen bleiben bei jeder Breite rund. Setup kann eine vorhandene 1.5.0-Laufzeit im selben Installationsordner verwenden; sonst lädt es die geprüfte Laufzeit und wendet die kleine 1.5.2-Korrektur an.
+## Neu in 1.5.4
 
-**Empfohlener Download: nur `Voxora-1.5.2-Setup.exe`.** Setup lädt Laufzeit und Korrektur automatisch. Die Patch-ZIP muss nicht manuell heruntergeladen werden.
+- **Stopp-Schaltfläche:** Ein Klick auf Stopp wirkt sofort, zeigt direktes Feedback und beendet das Warten auf das Modell.
+- **Spracherkennung:** Silero VAD läuft für Vorschau und Endtext mit Einstellungen für kurze Sprache; ein Segment dauert höchstens 6 Sekunden.
+- **Übersetzung und Untertitel:** zuverlässigere Spracherkennung und Übersetzung, veraltete Vorschauen werden übersprungen und ein leerer Endtext greift auf die letzte Vorschau zurück.
+- **Aktualisierung:** Das Setup-Update an Ort und Stelle entfernt jetzt auch den alten Ordner `__pycache__`, wie das In-App-Update, damit die neue Version sofort geladen wird.
+
+## Eine neue Oberfläche, ein Fenster für alles
+
+Voxora 1.5 bringt eine neue Ein-Fenster-Oberfläche mit einer Navigationsleiste:
+
+- **Unterhaltung** — zwei Live-Sitzungskarten für **Was ich höre** (Discord/Desktop-Ausgabe) und **Meine Stimme** (Mikrofon), jeweils mit eigenem Sprachpaar, Pegelanzeige und Start/Stopp-Schaltfläche; zwei Bereiche mit der aktuellen Zeile und früheren Zeilen; und eine seitliche **Darstellung**-Schublade, um Untertitel ohne Verlassen der Unterhaltung anzupassen.
+- **Audio** — Discord-Ausgabe und Mikrofon wählen, beide mit Live-Pegelanzeigen testen, pro Kanal einen eigenen Schwellenwert setzen und die Reaktionszeit der Untertitel anpassen.
+- **Darstellung** — getrennte Stile für beide schwebenden Untertitelfenster (Schrift, Größe, Deckkraft, Farben mit Farbwähler, Ausrichtung, rahmenloser Modus, Originaltext, Anzeigedauer) mit Live-Vorschau und Zurücksetzen.
+- **Profile** — Kombinationen aus Sprachen, Audioerfassung und Stil speichern und wieder laden.
+- **Modelle** — Whisper-Modelle und Übersetzungssprachen wählen, Installiertes sehen und nur fehlende Modelle mit Pause und Fortsetzen herunterladen.
+- **Verlauf** — zusammengeführte oder kanalgetrennte Ansicht, Suche und TXT/JSON-Export. Der Verlauf bleibt bis zum Export im Arbeitsspeicher.
+- **Hilfe & Diagnose** — Übersicht zu Version, Windows, GPU und Modell; Zustand der Installation; lokales technisches Protokoll; Diagnosebericht kopieren oder speichern; und In-App-Updates von GitHub mit SHA-256-Prüfung und automatischem Neustart.
+- **Einrichtungsassistent** — geführte Sprachwahl, Audiotests, empfohlene Einstellungen (NVIDIA + Small oder CPU + Base) und Download nur fehlender Modelle.
 
 ## Screenshots
 
-Gesprächsansicht und getrennte Untertitelstile (englische Oberfläche, Erfassung gestoppt).
+Voxora 1.5.4, englische Oberfläche.
 
-![Voxora — Conversation](docs/screenshots/conversation.png)
+![Voxora — Unterhaltung mit Live-Untertiteln und Darstellungs-Schublade](docs/screenshots/conversation.png)
+
+| | |
+|:---:|:---:|
+| **Darstellung** — getrennte Stile für beide Untertitelfenster<br>![Voxora — Darstellung](docs/screenshots/appearance.png) | **Audio** — Geräte, Tests und Schwellenwerte<br>![Voxora — Audio](docs/screenshots/audio.png) |
+| **Verlauf** — zusammengeführte Ansicht, Suche und Export<br>![Voxora — Verlauf](docs/screenshots/history.png) | **Hilfe & Diagnose** — Protokoll, Bericht und Updates<br>![Voxora — Hilfe & Diagnose](docs/screenshots/help.png) |
+| **Modelle** — Whisper und Übersetzungssprachen<br>![Voxora — Modelle](docs/screenshots/models.png) | **Profile** — gespeicherte Sprach-, Audio- und Stileinstellungen<br>![Voxora — Profile](docs/screenshots/profiles.png) |
 
 <details>
-<summary>Unabhängige Darstellungseinstellungen für beide Untertitelfenster.</summary>
+<summary>Einrichtungsassistent</summary>
 
-![Voxora — Appearance](docs/screenshots/appearance.png)
+![Voxora — Einrichtungsassistent](docs/screenshots/assistant.png)
 
 </details>
 
 ## Funktionen
 
-- Zwei unabhängige Audiokanäle: Discord/Desktop-Ausgabe und Mikrofon.
-- Zwei Untertitelfenster mit getrennten Einstellungen für Schrift, Größe, Farben, Deckkraft, Ausrichtung und Originaltext.
-- Verlauf nebeneinander und getrennte TXT-/JSON-Exporte.
-- Lokale Spracherkennung mit faster-whisper und Übersetzung mit Argos Translate.
-- Oberfläche auf Deutsch, Englisch, Französisch und Spanisch; vorbereitete Übersetzungsmodelle für diese vier Sprachen.
-- Beschleunigung mit kompatiblen NVIDIA-Grafikkarten oder Verarbeitung auf der CPU.
+- **Zwei unabhängige Audiokanäle:** Discord/Desktop-Ausgabe (**Was ich höre**) und Mikrofon (**Meine Stimme**), jeweils mit eigenem Sprachpaar, Schwellenwert und Untertiteln.
+- **Zwei schwebende Untertitelfenster:** jedes mit eigener Schrift, Größe, Farben, Deckkraft, Ausrichtung, rahmenlosem Modus und Originaltext.
+- **Lokale Erkennung und Übersetzung:** faster-whisper mit Silero VAD und Argos Translate. Nach der Modellvorbereitung offline nutzbar. NVIDIA-Beschleunigung oder CPU-Modus.
+- **Sprachen:** Oberfläche und Übersetzungsmodelle auf Deutsch, Englisch, Französisch und Spanisch. Automatisch bereitet alle vier vor; eine feste Ausgangssprache lädt nur die nötigen Richtungen. Weitere Sprachen brauchen kompatible Modelle.
+- **Verlauf und Profile:** Zeilen bleiben während des Zuhörens im Speicher, zusammengeführt oder pro Kanal, mit Suche und TXT/JSON-Export; speichere eine komplette Einrichtung als Profil.
+- **Assistent und einfache Updates:** eigenständiges Setup, schnelles Update an Ort und Stelle, In-App-Updates von GitHub, lokales technisches Protokoll und Diagnosebericht per Klick, ohne Audio oder Untertitel.
 
-Voxora erfasst die gesamte ausgewählte Audioausgabe, einschließlich anderer Anwendungen. Einzelne Discord-Nutzer werden nicht isoliert oder als Sprecher identifiziert. Um einem Freund die Übersetzung Ihrer Stimme zu zeigen, teilen Sie selbst das Fenster „Voxora — Meine Stimme“ in Discord oder OBS.
+Voxora erfasst die gesamte ausgewählte Windows-Audioausgabe, einschließlich anderer Anwendungen. Einzelne Discord-Nutzer werden nicht isoliert oder als Sprecher identifiziert. Mikrofon- und Desktop-Untertitel laufen unabhängig. Um einem Freund die Übersetzung Ihrer Stimme zu zeigen, teilen Sie selbst das Fenster **Voxora — Meine Stimme** in Discord oder OBS.
 
-## Download und Installation
+## Download und Installation (Windows)
 
-Über Durchsuchen kannst du Laufwerk und Installationsordner wählen. Bei einem eigenen Speicherort bleiben Modelle und Downloads auf demselben Laufwerk im gewählten Voxora-Ordner. Standardmäßig bleiben die Daten in LocalAppData/Voxora. Der Speicherort wird gespeichert. Verbindungen haben ein Zeitlimit, Pause reagiert sofort und fehlende Release-Dateien werden deutlich gemeldet.
+Lade **[Voxora-1.5.4-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.4/Voxora-1.5.4-Setup.exe)** unter [Releases](https://github.com/SaruTeki/Voxora/releases) herunter.
 
-### Empfohlen: ein Setup-Programm
-
-Lade **[Voxora-1.5.2-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.2/Voxora-1.5.2-Setup.exe)** unter [Releases](https://github.com/SaruTeki/Voxora/releases) herunter.
-
-1. Starte Setup. Es lädt die Anwendung und installiert sie ohne Administratorrechte für dein Windows-Konto. Falls WebView2 fehlt, wird die offizielle Microsoft-Komponente nach Signaturprüfung installiert.
-2. Öffne Voxora und wähle beide Übersetzungsrichtungen im Assistenten.
-3. Teste Mikrofon und Discord-Ausgabe: zuerst zwei Sekunden still bleiben, dann sprechen oder Audio abspielen. Es wird kein Audio gespeichert.
+1. Schließe Voxora und starte dann das Setup. Es installiert die Anwendung und ihre Python-Laufzeit ohne Administratorrechte für dein Windows-Konto. Es prüft seinen Inhalt und installiert bei Bedarf Microsoft WebView2 nach Signaturprüfung.
+2. Öffne Voxora. Der Einrichtungsassistent hilft bei der Wahl beider Richtungen, beim Testen beider Audiogeräte, beim Anwenden der empfohlenen Einstellungen und beim Laden nur fehlender Modelle.
+3. Teste unter **Audio** beide Geräte: zuerst zwei Sekunden still bleiben, dann sprechen oder Discord-Audio abspielen. Es wird kein Audio gespeichert.
 4. Übernimm die Empfehlung (NVIDIA + Small oder CPU + Base) und lade nur fehlende Modelle für deine Auswahl.
-5. Schließe den Assistenten nach erfolgreichen Audio- und Modellprüfungen ab. Er bleibt über das Menü erreichbar; „Später“ erlaubt die manuelle Einrichtung.
+5. Schließe den Assistenten ab, sobald Modelle und Audiotests bereit sind. Du kannst ihn in der Seitenleiste als **Einrichtung** erneut öffnen oder „Später“ wählen.
 
-Unterbrochene Anwendungsdownloads werden fortgesetzt. Übersetzungsmodelle unterstützen Pause/Fortsetzen; Sprachmodelle nutzen den fortsetzbaren Hugging-Face-Cache. Starte unterbrochene Downloads erneut. Automatisch bereitet Französisch, Englisch, Deutsch und Spanisch vor; eine feste Ausgangssprache beschränkt Downloads auf die benötigten Richtungen. Manche Übersetzungen verwenden Englisch als Zwischensprache.
+Ist Voxora bereits installiert, erkennt das Setup es und bietet **Voxora aktualisieren** an. Dieses schnelle Update ersetzt nur die Anwendungsdateien und entfernt den alten Ordner `__pycache__`; Python-Laufzeit, Einstellungen und Modelle bleiben erhalten.
 
-Die Setup-EXE ist klein, lädt aber etwa **1,75 GB** für die Anwendung und danach die ausgewählten Modelle. Mehrere GB freier Speicher sind nötig. Internet ist für Downloads erforderlich; danach funktionieren Erkennung und Übersetzung offline.
+Voxora kann sich auch unter **Hilfe & Diagnose > Voxora aktualisieren** selbst aktualisieren: **Nach Updates suchen** findet die neueste GitHub-Version, und **Jetzt aktualisieren** lädt das Update-Paket, prüft dessen SHA-256, installiert es und startet Voxora neu. Gibt es kein Update-Paket, öffnet die Karte die Release-Seite.
 
-Speicherplatz: etwa **3,3 GB** für die Anwendung, **0,3–1,3 GB** für übliche Base/Small-Modelle und **1,75 GB** für den temporären Download. Setup benötigt **7 GB frei** und entfernt seine ZIP nach erfolgreicher Installation. Größere Modelle können mehr Platz benötigen.
+Über Durchsuchen kannst du Laufwerk und Installationsordner wählen. Bei einem eigenen Speicherort bleiben Modelle und Downloads auf demselben Laufwerk im gewählten Voxora-Ordner. Standardmäßig bleiben die Daten in LocalAppData/Voxora. Der Speicherort wird gespeichert. Pause beendet die Installation und entfernt die teilweise Kopie.
+
+Das Setup ist eigenständig: Es lädt die Anwendung nicht herunter. Übersetzungsmodelle unterstützen Pause/Fortsetzen; Sprachmodelle nutzen den fortsetzbaren Hugging-Face-Cache. Starte unterbrochene Downloads erneut. Automatisch bereitet Französisch, Englisch, Deutsch und Spanisch vor; eine feste Ausgangssprache beschränkt Downloads auf die benötigten Richtungen. Manche Übersetzungen verwenden Englisch als Zwischensprache.
+
+Die Setup-Datei ist etwa **1,77 GB (1,65 GiB)** groß. Internet ist für Modelle und bei Bedarf für Microsoft WebView2 nötig. Nach der Modellvorbereitung funktionieren Erkennung und Übersetzung offline. Windows SmartScreen kann warnen, da das Setup nicht signiert ist.
+
+Speicherplatz: etwa **3,3 GB** für die Anwendung, **0,3–1,3 GB** für übliche Base/Small-Modelle und eine **1,77 GB** große Setup-Datei. Das Setup benötigt **7 GB frei**. Größere Modelle können mehr Platz benötigen.
 
 ### Manuelle / portable Installation
 
-Für Version 1.5.2 zuerst die 1.5.0-Anwendungs-ZIP entpacken, danach [Voxora-1.5.2-Patch.zip](https://github.com/SaruTeki/Voxora/releases/download/v1.5.2/Voxora-1.5.2-Patch.zip) in denselben Zielordner entpacken, Voxora-Ordner zusammenführen und Dateien ersetzen. Die Setup-EXE erledigt dies automatisch.
+Das Setup 1.5.4 ist die unterstützte Installation. Es installiert die Anwendung und ihre Python-Laufzeit zusammen und lädt die Anwendung nicht herunter. Eine separate portable ZIP wird für diese Version nicht veröffentlicht.
 
-Entpacke `Voxora-1.5.0-App-Windows.zip` vollständig und starte `Voxora.exe`. Bereite Modelle im Assistenten vor oder verwende einen kompatiblen `models/`-Ordner. Das optionale [Modellpaket 1.4.0](https://github.com/SaruTeki/Voxora/releases/download/v1.4.0/Voxora-1.4.0-Models.zip) bleibt kompatibel: seinen Ordner `Voxora/models/` in die portable Installation übernehmen.
-
-Die installierte Version speichert Einstellungen und Modelle in `%LOCALAPPDATA%/Voxora`, die portable Version neben der Anwendung. Alle portablen Dateien zusammen behalten. `data-location.txt` nicht aus einer installierten Version in eine portable kopieren.
+Die installierte Version behält Einstellungen und Modelle in `%LOCALAPPDATA%/Voxora`; eine eigene Installation behält sie in ihrem Ordner `Data`. Kopiere `data-location.txt` nicht aus einer installierten Version in einen portablen Ordner.
 
 Voraussetzungen: Windows 10/11 (64 Bit), Microsoft Edge WebView2 und genügend Speicherplatz. Eine kompatible NVIDIA-Karte mit Treiber ist optional; CPU-Modus ist verfügbar. Leistung und Qualität hängen von Rechner, Modell und Audio ab.
 
-## Verwendung
+## Erste Schritte
 
-1. Wählen Sie unter Audio dieselbe Audioausgabe wie in Discord und Ihr Mikrofon.
-2. Stellen Sie in jeder Spalte Ausgangs- und Zielsprache ein.
-3. Starten Sie die Ausgabe- und/oder Mikrofonerfassung.
-4. Öffnen Sie die Untertitelfenster und passen Sie deren Darstellung getrennt an.
-5. Exportieren Sie die Verläufe über den jeweiligen Exportknopf.
+1. Öffne **Audio**, wähle dieselbe Ausgabe wie Discord und dein Mikrofon. Teste beide und passe die Schwellenwerte an, falls Hintergrundgeräusche Zeilen auslösen.
+2. Öffne **Unterhaltung** und wähle in jedem Bereich die gesprochene und die gelesene Sprache.
+3. Starte **Was ich höre** und/oder **Meine Stimme** mit den Schaltflächen auf den Sitzungskarten.
+4. Öffne ein schwebendes Untertitelfenster und passe jeden Stil einzeln unter **Darstellung** (oder in der seitlichen Schublade) an.
+5. Durchsuche die Zeilen im **Verlauf** und exportiere die aktive Ansicht als TXT oder JSON. Speichere deine liebste Einrichtung in **Profile**.
 
-Vorbereitete Modelle ermöglichen Offline-Nutzung. Zum Herunterladen fehlender Modelle über „Modelle vorbereiten“ ist Internet nötig. Weitere angebotene Sprachen benötigen kompatible Modelle. Die automatische Spracherkennung kann bei kurzen Sätzen oder Hintergrundgeräuschen Fehler machen; eine feste Ausgangssprache ist oft zuverlässiger. Erkennung und Übersetzung können Fehler enthalten und benötigen Verarbeitungszeit.
+Vorbereitete Modelle ermöglichen Offline-Nutzung. Zum Herunterladen fehlender Modelle über „Modelle vorbereiten“ ist Internet nötig. Die automatische Spracherkennung kann bei kurzen Sätzen oder Hintergrundgeräuschen Fehler machen; eine feste Ausgangssprache ist oft zuverlässiger. Erkennung und Übersetzung können Fehler enthalten und benötigen Verarbeitungszeit.
 
 ## Datenschutz
 
-Erkennung und Übersetzung laufen lokal. Die Anwendung speichert kein Audio. Der Verlauf bleibt im Arbeitsspeicher, sofern Sie ihn nicht selbst exportieren. Einstellungen und Profile werden lokal gespeichert. Das Stummschalten in Discord stoppt die Mikrofonerfassung in Voxora nicht: Verwenden Sie dort die Stopptaste des Mikrofonkanals.
+Erkennung und Übersetzung laufen lokal. Die Anwendung speichert kein Audio. Der Verlauf bleibt im Arbeitsspeicher, sofern Sie ihn nicht selbst exportieren. Einstellungen und Profile werden lokal gespeichert. Das Protokoll speichert nur technische Ereignisse, niemals Audio oder Untertitel. Das Stummschalten in Discord stoppt die Mikrofonerfassung in Voxora nicht: Verwenden Sie dort die Stopptaste des Mikrofonkanals.
 
 Die Oberfläche verwendet eine lokale WebView2-Seite. Windows, WebView2 und Drittanbieterbibliotheken haben eigene Verhaltensweisen und Bedingungen. Beim Herunterladen zusätzlicher Modelle werden deren Download-Dienste kontaktiert.
 
@@ -87,3 +113,5 @@ Anweisungen zum Start aus dem Quellcode finden Sie im [englischen Handbuch](READ
 ## Fehler melden
 
 Nutzen Sie [Issues](https://github.com/SaruTeki/Voxora/issues). Geben Sie Windows-Version, GPU-/CPU-Modus und Schritte zur Reproduktion an. Entfernen Sie private Gespräche aus Screenshots und Protokollen, bevor Sie diese veröffentlichen.
+
+Klicke am unteren Rand der Seitenleiste auf **Diagnose kopieren**, um Version, Windows-Build, GPU, Modell und letzten Fehler zu kopieren. Die dort genannte Datei `journal.log` enthält nur technische Ereignisse: kein Audio und keine Untertitel.
