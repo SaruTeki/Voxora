@@ -5,6 +5,7 @@ let currentPage='conversation',histTab='all';
 let historyModel={discord:[],microphone:[]},historySeq=0;
 let helpData=null,profilesData={},booted=false,modelPending=false;
 let updatePolling=false,updateRestarting=false;
+let uninstallInfo=null,uninstallBusy=false;
 let voiceCatalog=null,voiceFilter='',voiceFilterTouched=false,voiceJob=null,voiceJobHandled=0;
 const audioTesting={discord:false,microphone:false};
 const $=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>Array.from(p.querySelectorAll(s));
@@ -814,6 +815,7 @@ async function refreshHelp(){
   const data=await api('help_info');
   if(!data)return;
   helpData=data;
+  paintUninstall(data.uninstall);
   $('#stat-version').textContent='Voxora '+data.version;
   $('#stat-windows').textContent=data.windows;
   const gpuNames=(data.gpu?.names||[]).join(', ')||t('Aucun GPU détecté');
@@ -924,6 +926,29 @@ async function installUpdate(){
   startUpdatePolling();
 }
 async function openReleasePage(){await api('open_release_page')}
+function paintUninstall(info){
+  uninstallInfo=info||null;
+  const card=$('#uninstall-card');if(!card)return;
+  const available=Boolean(info?.available);card.hidden=!available;
+  const paths=$('#uninstall-paths');
+  if(paths&&available)paths.textContent=`${t('Réglages et modèles')} : ${info.data_dir||''}`;
+}
+async function openUninstall(){
+  if(!uninstallInfo?.available||uninstallBusy)return;
+  await flush();
+  const path=$('#uninstall-data-path');if(path)path.textContent=uninstallInfo.data_dir||'';
+  const modal=$('#uninstall-modal');if(!modal)return;
+  translateDOM(modal);modal.hidden=false;
+}
+function closeUninstall(){const modal=$('#uninstall-modal');if(modal)modal.hidden=true}
+async function confirmUninstall(keep){
+  if(uninstallBusy||!uninstallInfo?.available)return;
+  uninstallBusy=true;closeUninstall();
+  const buttons=$$('#uninstall-modal .choice');buttons.forEach(b=>b.disabled=true);
+  toast(t(keep?'Désinstallation de Voxora… Vos réglages et modèles sont conservés.':'Désinstallation de Voxora…'));
+  const result=await api('uninstall_start',Boolean(keep));
+  if(!result){uninstallBusy=false;buttons.forEach(b=>b.disabled=false);}
+}
 function formatBytes(bytes){
   const value=Number(bytes)||0;
   if(value<1024)return value+' '+t('o');
@@ -1058,6 +1083,7 @@ document.addEventListener('click',event=>{
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'){
     const alert=$('#alert');if(alert)alert.hidden=true;
+    closeUninstall();
     closeModelMenu();
     closeInspector();
   }

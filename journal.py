@@ -12,7 +12,7 @@ import time
 
 import runtime
 
-VERSION = '1.6.0'
+VERSION = '1.6.1'
 MAX_BYTES = 400_000
 LOCK = threading.Lock()
 RECENT_LOCK = threading.Lock()

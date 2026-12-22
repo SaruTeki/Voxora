@@ -21,12 +21,12 @@ using System.Security.Cryptography.X509Certificates;
 [assembly: AssemblyProduct("Voxora")]
 [assembly: AssemblyCompany("SaruTeki")]
 [assembly: AssemblyCopyright("Copyright © 2026 SaruTeki")]
-[assembly: AssemblyVersion("1.6.0.0")]
-[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.6.1.0")]
+[assembly: AssemblyFileVersion("1.6.1.0")]
 class Setup : Form {
- const string Version="1.6.0";
- const string PayloadUrl="https://github.com/SaruTeki/Voxora/releases/download/v1.6.0/Voxora-1.6.0-App-Windows.zip";
- const string PayloadHash="02c99112d9a6a50e47de5b51f4f12036df580f275ca4c048da9631411690d263";
+ const string Version="1.6.1";
+ const string PayloadUrl="https://github.com/SaruTeki/Voxora/releases/download/v1.6.1/Voxora-1.6.1-App-Windows.zip";
+ const string PayloadHash="36b911930d672b9650f6ddb4f8b3a1c059ae0b23adbacdc7a30122976fc669ce";
  const long PayloadFooterSize=56L;
  Label heading=new Label(),info=new Label(),details=new Label(),subtitle=new Label(),steps=new Label(),storageHeading=new Label(),storageBody=new Label(),footnote=new Label();
  AccentProgress progress=new AccentProgress();Button action=new Button(),pause=new Button();ComboBox locale=new ComboBox();
@@ -405,11 +405,13 @@ class Setup : Form {
   string settingsPath=Path.Combine(dataDir,"settings.json");
   if(!File.Exists(settingsPath))File.WriteAllText(settingsPath,"{\"interface_language\":\""+locale.Items[language].ToString()+"\"}");
   if(!testRun){
-   CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Voxora.lnk"));
+   CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Voxora.lnk"),"Voxora.exe");
+   CreateUninstallShortcut();
    try{using(var key=Registry.CurrentUser.CreateSubKey(@"Software\Voxora")){key.SetValue("InstallRoot",installRoot);key.SetValue("Version",Version);key.SetValue("InstallPath",destination);}}catch{}
+   WriteShellRegistration();
   }
   File.WriteAllText(Path.Combine(destination,"INSTALLATION-INFO.txt"),"Application: "+destination+Environment.NewLine+"Settings and models: "+dataDir+Environment.NewLine+"Version: "+Version+Environment.NewLine);
-  if(!testRun&&shortcut.Checked)CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Voxora.lnk"));
+  if(!testRun&&shortcut.Checked)CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Voxora.lnk"),"Voxora.exe");
   try{File.Delete(cache);}catch{}
   installed=true;RefreshStorage();progress.Value=100;
   info.Text=T("Voxora a été mis à jour. Vos réglages, modèles et le moteur Python sont conservés.|Voxora has been updated. Your settings, models and the Python runtime are kept.|Voxora wurde aktualisiert. Einstellungen, Modelle und die Python-Laufzeit bleiben erhalten.|Voxora se ha actualizado. Se conservan tus ajustes, modelos y el motor Python.");details.Text=destination;
@@ -464,11 +466,13 @@ class Setup : Form {
     try{Directory.Delete(backup,true);}catch{}
    }else Directory.Move(ready,destination);
    if(!testRun){
-    CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Voxora.lnk"));
+    CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Voxora.lnk"),"Voxora.exe");
+    CreateUninstallShortcut();
     try{using(var key=Registry.CurrentUser.CreateSubKey(@"Software\Voxora")){key.SetValue("InstallRoot",installRoot);key.SetValue("Version",Version);key.SetValue("InstallPath",destination);}}catch{}
+    WriteShellRegistration();
    }
    File.WriteAllText(Path.Combine(destination,"INSTALLATION-INFO.txt"),"Application: "+destination+Environment.NewLine+"Settings and models: "+dataDir+Environment.NewLine+"Version: "+Version+Environment.NewLine);
-   if(!testRun&&shortcut.Checked)CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Voxora.lnk"));
+   if(!testRun&&shortcut.Checked)CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Voxora.lnk"),"Voxora.exe");
    try{File.Delete(cache);}catch{}
    installed=true;RefreshStorage();progress.Value=100;info.Text=T("Voxora est installé. L’assistant de démarrage préparera vos langues et modèles.|Voxora is installed. The setup assistant will prepare your languages and models.|Voxora ist installiert. Der Assistent richtet Sprachen und Modelle ein.|Voxora está instalado. El asistente preparará tus idiomas y modelos.");details.Text=destination;
   }catch(PayloadUnavailableException){
@@ -488,7 +492,16 @@ class Setup : Form {
    action.Text=installed?T("Ouvrir Voxora|Open Voxora|Voxora öffnen|Abrir Voxora"):newerInstalled?T("Version récente détectée|Newer version detected|Neuere Version erkannt|Versión más reciente detectada"):update?T("Mettre à jour Voxora|Update Voxora|Voxora aktualisieren|Actualizar Voxora"):T("Installer / reprendre|Install / resume|Installieren / fortsetzen|Instalar / reanudar");
   }
  }
- void CreateShortcut(string path){dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));dynamic link=shell.CreateShortcut(path);link.TargetPath=Path.Combine(destination,"Voxora.exe");link.WorkingDirectory=destination;link.IconLocation=Path.Combine(destination,"icon.ico");link.Save();}
+ void CreateShortcut(string path,string executable){dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));dynamic link=shell.CreateShortcut(path);link.TargetPath=Path.Combine(destination,executable);link.WorkingDirectory=destination;link.IconLocation=Path.Combine(destination,"icon.ico");link.Save();}
+ void CreateUninstallShortcut(){
+  if(!File.Exists(Path.Combine(destination,"Uninstall.exe")))return;
+  try{CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),T("Désinstaller Voxora|Uninstall Voxora|Voxora deinstallieren|Desinstalar Voxora")+".lnk"),"Uninstall.exe");}catch{}
+ }
+ void WriteShellRegistration(){
+  try{using(var key=Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Voxora")){
+   key.SetValue("DisplayName","Voxora");key.SetValue("DisplayVersion",Version);key.SetValue("Publisher","SaruTeki");key.SetValue("InstallLocation",destination);key.SetValue("DisplayIcon",Path.Combine(destination,"icon.ico"));key.SetValue("UninstallString","\""+Path.Combine(destination,"Uninstall.exe")+"\"");key.SetValue("NoModify",1,RegistryValueKind.DWord);key.SetValue("NoRepair",1,RegistryValueKind.DWord);
+  }}catch{}
+ }
  void StartVoxora(){Process.Start(new ProcessStartInfo(Path.Combine(destination,"Voxora.exe")){WorkingDirectory=destination});}
  [STAThread] static void Main(string[] args){
 #if TEST
@@ -502,7 +515,7 @@ class Setup : Form {
    string root=Path.GetFullPath(args[2]);if(Directory.Exists(root))Directory.Delete(root,true);Directory.CreateDirectory(root);
    var form=new Setup();form.testRun=true;form.payloadSource=args[1];form.SetLocations(root);SynchronizationContext.SetSynchronizationContext(null);form.Install().GetAwaiter().GetResult();
    if(!form.installed)throw new Exception("Installation did not complete: "+form.info.Text+" | "+form.details.Text);
-   if(!File.Exists(Path.Combine(form.destination,"Voxora.exe"))||!File.Exists(Path.Combine(form.destination,"python","python.exe")))throw new Exception("Installed application incomplete");
+   if(!File.Exists(Path.Combine(form.destination,"Voxora.exe"))||!File.Exists(Path.Combine(form.destination,"python","python.exe"))||!File.Exists(Path.Combine(form.destination,"Uninstall.exe")))throw new Exception("Installed application incomplete");
    File.WriteAllText(Path.Combine(root,"install-test.txt"),"passed "+form.destination);form.Dispose();return;
   }
   if(args.Length==3 && args[0]=="--update-test"){
@@ -515,6 +528,7 @@ class Setup : Form {
    string locationFile=Path.Combine(form.destination,"data-location.txt");string preserved=Path.Combine(root,"CustomData");File.WriteAllText(locationFile,preserved);
    SynchronizationContext.SetSynchronizationContext(null);form.Install().GetAwaiter().GetResult();
    if(!form.installed)throw new Exception("Update did not complete: "+form.info.Text+" | "+form.details.Text);
+   if(!File.Exists(Path.Combine(form.destination,"Uninstall.exe")))throw new Exception("Update did not install Uninstall.exe");
    if(!File.Exists(marker)||File.ReadAllText(marker)!="keep")throw new Exception("Update replaced the Python runtime");
    if(File.ReadAllText(Path.Combine(form.destination,"app.py"))=="outdated")throw new Exception("Update did not replace application files");
    if(Directory.Exists(pycache))throw new Exception("Update left __pycache__ folder");
@@ -548,7 +562,7 @@ class Setup : Form {
     VerifyEmbedded(args[1],offset,length,expected);
     string stage=Path.Combine(args[2],"stage");if(Directory.Exists(stage))Directory.Delete(stage,true);
     ExtractEmbedded(args[1],offset,length,stage,CancellationToken.None,null);
-    if(!File.Exists(Path.Combine(stage,"Voxora","Voxora.exe"))||!File.Exists(Path.Combine(stage,"Voxora","python","python.exe"))||!File.Exists(Path.Combine(stage,"Voxora","journal.py")))throw new Exception("Incomplete application archive");
+    if(!File.Exists(Path.Combine(stage,"Voxora","Voxora.exe"))||!File.Exists(Path.Combine(stage,"Voxora","python","python.exe"))||!File.Exists(Path.Combine(stage,"Voxora","journal.py"))||!File.Exists(Path.Combine(stage,"Voxora","Uninstall.exe")))throw new Exception("Incomplete application archive");
     File.WriteAllText(result,"passed "+length);
    }catch(Exception error){File.WriteAllText(result,"failed: "+error);Environment.ExitCode=1;}
    return;

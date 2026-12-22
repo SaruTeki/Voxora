@@ -8,8 +8,8 @@ using System.Reflection;
 [assembly: AssemblyProduct("Voxora")]
 [assembly: AssemblyCompany("SaruTeki")]
 [assembly: AssemblyCopyright("Copyright © 2026 SaruTeki")]
-[assembly: AssemblyVersion("1.6.0.0")]
-[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.6.1.0")]
+[assembly: AssemblyFileVersion("1.6.1.0")]
 class Launcher {
  [STAThread] static void Main() {
   string folder=AppDomain.CurrentDomain.BaseDirectory;

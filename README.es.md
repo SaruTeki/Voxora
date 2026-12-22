@@ -1,6 +1,6 @@
 # Voxora
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-1.6.0-c4a7ff?style=flat-square)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-1.6.1-c4a7ff?style=flat-square)
 ![Plataforma](https://img.shields.io/badge/plataforma-Windows%2010%2F11%20x64-9d78ec?style=flat-square)
 ![Sin conexión](https://img.shields.io/badge/sin%20conexi%C3%B3n%20tras%20los%20modelos-93e0be?style=flat-square)
 
@@ -8,14 +8,13 @@
 
 Transcripción y traducción de voz gratuitas y locales para Windows y Discord, con subtítulos en directo en una sola ventana.
 
-**[Descargar Voxora-1.6.0-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.6.0/Voxora-1.6.0-Setup.exe)** — el instalador autónomo completo (unos 1,73 GB). No hace falta ningún ZIP de parche. Consulta las [notas de la versión 1.6.0](https://github.com/SaruTeki/Voxora/releases/tag/v1.6.0) o [todas las versiones](https://github.com/SaruTeki/Voxora/releases).
+**[Descargar Voxora-1.6.1-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.6.1/Voxora-1.6.1-Setup.exe)** — el instalador autónomo completo (unos 1,73 GB). No hace falta ningún ZIP de parche. Consulta las [notas de la versión 1.6.1](https://github.com/SaruTeki/Voxora/releases/tag/v1.6.1) o [todas las versiones](https://github.com/SaruTeki/Voxora/releases).
 
-## Novedades de la 1.6.0
+## Novedades de la 1.6.1
 
-- **Voces descargables:** la nueva tarjeta **Voces descargables** en **Audio** ofrece 131 voces Piper gratuitas para los 25 idiomas de Voxora. Filtra por idioma y descarga una voz con progreso, pausa y reanudación. Cada voz se comprueba tras la descarga y después lee las traducciones sin conexión.
-- **Elección de voz:** la lista **Voz de lectura** muestra primero las voces descargadas y luego las voces de Windows. En modo **Automático**, Voxora usa una voz descargada para el idioma de destino si está instalada; si no, una voz de Windows de ese idioma; si no, su voz predeterminada.
-- **Reproducción:** las voces Piper usan los mismos controles de velocidad y volumen que las voces de Windows, y **Detener voz** las corta al instante. Elimina una voz descargada en la tarjeta para liberar espacio en disco.
-- **Motor incluido:** el instalador y la actualización integrada incluyen el motor de voz. Las voces de Windows siguen disponibles como respaldo.
+- **Desinstalar desde Voxora:** **Ayuda y diagnóstico > Desinstalar Voxora** cierra Voxora, elimina los archivos de la aplicación, sus accesos directos y su entrada de Windows, y pregunta si quieres conservar tus ajustes y modelos.
+- **Conservar o eliminar tus datos:** conserva ajustes, modelos, perfiles y voces descargadas para una próxima instalación, o elimínalo todo. El desinstalador espera a que Voxora libere sus archivos: Windows ya no bloquea la carpeta.
+- **Configuración de Windows:** Voxora aparece en **Configuración de Windows > Aplicaciones > Aplicaciones instaladas**, y un acceso directo del menú Inicio abre el mismo desinstalador.
 
 ## Una interfaz renovada, una sola ventana para todo
 
@@ -57,13 +56,13 @@ Voxora, interfaz en inglés.
 - **Reconocimiento y traducción locales:** faster-whisper con VAD Silero y Argos Translate. Funcionan sin conexión una vez preparados los modelos. Aceleración NVIDIA o modo CPU.
 - **Idiomas:** 25 idiomas para voces, reconocimiento y traducción (detección automática y 24 idiomas), con interfaz en español, inglés, francés y alemán. Los modelos de traducción se preparan bajo demanda; el inglés sirve de puente cuando hace falta.
 - **Historial y perfiles:** las líneas permanecen en memoria mientras escuchas, en vista combinada o por canal, con búsqueda y exportación TXT/JSON; guarda una configuración completa como perfil.
-- **Asistente y actualizaciones sencillas:** instalador autónomo, actualización rápida en el sitio, actualizaciones integradas desde GitHub, diario técnico local e informe de diagnóstico en un clic, sin audio ni subtítulos.
+- **Asistente, actualizaciones y desinstalación sencillos:** instalador autónomo, actualización rápida en el sitio, actualizaciones integradas desde GitHub, desinstalación limpia que puede conservar ajustes y modelos, diario técnico local e informe de diagnóstico en un clic, sin audio ni subtítulos.
 
 Voxora captura toda la salida de audio de Windows seleccionada, incluidas otras aplicaciones que la utilicen. No aísla a los usuarios de Discord ni identifica a cada hablante. Los subtítulos del micrófono y del escritorio funcionan de forma independiente. Para mostrar a un amigo la traducción de tu voz, comparte tú mismo la ventana **Voxora — Mi voz** en Discord u OBS.
 
 ## Descarga e instalación (Windows)
 
-Descarga **[Voxora-1.6.0-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.6.0/Voxora-1.6.0-Setup.exe)** desde [Releases](https://github.com/SaruTeki/Voxora/releases).
+Descarga **[Voxora-1.6.1-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.6.1/Voxora-1.6.1-Setup.exe)** desde [Releases](https://github.com/SaruTeki/Voxora/releases).
 
 1. Cierra Voxora y ejecuta el instalador. Instala la aplicación y su motor de Python para tu cuenta de Windows sin permisos de administrador. Verifica su contenido e instala Microsoft WebView2 si falta, tras comprobar la firma de Microsoft.
 2. Abre Voxora. El asistente te guía para elegir las dos direcciones, probar ambos dispositivos de audio, aplicar el ajuste recomendado y descargar solo los modelos que falten.
@@ -75,6 +74,8 @@ Si Voxora ya está instalado, el instalador lo detecta y ofrece **Actualizar Vox
 
 Voxora también puede actualizarse en **Ayuda y diagnóstico > Actualizar Voxora**: **Buscar actualizaciones** encuentra la última versión de GitHub y **Actualizar ahora** descarga el paquete, verifica su SHA-256, lo instala y reinicia Voxora. Si la versión no tiene paquete de actualización, la tarjeta abre la página de versiones.
 
+Para desinstalar Voxora, usa **Ayuda y diagnóstico > Desinstalar Voxora**, **Configuración de Windows > Aplicaciones > Aplicaciones instaladas**, el acceso directo **Desinstalar Voxora** del menú Inicio o `Uninstall.exe` en la carpeta de la aplicación. Voxora se cierra primero y luego elimina sus archivos; eliges si conservar o eliminar tus ajustes y modelos.
+
 Examinar permite elegir la unidad y la carpeta de instalación. Con una ubicación personalizada, los modelos y las descargas permanecen en la misma unidad, dentro de la carpeta Voxora elegida. La instalación predeterminada conserva los datos en LocalAppData/Voxora. La ubicación se recuerda. Pausa detiene la instalación y elimina la copia parcial.
 
 El instalador es autónomo: no descarga la aplicación. Los modelos de traducción admiten pausa/reanudación; los modelos de voz usan la caché reanudable de Hugging Face. Reinicia una descarga interrumpida para reanudarla. Automático prepara francés, inglés, alemán y español; un idioma de origen concreto limita las descargas a las direcciones necesarias. Algunas traducciones pasan por el inglés.
@@ -85,7 +86,7 @@ Almacenamiento: unos **3,4 GB** para la aplicación, **0,3–1,3 GB** para model
 
 ### Instalación manual / portátil
 
-El instalador 1.6.0 es la instalación admitida. Instala la aplicación y su motor de Python juntos y no descarga la aplicación. No se publica un ZIP portátil separado para esta versión.
+El instalador 1.6.1 es la instalación admitida. Instala la aplicación y su motor de Python juntos y no descarga la aplicación. No se publica un ZIP portátil separado para esta versión.
 
 La versión instalada conserva ajustes y modelos en `%LOCALAPPDATA%/Voxora`; una instalación personalizada los guarda en su carpeta `Data`. No copies `data-location.txt` de una instalación a una carpeta portátil.
 

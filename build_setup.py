@@ -6,7 +6,8 @@ The script:
   2. syncs application files and documents from the repository into the payload;
   3. writes the updated payload and computes its SHA-256;
   4. prepares Installer.cs (PayloadHash, version, URL, assembly versions) and,
-     when Launcher.cs differs from the payload copy, rebuilds Voxora.exe;
+     when Launcher.cs or Uninstaller.cs differs from the payload copy, rebuilds
+     Voxora.exe or Uninstall.exe;
   5. compiles the setup stub with the Voxora icon and appends payload and footer;
   6. stages the setup, SHA-256 file and release notes copy;
   7. optionally compiles a TEST stub and runs the install test;
@@ -61,6 +62,11 @@ REFERENCES = (
     "System.Net.Http.dll",
     "System.IO.Compression.dll",
     "System.IO.Compression.FileSystem.dll",
+    "Microsoft.CSharp.dll",
+)
+UNINSTALLER_REFERENCES = (
+    "System.Windows.Forms.dll",
+    "System.Drawing.dll",
     "Microsoft.CSharp.dll",
 )
 
@@ -289,6 +295,16 @@ def compile_launcher(csc: str, repo_dir: Path, launcher_path: Path, output_path:
         raise BuildError(f"compiler did not create {output_path}")
 
 
+def compile_uninstaller(csc: str, repo_dir: Path, uninstaller_path: Path, output_path: Path) -> None:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    command = [csc, "/nologo", "/target:winexe", "/codepage:65001", "/win32icon:icon.ico", f"/out:{output_path}"]
+    command += [f"/reference:{reference}" for reference in UNINSTALLER_REFERENCES]
+    command.append(str(uninstaller_path))
+    run_compiler(command, repo_dir, "compilation of Uninstall.exe")
+    if not output_path.is_file():
+        raise BuildError(f"compiler did not create {output_path}")
+
+
 def output_info(info: zipfile.ZipInfo) -> zipfile.ZipInfo:
     """Return a deflated copy of a source entry so stored inputs still compress."""
     copy = zipfile.ZipInfo(info.filename, date_time=info.date_time)
@@ -308,6 +324,7 @@ def rewrite_payload(
     csc: str,
     repo_dir: Path,
     launcher_source: Path | None,
+    uninstaller_source: Path | None,
     work_dir: Path,
 ) -> tuple[list[str], list[str]]:
     started = time.time()
@@ -341,6 +358,15 @@ def rewrite_payload(
                 compile_launcher(csc, repo_dir, launcher_source, launcher_exe)
                 launcher_bytes = launcher_exe.read_bytes()
 
+        uninstaller_bytes = None
+        if uninstaller_source is not None:
+            embedded = zip_source.read("Voxora/Uninstaller.cs") if "Voxora/Uninstaller.cs" in names else None
+            if embedded != uninstaller_source.read_bytes() or "Voxora/Uninstall.exe" not in names:
+                log("Uninstaller.cs differs from the payload copy: rebuilding Uninstall.exe ...")
+                uninstaller_exe = work_dir / "Uninstall.exe"
+                compile_uninstaller(csc, repo_dir, uninstaller_source, uninstaller_exe)
+                uninstaller_bytes = uninstaller_exe.read_bytes()
+
         existing_repo: set[str] = set()
         changed: list[str] = []
         unchanged = 0
@@ -359,6 +385,13 @@ def rewrite_payload(
                     else:
                         unchanged += 1
                     target.writestr(output_info(info), launcher_bytes)
+                    handled = True
+                elif info.filename == "Voxora/Uninstall.exe" and uninstaller_bytes is not None:
+                    if zip_source.read(info) != uninstaller_bytes:
+                        changed.append("Uninstall.exe (rebuilt)")
+                    else:
+                        unchanged += 1
+                    target.writestr(output_info(info), uninstaller_bytes)
                     handled = True
                 elif info.filename.startswith(PAYLOAD_PREFIX):
                     relative = info.filename[len(PAYLOAD_PREFIX):]
@@ -392,6 +425,12 @@ def rewrite_payload(
                 info.external_attr = 0o644 << 16
                 target.writestr(info, repo_files[relative].read_bytes())
                 added.append(relative)
+            if uninstaller_bytes is not None and "Voxora/Uninstall.exe" not in names:
+                info = zipfile.ZipInfo("Voxora/Uninstall.exe", date_time=(1980, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o644 << 16
+                target.writestr(info, uninstaller_bytes)
+                added.append("Uninstall.exe")
 
         log(f"Payload sync: {len(changed)} changed, {len(added)} added, {unchanged} unchanged")
         return changed, added
@@ -454,6 +493,30 @@ def update_launcher(path: Path, version: str) -> bool:
     )
     if count != 1:
         raise BuildError("cannot update AssemblyFileVersion in Launcher.cs")
+    changed = text != original
+    if changed:
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            handle.write(text)
+    return changed
+
+
+def update_uninstaller(path: Path, version: str) -> bool:
+    with path.open("r", encoding="utf-8", newline="") as handle:
+        original = handle.read()
+    validate_version(version)
+    assembly_version = version + ".0"
+    text, count = re.subn(r'(const string Version=")[^"]*(";)', lambda match: match.group(1) + version + match.group(2), original, count=1)
+    if count != 1:
+        raise BuildError("cannot update Version in Uninstaller.cs")
+    for name in ("AssemblyVersion", "AssemblyFileVersion"):
+        text, count = re.subn(
+            r'(\[assembly: ' + name + r'\(")[^"]*("\)\])',
+            lambda match: match.group(1) + assembly_version + match.group(2),
+            text,
+            count=1,
+        )
+        if count != 1:
+            raise BuildError(f"cannot update {name} in Uninstaller.cs")
     changed = text != original
     if changed:
         with path.open("w", encoding="utf-8", newline="") as handle:
@@ -561,7 +624,7 @@ def stage_update_package(payload_path: Path, version: str, output_dir: Path, sta
     staged_zip = output_dir / ("." + zip_name + ".tmp")
     staged_manifest = output_dir / ("." + manifest_name + ".tmp")
     staged_tmp_paths.extend([staged_zip, staged_manifest])
-    required = {"Voxora.exe", "desktop.py", "journal.py", "dashboard.html", "dashboard.js", "updater.py"}
+    required = {"Voxora.exe", "Uninstall.exe", "desktop.py", "journal.py", "dashboard.html", "dashboard.js", "updater.py"}
     seen: set[str] = set()
     count = 0
     try:
@@ -755,12 +818,15 @@ def main(argv: list[str] | None = None) -> int:
     output_dir = Path(args.output_dir).resolve() if args.output_dir else repo_dir / "dist"
     installer_source = repo_dir / "Installer.cs"
     launcher_source = repo_dir / "Launcher.cs"
+    uninstaller_source = repo_dir / "Uninstaller.cs"
     icon = repo_dir / "icon.ico"
     work_dir: Path | None = None
     staged_tmp_paths: list[Path] = []
     try:
         if not installer_source.is_file():
             raise BuildError(f"Installer.cs not found in {repo_dir}")
+        if not uninstaller_source.is_file():
+            raise BuildError(f"Uninstaller.cs not found in {repo_dir}")
         if not icon.is_file():
             raise BuildError(f"icon.ico not found in {repo_dir}")
         source_kind = "setup" if args.from_setup else "zip"
@@ -785,6 +851,13 @@ def main(argv: list[str] | None = None) -> int:
             except UnicodeDecodeError as error:
                 raise BuildError(f"Launcher.cs is not valid UTF-8: {error}") from error
             validate_product_parity(launcher_text, installer_text)
+
+        uninstaller_original = uninstaller_source.read_bytes()
+        try:
+            uninstaller_text = uninstaller_original.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise BuildError(f"Uninstaller.cs is not valid UTF-8: {error}") from error
+        validate_product_parity(uninstaller_text, installer_text)
 
         notes_source = repo_dir / "RELEASE_NOTES.md"
         if notes_source.is_file():
@@ -828,6 +901,12 @@ def main(argv: list[str] | None = None) -> int:
             validate_assembly_versions(launcher_work.read_text("utf-8"), version, "Launcher.cs")
             repo_files["Launcher.cs"] = launcher_work
 
+        uninstaller_work = work_dir / "Uninstaller.cs"
+        uninstaller_work.write_bytes(uninstaller_original)
+        update_uninstaller(uninstaller_work, version)
+        validate_assembly_versions(uninstaller_work.read_text("utf-8"), version, "Uninstaller.cs")
+        repo_files["Uninstaller.cs"] = uninstaller_work
+
         payload_path = work_dir / "payload.zip"
         setup_name = f"Voxora-{version}-Setup.exe"
 
@@ -837,7 +916,7 @@ def main(argv: list[str] | None = None) -> int:
         log(f"Source: {source_path} ({origin})")
 
         source_runtime = runtime_fingerprint(source_kind, source_path)
-        changed, added = rewrite_payload(source_kind, source_path, repo_files, payload_path, csc, repo_dir, launcher_work, work_dir)
+        changed, added = rewrite_payload(source_kind, source_path, repo_files, payload_path, csc, repo_dir, launcher_work, uninstaller_work, work_dir)
         if changed:
             log("Updated payload files: " + ", ".join(changed))
         if added:
@@ -893,14 +972,18 @@ def main(argv: list[str] | None = None) -> int:
                     expected_files[name] = candidate
             if launcher_work is not None:
                 expected_files["Launcher.cs"] = launcher_work
+            expected_files["Uninstaller.cs"] = uninstaller_work
             run_install_test(csc, repo_dir, version, work_installer, staged_setup, test_root, work_dir, expected_files)
 
         installer_new = work_installer.read_bytes()
         launcher_new = launcher_work.read_bytes() if launcher_work is not None else None
         launcher_changed = launcher_new is not None and launcher_new != launcher_original
+        uninstaller_new = uninstaller_work.read_bytes()
+        uninstaller_changed = uninstaller_new != uninstaller_original
 
         installer_written = False
         launcher_written = False
+        uninstaller_written = False
         try:
             if installer_changed:
                 write_atomic(installer_source, installer_new)
@@ -908,8 +991,16 @@ def main(argv: list[str] | None = None) -> int:
             if launcher_changed and launcher_new is not None and launcher_original is not None:
                 write_atomic(launcher_source, launcher_new)
                 launcher_written = True
+            if uninstaller_changed:
+                write_atomic(uninstaller_source, uninstaller_new)
+                uninstaller_written = True
             publish_outputs(staged)
         except BuildError:
+            if uninstaller_written:
+                try:
+                    write_atomic(uninstaller_source, uninstaller_original)
+                except BuildError as error:
+                    log(f"Warning: could not restore Uninstaller.cs: {error}")
             if launcher_written and launcher_original is not None:
                 try:
                     write_atomic(launcher_source, launcher_original)
@@ -930,6 +1021,8 @@ def main(argv: list[str] | None = None) -> int:
             log("Installer.cs already up to date")
         if launcher_changed:
             log(f"Launcher.cs updated (version {version})")
+        if uninstaller_changed:
+            log(f"Uninstaller.cs updated (version {version})")
         log(f"Setup: {output_dir / setup_name}")
         log(f"Size: {final_size} bytes ({final_size / 1024 ** 3:.2f} GiB)")
         log(f"SHA-256: {setup_digest}")

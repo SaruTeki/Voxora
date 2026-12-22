@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.1
+
+- Added a clean uninstaller: Help & diagnostics > Uninstall Voxora closes Voxora, removes the application files, shortcuts and Windows entry, and asks whether to keep or delete settings and models. It waits for Voxora to release its files so Windows no longer blocks the folder. / Ajout d’un désinstalleur propre : Aide et diagnostic > Désinstaller Voxora ferme Voxora, supprime les fichiers de l’application, les raccourcis et l’entrée Windows, et demande s’il faut garder ou supprimer les réglages et modèles. Il attend que Voxora libère ses fichiers pour que Windows ne bloque plus le dossier.
+- Voxora is listed in Windows Settings > Apps > Installed apps, with an Uninstall Voxora Start menu shortcut and Uninstall.exe in the application folder. In-app updates include the uninstaller; protected folders such as the user profile are never deleted. / Voxora apparaît dans Paramètres Windows > Applications > Applications installées, avec un raccourci Désinstaller Voxora dans le menu Démarrer et Uninstall.exe dans le dossier de l’application. Les mises à jour intégrées incluent le désinstalleur ; les dossiers protégés comme le profil utilisateur ne sont jamais supprimés.
+
 ## 1.6.0
 
 - Added downloadable Piper voices in Audio: 131 free voices for 25 languages, with a language filter, download progress, pause and resume, size and MD5 checks, offline playback, and delete. / Ajout des voix Piper téléchargeables dans Audio : 131 voix gratuites pour 25 langues, avec filtre par langue, progression du téléchargement, pause et reprise, vérification de la taille et du MD5, lecture hors ligne et suppression.

@@ -1,8 +1,8 @@
-VOXORA 1.6.0 — LOCAL VOICE SUBTITLES
+VOXORA 1.6.1 — LOCAL VOICE SUBTITLES
 
 EASY INSTALLATION AND UPDATE
-Download Voxora-1.6.0-Setup.exe from the official release:
-https://github.com/SaruTeki/Voxora/releases/tag/v1.6.0
+Download Voxora-1.6.1-Setup.exe from the official release:
+https://github.com/SaruTeki/Voxora/releases/tag/v1.6.1
 Close Voxora before installing or updating. Setup contains the application and
 its Python runtime, checks its payload, and installs for your Windows account
 without administrator rights. Microsoft WebView2 is installed if needed, after
@@ -17,6 +17,19 @@ Voxora can also check for updates in Help & diagnostics > Update Voxora.
 "Check for updates" finds the latest GitHub release. "Update now" downloads
 the update package, verifies its SHA-256, installs it and restarts Voxora.
 Settings, models and the Python runtime stay in place.
+
+UNINSTALL
+Open Help & diagnostics > Uninstall Voxora. Voxora closes first, then the
+uninstaller removes the application files, its shortcuts and its Windows entry,
+so Windows does not keep the folder locked. Before deleting anything, it asks
+whether to keep or delete your settings and models:
+- Keep settings and models: removes the application and keeps settings, models,
+  profiles and downloaded voices for a future installation.
+- Delete everything: also removes the Voxora data folder.
+Voxora also appears in Windows Settings > Apps > Installed apps. A Start menu
+shortcut "Uninstall Voxora" and Uninstall.exe in the application folder open
+the same uninstaller. Protected folders such as the user profile are never
+deleted. The uninstaller works in French, English, German and Spanish.
 
 DOWNLOADABLE VOICES
 The Audio page includes a Downloadable voices card with 131 free Piper voices
@@ -42,7 +55,7 @@ first two seconds, then speak or play Discord audio. No audio is saved.
 Installed settings and models are kept in %LOCALAPPDATA%/Voxora.
 
 PORTABLE VERSION
-No separate portable ZIP is published for 1.6.0. The setup installs the
+No separate portable ZIP is published for 1.6.1. The setup installs the
 application and its runtime together. Do not copy data-location.txt from an
 installed version into a portable folder.
 
@@ -62,7 +75,7 @@ components retain their own licenses. See LICENSE and THIRD_PARTY_NOTICES.md.
 
 Translated project guides: README.fr.md, README.de.md, README.es.md.
 
-VERSION 1.6.0
+VERSION 1.6.1
 Use the navigation rail for Conversation, Audio, Appearance, Models, History,
 Profiles, Help & diagnostics. The setup assistant appears automatically once
 and remains available from Setup in the sidebar.

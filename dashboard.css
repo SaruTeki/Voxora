@@ -471,6 +471,16 @@ img.language-flag{width:26px;height:18px;background:transparent}
 .modal pre{font:11.5px Consolas;white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto}
 .modal>button{margin-top:10px;float:right;min-height:34px;padding:0 14px;border-radius:8px;border:1px solid #d5b9ff;background:linear-gradient(125deg,#dfc6ff,#b38cf4);color:#1b1128;font-weight:600;font-size:12px}
 .modal:after{content:'';display:block;clear:both}
+.uninstall-modal p{margin:6px 0 10px}
+.uninstall-data-path{font:11px Consolas!important;color:#b3abc5!important;overflow-wrap:anywhere;margin:0 0 12px!important;white-space:normal!important}
+.uninstall-choices{display:flex;flex-direction:column;gap:9px;margin:12px 0 14px}
+.choice{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border:1px solid #3a3650;border-radius:11px;background:#1c1d2c;color:#ded8ec;font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.choice strong{font-size:12.5px;font-weight:650;color:#f1edfa}
+.choice span{font-size:11px;line-height:1.45;color:#b9b3c8}
+.choice:hover{border-color:#b898f0;background:#232237}
+.choice.danger:hover{border-color:#e58e9b;background:#2c2028}
+.choice:disabled{opacity:.55;cursor:default}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 #alert{z-index:7000}
 .guide-dialog{width:min(980px,94vw);max-height:92vh;overflow:auto;background:#1b1d2b;border:1px solid #56516a;border-radius:18px;padding:24px;box-shadow:0 20px 100px #0009}
 .guide-dialog .panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}

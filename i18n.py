@@ -619,3 +619,25 @@ Voix inconnue.|Unknown voice.|Unbekannte Stimme.|Voz desconocida.
 for _row in _PIPER_ROWS.strip().splitlines():
     _parts=_row.split('|')
     if len(_parts)==4:TRANSLATIONS[_parts[0]]=dict(zip(('en','de','es'),_parts[1:]))
+
+_UNINSTALL_ROWS = r"""
+Désinstaller Voxora|Uninstall Voxora|Voxora deinstallieren|Desinstalar Voxora
+Ferme Voxora, supprime les fichiers de l’application et demande si vous gardez vos réglages et vos modèles.|Closes Voxora, removes the application files and asks whether to keep your settings and models.|Schließt Voxora, entfernt die Anwendungsdateien und fragt, ob du deine Einstellungen und Modelle behalten möchtest.|Cierra Voxora, elimina los archivos de la aplicación y pregunta si quieres conservar tus ajustes y modelos.
+Désinstaller Voxora…|Uninstall Voxora…|Voxora deinstallieren…|Desinstalar Voxora…
+Voxora va être fermé, puis supprimé de cet ordinateur. Choisissez ce que vous voulez faire de vos réglages et de vos modèles :|Voxora will close, then be removed from this computer. Choose what to do with your settings and models:|Voxora wird geschlossen und dann von diesem Computer entfernt. Wähle, was mit deinen Einstellungen und Modellen geschehen soll:|Voxora se cerrará y se eliminará de este equipo. Elige qué hacer con tus ajustes y modelos:
+Réglages et modèles|Settings and models|Einstellungen und Modelle|Ajustes y modelos
+Garder les réglages et les modèles|Keep settings and models|Einstellungen und Modelle behalten|Conservar ajustes y modelos
+L’application est supprimée. Vos réglages, modèles et voix téléchargées restent pour une prochaine installation.|The application is removed. Your settings, models and downloaded voices stay for a future installation.|Die Anwendung wird entfernt. Einstellungen, Modelle und heruntergeladene Stimmen bleiben für eine spätere Installation erhalten.|Se elimina la aplicación. Tus ajustes, modelos y voces descargadas se conservan para una próxima instalación.
+Tout supprimer|Delete everything|Alles löschen|Eliminar todo
+L’application, les réglages, les modèles et les voix téléchargées sont supprimés. Cette action est définitive.|The application, settings, models and downloaded voices are removed. This cannot be undone.|Anwendung, Einstellungen, Modelle und heruntergeladene Stimmen werden gelöscht. Dies kann nicht rückgängig gemacht werden.|Se eliminan la aplicación, los ajustes, los modelos y las voces descargadas. Esta acción es definitiva.
+Désinstallation de Voxora…|Uninstalling Voxora…|Voxora wird deinstalliert…|Desinstalando Voxora…
+Désinstallation de Voxora… Vos réglages et modèles sont conservés.|Uninstalling Voxora… Your settings and models are kept.|Voxora wird deinstalliert… Deine Einstellungen und Modelle bleiben erhalten.|Desinstalando Voxora… Tus ajustes y modelos se conservan.
+La désinstallation est disponible sous Windows uniquement.|Uninstall is available on Windows only.|Die Deinstallation ist nur unter Windows verfügbar.|La desinstalación solo está disponible en Windows.
+Désinstalleur introuvable. Téléchargez l’installateur complet.|Uninstaller not found. Download the full setup.|Deinstallationsprogramm nicht gefunden. Lade das vollständige Setup herunter.|No se encuentra el desinstalador. Descarga el instalador completo.
+Attendez la fin de la mise à jour avant de désinstaller Voxora.|Wait for the update to finish before uninstalling Voxora.|Warte auf das Ende des Updates, bevor du Voxora deinstallierst.|Espera a que termine la actualización antes de desinstalar Voxora.
+Attendez la fin du téléchargement des modèles avant de désinstaller Voxora.|Wait for the model download to finish before uninstalling Voxora.|Warte auf das Ende des Modell-Downloads, bevor du Voxora deinstallierst.|Espera a que termine la descarga de modelos antes de desinstalar Voxora.
+Attendez la fin du téléchargement de la voix avant de désinstaller Voxora.|Wait for the voice download to finish before uninstalling Voxora.|Warte auf das Ende des Stimmen-Downloads, bevor du Voxora deinstallierst.|Espera a que termine la descarga de la voz antes de desinstalar Voxora.
+"""
+for _row in _UNINSTALL_ROWS.strip().splitlines():
+    _parts=_row.split('|')
+    if len(_parts)==4:TRANSLATIONS[_parts[0]]=dict(zip(('en','de','es'),_parts[1:]))

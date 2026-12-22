@@ -95,6 +95,8 @@ class Desktop:
         self.speech=speech.Speaker()
         self._last_speech_error=None
         journal.add(f'Démarrage · Voxora {journal.VERSION} · {journal.windows_label()}')
+        try:updater.register_uninstall_entry(runtime.APP_ROOT.resolve(),journal.VERSION)
+        except Exception:pass
         self.audio={name:pa.PyAudio() for name in ('discord','microphone')};self.devices={}
         self.states={name:dict(status='Capture arrêtée.' if name=='discord' else 'Microphone arrêté.',level=0,last=None,last_at=0,history=[]) for name in self.audio}
         self.threads={name:None for name in self.audio};self.stops={name:threading.Event() for name in self.audio};self.engines={name:None for name in self.audio};self.thresholds={name:None for name in self.audio}
@@ -169,7 +171,7 @@ class Desktop:
         return dict(version=journal.VERSION,windows=journal.windows_label(),gpu=journal.gpu_info(),
                     model=config.get('model','?'),device=config.get('device','cpu'),last_error=last_error,
                     log_path=str(journal.log_path()),log_size=journal.log_size(),log_entries=journal.recent(24),
-                    diagnostic=self.diagnostic(),models=models)
+                    diagnostic=self.diagnostic(),models=models,uninstall=self.uninstall_info())
     def save_diagnostic(self):
         import webview
         selected=self.window.create_file_dialog(webview.FileDialog.SAVE,save_filename=time.strftime('Voxora-diagnostic-%Y-%m-%d.txt'),file_types=('Text (*.txt)',))
@@ -262,6 +264,36 @@ class Desktop:
         with self.update_lock:url=self.update_state.get('release_url') or updater.RELEASES_URL
         if not (url==updater.RELEASES_URL or url.startswith(updater.RELEASES_URL+'/')):url=updater.RELEASES_URL
         webbrowser.open(url)
+        return True
+    def uninstall_info(self):
+        app_root=runtime.APP_ROOT.resolve();helper=app_root/'Uninstall.exe'
+        installed=os.name=='nt' and helper.is_file() and (app_root/'INSTALLATION-INFO.txt').is_file()
+        return dict(available=bool(installed),app_root=str(app_root),install_root=str(app_root.parent),data_dir=str(runtime.ROOT.resolve()))
+    def uninstall_start(self,keep_data=True):
+        if os.name!='nt':raise RuntimeError('La désinstallation est disponible sous Windows uniquement.')
+        helper=runtime.APP_ROOT/'Uninstall.exe'
+        if not self.uninstall_info()['available'] or not helper.is_file():raise RuntimeError('Désinstalleur introuvable. Téléchargez l’installateur complet.')
+        with self.update_lock:
+            if self.update_state.get('running'):raise RuntimeError('Attendez la fin de la mise à jour avant de désinstaller Voxora.')
+        if self.busy or (self.prepare_thread and self.prepare_thread.is_alive()):raise RuntimeError('Attendez la fin du téléchargement des modèles avant de désinstaller Voxora.')
+        if self.voice_job.get('running') and self.voice_thread and self.voice_thread.is_alive():raise RuntimeError('Attendez la fin du téléchargement de la voix avant de désinstaller Voxora.')
+        import shutil,subprocess,tempfile,uuid
+        keep=bool(keep_data);app_root=runtime.APP_ROOT.resolve();data_dir=runtime.ROOT.resolve()
+        temporary=pathlib.Path(tempfile.gettempdir())/('Voxora-uninstall-'+uuid.uuid4().hex+'.exe')
+        try:
+            shutil.copy2(helper,temporary)
+            language=INTERFACES.get(self.config.get('interface_language'),'fr')
+            args=[str(temporary),'--app-root',str(app_root),'--install-root',str(app_root.parent),'--data-dir',str(data_dir),'--mode','keep' if keep else 'purge','--language',language,'--wait-pid',str(os.getpid())]
+            self.save()
+            journal.add('Désinstallation demandée · réglages et modèles '+('conservés' if keep else 'supprimés'))
+            subprocess.Popen(args,cwd=str(pathlib.Path(tempfile.gettempdir())),close_fds=True,creationflags=getattr(subprocess,'DETACHED_PROCESS',0)|getattr(subprocess,'CREATE_NEW_PROCESS_GROUP',0))
+        except Exception:
+            try:temporary.unlink()
+            except OSError:pass
+            raise
+        self.shutdown()
+        try:self.window.destroy()
+        except Exception:pass
         return True
     def _sync_tts_voices(self):
         windows=[dict(v,label=v['name'],kind='windows') for v in getattr(self,'windows_voices',[])]
@@ -1076,6 +1108,8 @@ class Bridge:
     def update_install(self):return self._desktop.update_install()
     def update_restart(self):return self._desktop.restart_after_update()
     def open_release_page(self):return self._desktop.open_release_page()
+    def uninstall_info(self):return self._desktop.uninstall_info()
+    def uninstall_start(self,keep_data=True):return self._desktop.uninstall_start(keep_data)
 
 def centered_position(work, width, height):
     left, top, right, bottom = work

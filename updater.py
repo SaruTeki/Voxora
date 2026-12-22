@@ -23,7 +23,7 @@ REPOSITORY = 'SaruTeki/Voxora'
 RELEASES_URL = f'https://github.com/{REPOSITORY}/releases'
 API_LATEST = f'https://api.github.com/repos/{REPOSITORY}/releases/latest'
 ASSET_PREFIX = f'https://github.com/{REPOSITORY}/releases/download/'
-REQUIRED_FILES = ('Voxora.exe', 'desktop.py', 'journal.py', 'dashboard.html', 'dashboard.js', 'updater.py')
+REQUIRED_FILES = ('Voxora.exe', 'Uninstall.exe', 'desktop.py', 'journal.py', 'dashboard.html', 'dashboard.js', 'updater.py')
 PROTECTED_FILES = {'data-location.txt', 'installation-info.txt'}
 WINDOWS_RESERVED = {'CON', 'PRN', 'AUX', 'NUL', *(f'COM{i}' for i in range(1, 10)), *(f'LPT{i}' for i in range(1, 10))}
 MAX_MANIFEST_BYTES = 200_000
@@ -233,6 +233,30 @@ def download_update(info, destination, progress=lambda done, total: None, cancel
     return manifest, downloaded
 
 
+def register_uninstall_entry(app_root, version):
+    """Keep Voxora visible in Windows Settings > Installed apps for an installed copy."""
+    if os.name != 'nt':
+        return
+    app_root = Path(app_root)
+    helper = app_root / 'Uninstall.exe'
+    if not helper.is_file() or not (app_root / 'INSTALLATION-INFO.txt').is_file():
+        return
+    try:
+        import winreg
+        key_path = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\Voxora'
+        with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, key_path, 0, winreg.KEY_SET_VALUE) as key:
+            winreg.SetValueEx(key, 'DisplayName', 0, winreg.REG_SZ, 'Voxora')
+            winreg.SetValueEx(key, 'DisplayVersion', 0, winreg.REG_SZ, str(version))
+            winreg.SetValueEx(key, 'Publisher', 0, winreg.REG_SZ, 'SaruTeki')
+            winreg.SetValueEx(key, 'InstallLocation', 0, winreg.REG_SZ, str(app_root))
+            winreg.SetValueEx(key, 'DisplayIcon', 0, winreg.REG_SZ, str(app_root / 'icon.ico'))
+            winreg.SetValueEx(key, 'UninstallString', 0, winreg.REG_SZ, '"' + str(helper) + '"')
+            winreg.SetValueEx(key, 'NoModify', 0, winreg.REG_DWORD, 1)
+            winreg.SetValueEx(key, 'NoRepair', 0, winreg.REG_DWORD, 1)
+    except OSError:
+        pass
+
+
 def _update_installation_metadata(app_root, version):
     info_path = app_root / 'INSTALLATION-INFO.txt'
     if not info_path.is_file():
@@ -262,6 +286,7 @@ def _update_installation_metadata(app_root, version):
                 winreg.SetValueEx(key, 'InstallPath', 0, winreg.REG_SZ, str(app_root))
         except OSError:
             pass
+        register_uninstall_entry(app_root, version)
 
 
 def apply_update(archive, version, app_root=None):
