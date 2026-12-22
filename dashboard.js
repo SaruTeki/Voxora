@@ -931,7 +931,7 @@ function paintUninstall(info){
   const card=$('#uninstall-card');if(!card)return;
   const available=Boolean(info?.available);card.hidden=!available;
   const paths=$('#uninstall-paths');
-  if(paths&&available)paths.textContent=`${t('Réglages et modèles')} : ${info.data_dir||''}`;
+  if(paths&&available)paths.textContent=`${t('Réglages et modèles :')} ${info.data_dir||''}`;
 }
 async function openUninstall(){
   if(!uninstallInfo?.available||uninstallBusy)return;

@@ -791,8 +791,8 @@ def build_parser() -> argparse.ArgumentParser:
         epilog=(
             "Examples:\n"
             "  python build_setup.py --from-setup Voxora-1.5.3-Setup.exe\n"
-            "  python build_setup.py --from-setup Voxora-1.5.3-Setup.exe --version 1.6.0\n"
-            "  python build_setup.py --payload-zip runtime.zip --version 1.6.0 --output-dir dist\n"
+            "  python build_setup.py --from-setup Voxora-1.5.3-Setup.exe --version 1.6.1\n"
+            "  python build_setup.py --payload-zip runtime.zip --version 1.6.1 --output-dir dist\n"
             r"  python build_setup.py --from-setup Voxora-1.5.3-Setup.exe --test-root C:\vx-test" + "\n"
         ),
     )

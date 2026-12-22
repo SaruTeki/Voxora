@@ -26,7 +26,7 @@ using System.Security.Cryptography.X509Certificates;
 class Setup : Form {
  const string Version="1.6.1";
  const string PayloadUrl="https://github.com/SaruTeki/Voxora/releases/download/v1.6.1/Voxora-1.6.1-App-Windows.zip";
- const string PayloadHash="36b911930d672b9650f6ddb4f8b3a1c059ae0b23adbacdc7a30122976fc669ce";
+ const string PayloadHash="2761dfc61b66f539a09224bfe5389e70bc8e747dcedc367868487d9e885e292c";
  const long PayloadFooterSize=56L;
  Label heading=new Label(),info=new Label(),details=new Label(),subtitle=new Label(),steps=new Label(),storageHeading=new Label(),storageBody=new Label(),footnote=new Label();
  AccentProgress progress=new AccentProgress();Button action=new Button(),pause=new Button();ComboBox locale=new ComboBox();

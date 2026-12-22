@@ -626,6 +626,7 @@ Ferme Voxora, supprime les fichiers de l’application et demande si vous gardez
 Désinstaller Voxora…|Uninstall Voxora…|Voxora deinstallieren…|Desinstalar Voxora…
 Voxora va être fermé, puis supprimé de cet ordinateur. Choisissez ce que vous voulez faire de vos réglages et de vos modèles :|Voxora will close, then be removed from this computer. Choose what to do with your settings and models:|Voxora wird geschlossen und dann von diesem Computer entfernt. Wähle, was mit deinen Einstellungen und Modellen geschehen soll:|Voxora se cerrará y se eliminará de este equipo. Elige qué hacer con tus ajustes y modelos:
 Réglages et modèles|Settings and models|Einstellungen und Modelle|Ajustes y modelos
+Réglages et modèles :|Settings and models:|Einstellungen und Modelle:|Ajustes y modelos:
 Garder les réglages et les modèles|Keep settings and models|Einstellungen und Modelle behalten|Conservar ajustes y modelos
 L’application est supprimée. Vos réglages, modèles et voix téléchargées restent pour une prochaine installation.|The application is removed. Your settings, models and downloaded voices stay for a future installation.|Die Anwendung wird entfernt. Einstellungen, Modelle und heruntergeladene Stimmen bleiben für eine spätere Installation erhalten.|Se elimina la aplicación. Tus ajustes, modelos y voces descargadas se conservan para una próxima instalación.
 Tout supprimer|Delete everything|Alles löschen|Eliminar todo

@@ -100,7 +100,7 @@ static class Uninstaller {
    if(a=="--app-root"&&v.Length>0){appRoot=Path.GetFullPath(v);i++;}
    else if(a=="--install-root"&&v.Length>0){installRoot=Path.GetFullPath(v);i++;}
    else if(a=="--data-dir"&&v.Length>0){dataDir=Path.GetFullPath(v);i++;}
-   else if(a=="--mode"&&v.Length>0){purge=String.Equals(v,"purge",StringComparison.OrdinalIgnoreCase);modeGiven=true;i++;}
+   else if(a=="--mode"&&v.Length>0){if(String.Equals(v,"purge",StringComparison.OrdinalIgnoreCase))purge=true;else if(String.Equals(v,"keep",StringComparison.OrdinalIgnoreCase))purge=false;else return false;modeGiven=true;i++;}
    else if(a=="--keep"){purge=false;modeGiven=true;}
    else if(a=="--purge"){purge=true;modeGiven=true;}
    else if(a=="--language"&&v.Length>0){lang=LanguageIndex(v.ToLowerInvariant());languageSet=true;i++;}
@@ -216,14 +216,14 @@ static class Uninstaller {
  static void RemoveShortcuts(){
   string programs=shortcutPrograms.Length>0?shortcutPrograms:Environment.GetFolderPath(Environment.SpecialFolder.Programs);
   string desktop=shortcutDesktop.Length>0?shortcutDesktop:Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-  string[] names={"Voxora.lnk","Désinstaller Voxora.lnk","Uninstall Voxora.lnk","Voxora deinstallieren.lnk","Desinstalar Voxora.lnk"};
   foreach(string dir in new[]{programs,desktop}){
    if(String.IsNullOrEmpty(dir)||!Directory.Exists(dir))continue;
-   foreach(string name in names){
+   string[] files;
+   try{files=Directory.GetFiles(dir,"*.lnk");}catch{continue;}
+   foreach(string file in files){
     try{
-     string file=Path.Combine(dir,name);
-     if(!File.Exists(file))continue;
-     if(IsInside(ShortcutTarget(file),installRoot))File.Delete(file);
+     string target=ShortcutTarget(file);
+     if(IsInside(target,installRoot)||IsInside(target,appRoot))File.Delete(file);
     }catch{}
    }
   }
@@ -294,6 +294,9 @@ static class Uninstaller {
    string cacheDir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Voxora-downloads");
    if(Directory.Exists(cacheDir)&&IsOnlyCache(cacheDir)&&!DeleteTree(cacheDir))errors.Add(cacheDir);
   }catch{}
+  TryRemoveEmptyRoot();
+ }
+ static void TryRemoveEmptyRoot(){
   try{
    if(Directory.Exists(installRoot)&&Directory.GetFileSystemEntries(installRoot).Length==0&&String.Equals(Path.GetFileName(installRoot.TrimEnd(Path.DirectorySeparatorChar)),"Voxora",StringComparison.OrdinalIgnoreCase))Directory.Delete(installRoot,false);
   }catch{}
@@ -308,9 +311,7 @@ static class Uninstaller {
    else if(Directory.Exists(dataDir)||File.Exists(dataDir)){
     if(!DeleteTree(dataDir))errors.Add(dataDir);
    }
-   try{
-    if(Directory.Exists(installRoot)&&Directory.GetFileSystemEntries(installRoot).Length==0&&String.Equals(Path.GetFileName(installRoot.TrimEnd(Path.DirectorySeparatorChar)),"Voxora",StringComparison.OrdinalIgnoreCase))Directory.Delete(installRoot,false);
-   }catch{}
+   TryRemoveEmptyRoot();
   }
   if(Directory.Exists(appRoot)&&!errors.Contains(appRoot))errors.Add(appRoot);
   if(purge&&Directory.Exists(dataDir)&&!errors.Contains(dataDir)&&!errors.Exists(e=>e.StartsWith(dataDir+" ",StringComparison.OrdinalIgnoreCase)))errors.Add(dataDir);
@@ -395,15 +396,15 @@ class ChoiceForm : Form {
  public int Choice=-1;
  public ChoiceForm(){
   Text=Pick("Désinstaller Voxora","Uninstall Voxora","Voxora deinstallieren","Desinstalar Voxora");Font=new Font("Segoe UI",9.5f);BackColor=Color.FromArgb(24,25,39);ForeColor=Color.FromArgb(241,237,250);
-  ClientSize=new Size(580,330);FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;MinimizeBox=false;StartPosition=FormStartPosition.CenterScreen;
+  ClientSize=new Size(580,340);FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;MinimizeBox=false;StartPosition=FormStartPosition.CenterScreen;
   try{Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{}
   Label heading=new Label();heading.Text=Text;heading.Font=new Font("Segoe UI",16,FontStyle.Bold);heading.SetBounds(24,18,530,36);heading.BackColor=Color.Transparent;Controls.Add(heading);
   Label text=new Label();text.Text=Pick("Voxora va être fermé, puis supprimé de cet ordinateur.\n\nChoisissez ce que vous voulez faire de vos réglages et de vos modèles :","Voxora will close, then be removed from this computer.\n\nChoose what to do with your settings and models:","Voxora wird geschlossen und dann von diesem Computer entfernt.\n\nWähle, was mit deinen Einstellungen und Modellen geschehen soll:","Voxora se cerrará y se eliminará de este equipo.\n\nElige qué hacer con tus ajustes y modelos:");text.SetBounds(24,58,532,66);text.BackColor=Color.Transparent;text.ForeColor=Color.FromArgb(210,205,225);Controls.Add(text);
   Label pathLabel=new Label();pathLabel.Text=Pick("Réglages et modèles : ","Settings and models: ","Einstellungen und Modelle: ","Ajustes y modelos: ")+Uninstaller.dataDir;pathLabel.SetBounds(24,124,532,20);pathLabel.AutoEllipsis=true;pathLabel.ForeColor=Color.FromArgb(151,145,174);pathLabel.Font=new Font("Segoe UI",8.5f);pathLabel.BackColor=Color.Transparent;Controls.Add(pathLabel);
-  RadioButton keepOption=new RadioButton();keepOption.Text=Pick("Garder les réglages et les modèles\nL’application est supprimée. Vos réglages, modèles et voix téléchargées restent pour une prochaine installation.","Keep settings and models\nThe application is removed. Your settings, models and downloaded voices stay for a future installation.","Einstellungen und Modelle behalten\nDie Anwendung wird entfernt. Einstellungen, Modelle und heruntergeladene Stimmen bleiben für eine spätere Installation erhalten.","Conservar ajustes y modelos\nSe elimina la aplicación. Tus ajustes, modelos y voces descargadas se conservan para una próxima instalación.");keepOption.SetBounds(24,152,532,54);keepOption.AutoSize=false;keepOption.Checked=true;keepOption.BackColor=Color.Transparent;keepOption.ForeColor=Color.FromArgb(241,237,250);keepOption.UseMnemonic=false;Controls.Add(keepOption);
-  RadioButton purgeOption=new RadioButton();purgeOption.Text=Pick("Supprimer aussi les réglages et les modèles\nL’application, les réglages, les modèles et les voix téléchargées sont supprimés. Cette action est définitive.","Delete settings and models too\nThe application, settings, models and downloaded voices are removed. This cannot be undone.","Einstellungen und Modelle ebenfalls löschen\nAnwendung, Einstellungen, Modelle und heruntergeladene Stimmen werden gelöscht. Dies kann nicht rückgängig gemacht werden.","Eliminar también los ajustes y modelos\nSe eliminan la aplicación, los ajustes, los modelos y las voces descargadas. Esta acción es definitiva.");purgeOption.SetBounds(24,212,532,54);purgeOption.AutoSize=false;purgeOption.BackColor=Color.Transparent;purgeOption.ForeColor=Color.FromArgb(241,237,250);purgeOption.UseMnemonic=false;Controls.Add(purgeOption);
-  Button cancel=new Button();cancel.Text=Pick("Annuler","Cancel","Abbrechen","Cancelar");cancel.SetBounds(354,284,92,32);cancel.DialogResult=DialogResult.Cancel;cancel.FlatStyle=FlatStyle.Flat;cancel.BackColor=Color.FromArgb(38,39,55);cancel.ForeColor=Color.FromArgb(241,237,250);cancel.FlatAppearance.BorderColor=Color.FromArgb(75,72,95);Controls.Add(cancel);
-  Button remove=new Button();remove.Text=Pick("Désinstaller","Uninstall","Deinstallieren","Desinstalar");remove.SetBounds(454,284,102,32);remove.FlatStyle=FlatStyle.Flat;remove.BackColor=Color.FromArgb(186,154,245);remove.ForeColor=Color.FromArgb(25,19,40);remove.FlatAppearance.BorderSize=0;remove.Font=new Font("Segoe UI",9.5f,FontStyle.Bold);remove.Click+=(s,e)=>{Choice=purgeOption.Checked?1:0;Close();};Controls.Add(remove);
+  RadioButton keepOption=new RadioButton();keepOption.Text=Pick("Garder les réglages et les modèles\nL’application est supprimée. Vos réglages, modèles et voix téléchargées restent pour une prochaine installation.","Keep settings and models\nThe application is removed. Your settings, models and downloaded voices stay for a future installation.","Einstellungen und Modelle behalten\nDie Anwendung wird entfernt. Einstellungen, Modelle und heruntergeladene Stimmen bleiben für eine spätere Installation erhalten.","Conservar ajustes y modelos\nSe elimina la aplicación. Tus ajustes, modelos y voces descargadas se conservan para una próxima instalación.");keepOption.SetBounds(24,148,532,64);keepOption.AutoSize=false;keepOption.Checked=true;keepOption.BackColor=Color.Transparent;keepOption.ForeColor=Color.FromArgb(241,237,250);keepOption.UseMnemonic=false;Controls.Add(keepOption);
+  RadioButton purgeOption=new RadioButton();purgeOption.Text=Pick("Supprimer aussi les réglages et les modèles\nL’application, les réglages, les modèles et les voix téléchargées sont supprimés. Cette action est définitive.","Delete settings and models too\nThe application, settings, models and downloaded voices are removed. This cannot be undone.","Einstellungen und Modelle ebenfalls löschen\nAnwendung, Einstellungen, Modelle und heruntergeladene Stimmen werden gelöscht. Dies kann nicht rückgängig gemacht werden.","Eliminar también los ajustes y modelos\nSe eliminan la aplicación, los ajustes, los modelos y las voces descargadas. Esta acción es definitiva.");purgeOption.SetBounds(24,214,532,64);purgeOption.AutoSize=false;purgeOption.BackColor=Color.Transparent;purgeOption.ForeColor=Color.FromArgb(241,237,250);purgeOption.UseMnemonic=false;Controls.Add(purgeOption);
+  Button cancel=new Button();cancel.Text=Pick("Annuler","Cancel","Abbrechen","Cancelar");cancel.SetBounds(354,294,92,32);cancel.DialogResult=DialogResult.Cancel;cancel.FlatStyle=FlatStyle.Flat;cancel.BackColor=Color.FromArgb(38,39,55);cancel.ForeColor=Color.FromArgb(241,237,250);cancel.FlatAppearance.BorderColor=Color.FromArgb(75,72,95);Controls.Add(cancel);
+  Button remove=new Button();remove.Text=Pick("Désinstaller","Uninstall","Deinstallieren","Desinstalar");remove.SetBounds(454,294,102,32);remove.FlatStyle=FlatStyle.Flat;remove.BackColor=Color.FromArgb(186,154,245);remove.ForeColor=Color.FromArgb(25,19,40);remove.FlatAppearance.BorderSize=0;remove.Font=new Font("Segoe UI",9.5f,FontStyle.Bold);remove.Click+=(s,e)=>{Choice=purgeOption.Checked?1:0;Close();};Controls.Add(remove);
   CancelButton=cancel;
  }
  static string Pick(string fr,string en,string de,string es){return new string[]{fr,en,de,es}[Uninstaller.lang];}
