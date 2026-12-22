@@ -488,3 +488,134 @@ for _row in _UPDATE_ROWS.strip().splitlines():
     _FRENCH_UI_COPY[_key]=_fr
     TRANSLATIONS[_key]=dict(en=_en,de=_de,es=_es)
     TRANSLATIONS.setdefault(_fr,dict(en=_en,de=_de,es=_es))
+
+_EXTRA_ROWS = r"""
+Sous-titres en jeu sur les côtés|In-game side subtitles|Untertitel seitlich im Spiel|Subtítulos laterales en el juego
+Deux panneaux sur les côtés, transparents aux clics.|Two side panels that let clicks through.|Zwei Seitenfenster, die Klicks durchlassen.|Dos paneles laterales que dejan pasar los clics.
+Afficher gauche / droite|Show left / right|Links / rechts anzeigen|Mostrar izquierda / derecha
+Positionner|Position|Anordnen|Posicionar
+Mode jeu · sous-titres sur les côtés|Game mode · side subtitles|Spielmodus · Untertitel an den Seiten|Modo juego · subtítulos laterales
+Deux panneaux transparents aux clics, à gauche et à droite de l’écran.|Two click-through panels on the left and right of the screen.|Zwei klickdurchlässige Fenster links und rechts auf dem Bildschirm.|Dos paneles transparentes a los clics, a la izquierda y a la derecha de la pantalla.
+Afficher sur les côtés (gauche / droite)|Show on the sides (left / right)|An den Seiten anzeigen (links / rechts)|Mostrar en los lados (izquierda / derecha)
+Positionner les fenêtres (20 s)|Position windows (20 s)|Fenster anordnen (20 s)|Posicionar ventanas (20 s)
+Terminer le placement|Finish positioning|Anordnung beenden|Terminar colocación
+Fermer les fenêtres|Close windows|Fenster schließen|Cerrar ventanas
+Glissez et redimensionnez chaque panneau en mode placement. Ensuite les clics passent à travers pour jouer.|Drag and resize each panel in positioning mode. Afterwards clicks pass through for gameplay.|Ziehe und skaliere jedes Fenster im Anordnungsmodus. Danach gehen Klicks für das Spiel durch.|Arrastra y cambia el tamaño de cada panel en modo colocación. Después los clics pasan a través para jugar.
+Ouvrir les panneaux automatiquement au démarrage de l’écoute|Open panels automatically when listening starts|Fenster beim Start der Aufnahme automatisch öffnen|Abrir los paneles automáticamente al iniciar la escucha
+Lignes affichées|Visible lines|Angezeigte Zeilen|Líneas visibles
+Marge intérieure|Inner margin|Innenabstand|Margen interior
+Afficher l’en-tête du panneau|Show panel header|Fensterkopf anzeigen|Mostrar cabecera del panel
+Afficher l’état (en écoute / arrêté)|Show status (listening / stopped)|Status anzeigen (Hören / Gestoppt)|Mostrar estado (escuchando / detenido)
+Afficher les badges de langue|Show language badges|Sprachbadges anzeigen|Mostrar etiquetas de idioma
+Afficher les temps (VAD · STT · MT · Σ)|Show timings (VAD · STT · MT · Σ)|Zeiten anzeigen (VAD · STT · MT · Σ)|Mostrar tiempos (VAD · STT · MT · Σ)
+Laisser passer les clics (mode jeu)|Let clicks through (game mode)|Klicks durchlassen (Spielmodus)|Dejar pasar los clics (modo juego)
+Placement|Positioning|Anordnung|Colocación
+Déplacez et redimensionnez cette fenêtre|Move and resize this window|Dieses Fenster verschieben und skalieren|Mueve y cambia el tamaño de esta ventana
+Panneaux affichés sur les côtés. Clics transparents activés.|Panels shown on the sides. Click-through enabled.|Fenster an den Seiten angezeigt. Klickdurchlässig aktiviert.|Paneles mostrados en los lados. Clics transparentes activados.
+Placement en cours : déplacez et redimensionnez les panneaux, puis terminez.|Positioning: move and resize the panels, then finish.|Anordnung läuft: Fenster verschieben und skalieren, dann beenden.|Colocación en curso: mueve y redimensiona los paneles y luego termina.
+Placement terminé. Les panneaux sont de nouveau transparents aux clics.|Positioning finished. Panels are click-through again.|Anordnung beendet. Fenster sind wieder klickdurchlässig.|Colocación terminada. Los paneles vuelven a dejar pasar los clics.
+Panneaux fermés.|Panels closed.|Fenster geschlossen.|Paneles cerrados.
+"""
+for _row in _EXTRA_ROWS.strip().splitlines():
+    _parts=_row.split('|')
+    if len(_parts)==4:TRANSLATIONS[_parts[0]]=dict(zip(('en','de','es'),_parts[1:]))
+
+_MORE_ROWS = r"""
+Réinitialiser la disposition (gauche / droite)|Reset layout (left / right)|Anordnung zurücksetzen (links / rechts)|Restablecer la disposición (izquierda / derecha)
+Disposition réinitialisée sur les côtés.|Layout reset to the sides.|Anordnung an den Seiten zurückgesetzt.|Disposición restablecida en los lados.
+"""
+for _row in _MORE_ROWS.strip().splitlines():
+    _parts=_row.split('|')
+    if len(_parts)==4:TRANSLATIONS[_parts[0]]=dict(zip(('en','de','es'),_parts[1:]))
+
+_SAVE_ROWS = r"""
+Sauvegarder la position|Save position|Position speichern|Guardar posición
+Position des sous-titres sauvegardée.|Subtitle position saved.|Untertitelposition gespeichert.|Posición de los subtítulos guardada.
+Placement en cours : déplacez et redimensionnez les panneaux, puis cliquez sur Sauvegarder la position.|Positioning: move and resize the panels, then click Save position.|Anordnung läuft: Fenster verschieben und skalieren, dann auf Position speichern klicken.|Colocación en curso: mueve y redimensiona los paneles y luego pulsa Guardar posición.
+Glissez et redimensionnez chaque panneau en mode placement, puis cliquez sur Sauvegarder la position. Ensuite les clics passent à travers pour jouer.|Drag and resize each panel in positioning mode, then click Save position. Afterwards clicks pass through for gameplay.|Ziehe und skaliere jedes Fenster im Anordnungsmodus und klicke dann auf Position speichern. Danach gehen Klicks für das Spiel durch.|Arrastra y cambia el tamaño de cada panel en modo colocación y luego pulsa Guardar posición. Después los clics pasan a través para jugar.
+"""
+for _row in _SAVE_ROWS.strip().splitlines():
+    _parts=_row.split('|')
+    if len(_parts)==4:TRANSLATIONS[_parts[0]]=dict(zip(('en','de','es'),_parts[1:]))
+
+_TTS_ROWS = r"""
+Voix qui lit la traduction|Voice that reads the translation|Stimme, die die Übersetzung vorliest|Voz que lee la traducción
+Lit à voix haute la traduction de ce que vous entendez dans Discord, avec une voix installée dans Windows.|Reads aloud the translation of what you hear in Discord, with a voice installed in Windows.|Liest die Übersetzung dessen laut vor, was du in Discord hörst, mit einer in Windows installierten Stimme.|Lee en voz alta la traducción de lo que oyes en Discord, con una voz instalada en Windows.
+Lire la traduction à voix haute|Read the translation aloud|Übersetzung laut vorlesen|Leer la traducción en voz alta
+Voix Windows|Windows voice|Windows-Stimme|Voz de Windows
+Automatique (langue cible)|Automatic (target language)|Automatisch (Zielsprache)|Automática (idioma de destino)
+Vitesse de la voix|Voice speed|Stimmgeschwindigkeit|Velocidad de la voz
+Volume de la voix|Voice volume|Stimmlautstärke|Volumen de la voz
+Tester la voix|Test voice|Stimme testen|Probar la voz
+Arrêter la voix|Stop voice|Stimme stoppen|Detener la voz
+Aucune voix Windows disponible. Installez une voix dans les paramètres de Windows.|No Windows voice available. Install a voice in the Windows settings.|Keine Windows-Stimme verfügbar. Installiere eine Stimme in den Windows-Einstellungen.|No hay ninguna voz de Windows disponible. Instala una voz en la configuración de Windows.
+La voix lit seulement la traduction de « Ce que j’entends » (Discord). Pendant qu’elle parle, Voxora met l’écoute Discord en pause pour éviter qu’elle se lise elle-même.|The voice reads only the translation of “What I hear” (Discord). While it speaks, Voxora pauses Discord listening so it does not read itself.|Die Stimme liest nur die Übersetzung von „Was ich höre“ (Discord) vor. Während sie spricht, pausiert Voxora das Discord-Mithören, damit sie sich nicht selbst vorliest.|La voz solo lee la traducción de «Lo que oigo» (Discord). Mientras habla, Voxora pausa la escucha de Discord para evitar que se lea a sí misma.
+Test de voix envoyé.|Voice test sent.|Stimmentest gesendet.|Prueba de voz enviada.
+Aucune voix Windows disponible.|No Windows voice available.|Keine Windows-Stimme verfügbar.|No hay ninguna voz de Windows disponible.
+Voix arrêtée.|Voice stopped.|Stimme gestoppt.|Voz detenida.
+"""
+for _row in _TTS_ROWS.strip().splitlines():
+    _parts=_row.split('|')
+    if len(_parts)==4:TRANSLATIONS[_parts[0]]=dict(zip(('en','de','es'),_parts[1:]))
+
+_TTS_INFO_ROWS = r"""
+Lecture vocale|Voice reading|Sprachausgabe|Lectura en voz alta
+La voix n’a pas pu lire la traduction. Vérifiez la voix Windows et la sortie audio.|The voice could not read the translation. Check the Windows voice and the audio output.|Die Stimme konnte die Übersetzung nicht vorlesen. Prüfe die Windows-Stimme und die Audioausgabe.|La voz no pudo leer la traducción. Comprueba la voz de Windows y la salida de audio.
+Aucune voix Windows ne correspond à la langue cible. La voix par défaut sera utilisée.|No Windows voice matches the target language. The default voice will be used.|Keine Windows-Stimme passt zur Zielsprache. Die Standardstimme wird verwendet.|Ninguna voz de Windows coincide con el idioma de destino. Se usará la voz predeterminada.
+"""
+for _row in _TTS_INFO_ROWS.strip().splitlines():
+    _parts=_row.split('|')
+    if len(_parts)==4:TRANSLATIONS[_parts[0]]=dict(zip(('en','de','es'),_parts[1:]))
+
+_MODEL_CHIP_ROWS = r"""
+Changer le modèle|Change model|Modell ändern|Cambiar modelo
+à relancer|restart needed|Neustart nötig|reiniciar
+L’écoute en cours utilise l’ancien réglage. Arrêtez puis relancez l’écoute pour l’appliquer.|Current listening uses the previous setting. Stop and start listening again to apply it.|Das laufende Mithören nutzt die bisherige Einstellung. Stoppe und starte das Mithören erneut, um sie zu übernehmen.|La escucha actual usa el ajuste anterior. Detén e inicia la escucha de nuevo para aplicarlo.
+"""
+for _row in _MODEL_CHIP_ROWS.strip().splitlines():
+    _parts=_row.split('|')
+    if len(_parts)==4:TRANSLATIONS[_parts[0]]=dict(zip(('en','de','es'),_parts[1:]))
+
+_PIPER_ROWS = r"""
+Lit à voix haute la traduction de ce que vous entendez dans Discord, avec une voix téléchargée ou une voix Windows.|Reads aloud the translation of what you hear in Discord, with a downloaded voice or a Windows voice.|Liest die Übersetzung dessen laut vor, was du in Discord hörst, mit einer heruntergeladenen oder einer Windows-Stimme.|Lee en voz alta la traducción de lo que oyes en Discord, con una voz descargada o una voz de Windows.
+Voix de lecture|Playback voice|Wiedergabestimme|Voz de lectura
+Aucune voix disponible. Téléchargez une voix ci-dessous.|No voice available. Download a voice below.|Keine Stimme verfügbar. Lade unten eine Stimme herunter.|No hay ninguna voz disponible. Descarga una voz abajo.
+Aucune voix ne correspond à la langue cible. La voix par défaut sera utilisée.|No voice matches the target language. The default voice will be used.|Keine Stimme passt zur Zielsprache. Die Standardstimme wird verwendet.|Ninguna voz coincide con el idioma de destino. Se usará la voz predeterminada.
+Voix téléchargeables|Downloadable voices|Herunterladbare Stimmen|Voces descargables
+Choisissez une langue, téléchargez une voix, puis lisez-la hors ligne.|Choose a language, download a voice, then read it offline.|Wähle eine Sprache, lade eine Stimme herunter und lies dann offline vor.|Elige un idioma, descarga una voz y léela sin conexión.
+Langue de la voix|Voice language|Stimme-Sprache|Idioma de la voz
+Toutes les langues|All languages|Alle Sprachen|Todos los idiomas
+Chargement des voix…|Loading voices…|Stimmen werden geladen…|Cargando voces…
+Télécharger|Download|Herunterladen|Descargar
+Utiliser|Use|Verwenden|Usar
+Sélectionnée|Selected|Ausgewählt|Seleccionada
+Supprimer|Delete|Löschen|Eliminar
+Installée|Installed|Installiert|Instalada
+Pause|Pause|Pause|Pausa
+Mettre en pause|Pause download|Download pausieren|Pausar descarga
+Téléchargement de la voix…|Downloading voice…|Stimme wird heruntergeladen…|Descargando la voz…
+Voix installée et sélectionnée.|Voice installed and selected.|Stimme installiert und ausgewählt.|Voz instalada y seleccionada.
+Voix sélectionnée.|Voice selected.|Stimme ausgewählt.|Voz seleccionada.
+Voix supprimée.|Voice deleted.|Stimme gelöscht.|Voz eliminada.
+Supprimer cette voix téléchargée ?|Delete this downloaded voice?|Diese heruntergeladene Stimme löschen?|¿Eliminar esta voz descargada?
+Les voix Piper sont gratuites et lues sur ce PC. Chaque voix prend de la place sur le disque.|Piper voices are free and play on this PC. Each voice takes disk space.|Piper-Stimmen sind kostenlos und werden auf diesem PC abgespielt. Jede Stimme belegt Speicherplatz.|Las voces Piper son gratuitas y se reproducen en este PC. Cada voz ocupa espacio en el disco.
+Aucune voix téléchargeable pour cette langue.|No downloadable voice for this language.|Keine herunterladbare Stimme für diese Sprache.|No hay ninguna voz descargable para este idioma.
+locuteurs|speakers|Sprecher|voces
+Qualité haute|High quality|Hohe Qualität|Calidad alta
+Qualité moyenne|Medium quality|Mittlere Qualität|Calidad media
+Qualité basse|Low quality|Niedrige Qualität|Calidad baja
+Qualité minimale|Lowest quality|Minimale Qualität|Calidad mínima
+Voix téléchargées|Downloaded voices|Heruntergeladene Stimmen|Voces descargadas
+Téléchargement de la voix en pause. Relancez pour reprendre.|Voice download paused. Start again to resume.|Stimmen-Download pausiert. Starte erneut, um fortzufahren.|Descarga de la voz en pausa. Vuelve a iniciar para continuar.
+Téléchargement de la voix impossible. Réessayez.|Voice download failed. Try again.|Stimmen-Download fehlgeschlagen. Versuche es erneut.|No se pudo descargar la voz. Inténtalo de nuevo.
+Mise en pause du téléchargement de la voix…|Pausing voice download…|Stimmen-Download wird pausiert…|Pausando la descarga de la voz…
+Un téléchargement de voix est déjà en cours.|A voice download is already running.|Ein Stimmen-Download läuft bereits.|Ya hay una descarga de voz en curso.
+Attendez la fin ou mettez en pause le téléchargement.|Wait for the download to finish or pause it.|Warte, bis der Download beendet ist, oder pausiere ihn.|Espera a que termine la descarga o pausa la descarga.
+Attendez la fin du téléchargement de la voix avant de mettre à jour Voxora.|Wait for the voice download to finish before updating Voxora.|Warte auf das Ende des Stimmen-Downloads, bevor du Voxora aktualisierst.|Espera a que termine la descarga de la voz antes de actualizar Voxora.
+La voix n’a pas pu lire la traduction. Vérifiez la voix choisie et la sortie audio.|The voice could not read the translation. Check the selected voice and the audio output.|Die Stimme konnte die Übersetzung nicht vorlesen. Prüfe die ausgewählte Stimme und die Audioausgabe.|La voz no pudo leer la traducción. Comprueba la voz seleccionada y la salida de audio.
+Aucune voix disponible.|No voice available.|Keine Stimme verfügbar.|No hay ninguna voz disponible.
+Voix inconnue.|Unknown voice.|Unbekannte Stimme.|Voz desconocida.
+"""
+for _row in _PIPER_ROWS.strip().splitlines():
+    _parts=_row.split('|')
+    if len(_parts)==4:TRANSLATIONS[_parts[0]]=dict(zip(('en','de','es'),_parts[1:]))

@@ -4,6 +4,7 @@
 <svg class="sprite" aria-hidden="true">
   <symbol id="i-conversation" viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/></symbol>
   <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 0 1 18 0v3M3 14h4v7H3zM17 14h4v7h-4z"/></symbol>
+  <symbol id="i-voice" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></symbol>
   <symbol id="i-microphone" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 10v3a7 7 0 0 0 14 0v-3M12 20v3M8 23h8"/></symbol>
   <symbol id="i-appearance" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v5M7 22h10"/></symbol>
   <symbol id="i-models" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
@@ -31,7 +32,7 @@
   <aside class="rail">
     <div class="brand pywebview-drag-region">
       <svg class="logo" viewBox="0 0 42 36" aria-hidden="true"><defs><linearGradient id="logo" x2="1" y2="1"><stop stop-color="#e6d3ff"/><stop offset="1" stop-color="#9c73ed"/></linearGradient></defs><path d="M1 3h10l12 28H13zM18 3h10l-6 14-5-12zM31 3h10L27 33H16z" fill="url(#logo)"/></svg>
-      <strong>Voxora</strong><span class="ver">v<span id="app-version">1.5.4</span></span>
+      <strong>Voxora</strong><span class="ver">v<span id="app-version">1.6.0</span></span>
     </div>
     <nav class="nav" id="navigation" aria-label="Navigation principale"></nav>
     <div class="support">
@@ -49,7 +50,14 @@
     <header class="topbar">
       <div class="heading pywebview-drag-region"><h1 id="page-title">Conversation</h1><p id="page-sub"></p></div>
       <div class="top-actions">
-        <button class="chip" id="model-chip" onclick="page('models')" title="Modèles" data-t-title="Modèles"><span data-icon="models"></span><span id="model-chip-label"></span><span class="chev" data-icon="chevron"></span></button>
+        <div class="model-picker" id="model-picker">
+          <button class="chip" id="model-chip" onclick="toggleModelMenu()" title="Changer le modèle" data-t-title="Changer le modèle" aria-haspopup="true" aria-expanded="false" aria-controls="model-menu"><span data-icon="models"></span><span id="model-chip-label"></span><span class="chev" data-icon="chevron"></span></button>
+          <div class="model-menu" id="model-menu" hidden>
+            <div class="field"><label for="quick-model" data-t="Modèle Whisper"></label><select id="quick-model" data-key="model"></select></div>
+            <div class="field"><label for="quick-device" data-t="Calcul · cuda = NVIDIA"></label><select id="quick-device" data-key="device"></select></div>
+            <p class="tiny model-menu-pending" id="model-pending" hidden data-t="L’écoute en cours utilise l’ancien réglage. Arrêtez puis relancez l’écoute pour l’appliquer."></p>
+          </div>
+        </div>
         <span class="chip hide-mid"><i class="pulse"></i><span data-t="Traitement local"></span></span>
         <select id="locale" aria-label="Interface language" data-t-label="Langue de l’interface"></select>
         <button class="icon-btn only-narrow" id="inspector-toggle" title="Apparence" data-t-title="Apparence" aria-label="Apparence" data-t-label="Apparence"><span data-icon="appearance"></span></button>
@@ -63,6 +71,15 @@
 
     <div class="pages">
       <section id="conversation" class="page selected">
+        <div class="game-bar">
+          <div class="game-copy"><strong data-t="Sous-titres en jeu sur les côtés"></strong><span data-t="Deux panneaux sur les côtés, transparents aux clics."></span></div>
+          <div class="game-actions">
+            <button class="btn small primary" onclick="gameAction('game_mode')" data-t="Afficher gauche / droite"></button>
+            <button class="btn small" onclick="gameAction('position_overlays')" data-t="Positionner"></button>
+            <button class="btn small" onclick="gameAction('save_overlay_positions')" data-t="Sauvegarder la position"></button>
+            <button class="btn small ghost" onclick="gameAction('close_overlays')" data-t="Fermer"></button>
+          </div>
+        </div>
         <div class="session">
           <article class="channel" data-channel="discord" id="channel-discord">
             <div class="tile"><span data-icon="headphones"></span></div>
@@ -138,6 +155,48 @@
             </article>
           </div>
           <div class="info-line"><span data-icon="shield"></span><span data-t="Le son n’est jamais enregistré. Un casque évite l’écho entre les haut-parleurs et le microphone."></span></div>
+          <article class="card tts-card">
+            <div class="card-head">
+              <div class="tile mint"><span data-icon="voice"></span></div>
+              <div><h2 data-t="Voix qui lit la traduction"></h2><p data-t="Lit à voix haute la traduction de ce que vous entendez dans Discord, avec une voix téléchargée ou une voix Windows."></p></div>
+            </div>
+            <label class="check"><input type="checkbox" id="tts-enabled" data-key="tts_enabled"><span data-t="Lire la traduction à voix haute"></span></label>
+            <div class="tts-grid">
+              <div class="field tts-voice"><label for="tts-voice" data-t="Voix de lecture"></label><select id="tts-voice" data-key="tts_voice"></select></div>
+              <div class="tts-field">
+                <div class="line"><label for="tts-rate" data-t="Vitesse de la voix"></label><output data-value="tts_rate"></output></div>
+                <input id="tts-rate" type="range" min="-4" max="4" step="1" data-key="tts_rate">
+              </div>
+              <div class="tts-field">
+                <div class="line"><label for="tts-volume" data-t="Volume de la voix"></label><output data-value="tts_volume"></output></div>
+                <input id="tts-volume" type="range" min="0" max="100" step="5" data-key="tts_volume">
+              </div>
+            </div>
+            <div class="actions-row">
+              <button class="btn small primary" onclick="testTTS()" data-t="Tester la voix"></button>
+              <button class="btn small ghost" onclick="stopTTS()" data-t="Arrêter la voix"></button>
+            </div>
+            <p class="tiny tts-empty" id="tts-empty" hidden data-t="Aucune voix disponible. Téléchargez une voix ci-dessous."></p>
+            <p class="tiny tts-empty" id="tts-no-match" hidden data-t="Aucune voix ne correspond à la langue cible. La voix par défaut sera utilisée."></p>
+            <p class="tiny tts-note" id="tts-help" data-t="La voix lit seulement la traduction de « Ce que j’entends » (Discord). Pendant qu’elle parle, Voxora met l’écoute Discord en pause pour éviter qu’elle se lise elle-même."></p>
+          </article>
+          <article class="card voice-library-card" id="voice-library">
+            <div class="card-head">
+              <div class="tile mint"><span data-icon="voice"></span></div>
+              <div><h2 data-t="Voix téléchargeables"></h2><p data-t="Choisissez une langue, téléchargez une voix, puis lisez-la hors ligne."></p></div>
+              <span class="badge neutral" id="voice-count">—</span>
+            </div>
+            <div class="voice-tools">
+              <div class="field voice-lang"><label for="voice-lang" data-t="Langue de la voix"></label><select id="voice-lang"></select></div>
+            </div>
+            <div class="voice-job" id="voice-job" hidden>
+              <div class="line"><span id="voice-job-label"></span><span id="voice-job-pct"></span></div>
+              <div class="voice-progress"><span id="voice-job-bar"></span></div>
+              <div><button class="btn small ghost" id="voice-cancel" onclick="cancelVoiceDownload()" data-t="Mettre en pause"></button></div>
+            </div>
+            <p class="tiny voice-note" data-t="Les voix Piper sont gratuites et lues sur ce PC. Chaque voix prend de la place sur le disque."></p>
+            <div class="voice-list" id="voice-list"><p class="tiny voice-empty" data-t="Chargement des voix…"></p></div>
+          </article>
           <article class="card">
             <div class="card-head">
               <div class="tile"><span data-icon="history"></span></div>
@@ -158,6 +217,22 @@
       <section id="appearance" class="page">
         <div class="docs">
           <div class="page-lead"><div><p data-t="Les changements de style s’appliquent immédiatement à l’aperçu et à la fenêtre flottante."></p></div></div>
+          <article class="card game-card">
+            <div class="card-head">
+              <div class="tile mint"><span data-icon="window"></span></div>
+              <div><h2 data-t="Mode jeu · sous-titres sur les côtés"></h2><p data-t="Deux panneaux transparents aux clics, à gauche et à droite de l’écran."></p></div>
+            </div>
+            <div class="actions-row">
+              <button class="btn primary" onclick="gameAction('game_mode')" data-t="Afficher sur les côtés (gauche / droite)"></button>
+              <button class="btn" onclick="gameAction('position_overlays')" data-t="Positionner les fenêtres (20 s)"></button>
+              <button class="btn primary" onclick="gameAction('save_overlay_positions')" data-t="Sauvegarder la position"></button>
+              <button class="btn ghost" onclick="gameAction('reset_game_layout')" data-t="Réinitialiser la disposition (gauche / droite)"></button>
+              <button class="btn ghost" onclick="gameAction('finish_position')" data-t="Terminer le placement"></button>
+              <button class="btn ghost" onclick="gameAction('close_overlays')" data-t="Fermer les fenêtres"></button>
+            </div>
+            <p class="tiny game-help" data-t="Glissez et redimensionnez chaque panneau en mode placement, puis cliquez sur Sauvegarder la position. Ensuite les clics passent à travers pour jouer."></p>
+            <label class="check"><input type="checkbox" id="game-auto"><span data-t="Ouvrir les panneaux automatiquement au démarrage de l’écoute"></span></label>
+          </article>
           <div class="grid-2">
             <article class="card">
               <div class="card-head">

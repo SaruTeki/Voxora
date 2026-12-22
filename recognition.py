@@ -1,5 +1,27 @@
 """Conservative filtering: do not deduplicate separate spoken utterances."""
 import re
+import unicodedata
+
+# Whisper often invents subtitle credits on silence, noise or music.
+HALLUCINATION_PHRASES=(
+    'amara.org','amara org',
+    'sous titres realises par la communaute','sous titre realises par la communaute','sous titres par la communaute',
+    'subtitles directed by the community','subtitles created by the community','subtitles by the community','subtitles by amara',
+    'subtitulos realizados por la comunidad','subtitulos por la comunidad',
+    'untertitel von der community','untertitel erstellt von der community',
+    'sottotitoli realizzati dalla community','legendas pela comunidade','legendas realizadas pela comunidade',
+)
+
+def _plain(text):
+    value=unicodedata.normalize('NFKD',str(text).casefold())
+    value=''.join(ch for ch in value if not unicodedata.combining(ch))
+    return re.sub(r'[^a-z0-9.]+',' ',value).strip()
+
+def is_hallucination(text):
+    value=_plain(text)
+    if not value:return False
+    if any(phrase in value for phrase in HALLUCINATION_PHRASES):return True
+    return 'amara' in value and any(word in value for word in ('communaute','community','comunidad','comunidade'))
 
 def clean_text(text):
     words=str(text).strip().split()
@@ -17,16 +39,14 @@ def clean_text(text):
         words=result
     return ' '.join(words)
 
-def accept_segment(segment,preview=False):
-    logprob=float(getattr(segment,'avg_logprob',0) or 0)
-    silence=float(getattr(segment,'no_speech_prob',0) or 0)
-    ratio=float(getattr(segment,'compression_ratio',0) or 0)
-    min_logprob=-1.8 if preview else -1.5
-    silence_limit=.75 if preview else .68
-    silent_logprob=-.9 if preview else -.8
-    ratio_limit=3.2 if preview else 3.0
-    if logprob<min_logprob or (silence>silence_limit and logprob<silent_logprob) or ratio>ratio_limit:return False
-    return bool(str(getattr(segment,'text','')).strip())
-
-def reliable_text(segments,preview=False):
-    return clean_text(' '.join(segment.text.strip() for segment in segments if accept_segment(segment,preview)))
+def reliable_text(segments):
+    accepted=[]
+    for segment in segments:
+        logprob=getattr(segment,'avg_logprob',0)
+        silence=getattr(segment,'no_speech_prob',0)
+        ratio=getattr(segment,'compression_ratio',0)
+        if logprob < -1.2 or (silence>.6 and logprob<-.7) or ratio>2.8:continue
+        text=segment.text.strip()
+        if not text or is_hallucination(text) or not any(ch.isalnum() for ch in text):continue
+        accepted.append(text)
+    return clean_text(' '.join(accepted))

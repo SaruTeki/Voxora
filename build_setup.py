@@ -42,7 +42,7 @@ PAYLOAD_ENTRIES = ("Voxora/Voxora.exe", "Voxora/python/python.exe")
 # (which is compiled into the stub) and the build script itself are never synced.
 SYNC_TOP_GLOBS = ("*.py", "*.js", "*.css", "*.html", "*.md", "*.txt", "*.cmd", "*.vbs", "*.cs")
 SYNC_TOP_FILES = ("LICENSE", "icon.ico")
-SYNC_DIRS = ("assets", "docs")
+SYNC_DIRS = ("assets", "docs", "vendor")
 SYNC_EXCLUDED = {
     "build_setup.py",
     "installer.cs",
@@ -289,6 +289,17 @@ def compile_launcher(csc: str, repo_dir: Path, launcher_path: Path, output_path:
         raise BuildError(f"compiler did not create {output_path}")
 
 
+def output_info(info: zipfile.ZipInfo) -> zipfile.ZipInfo:
+    """Return a deflated copy of a source entry so stored inputs still compress."""
+    copy = zipfile.ZipInfo(info.filename, date_time=info.date_time)
+    copy.compress_type = zipfile.ZIP_DEFLATED
+    copy.external_attr = info.external_attr
+    copy.internal_attr = info.internal_attr
+    copy.create_system = info.create_system
+    copy.comment = info.comment
+    return copy
+
+
 def rewrite_payload(
     source_kind: str,
     source_path: Path,
@@ -347,7 +358,7 @@ def rewrite_payload(
                         changed.append("Voxora.exe (rebuilt)")
                     else:
                         unchanged += 1
-                    target.writestr(info, launcher_bytes)
+                    target.writestr(output_info(info), launcher_bytes)
                     handled = True
                 elif info.filename.startswith(PAYLOAD_PREFIX):
                     relative = info.filename[len(PAYLOAD_PREFIX):]
@@ -358,13 +369,13 @@ def rewrite_payload(
                             changed.append(relative)
                         else:
                             unchanged += 1
-                        target.writestr(info, data)
+                        target.writestr(output_info(info), data)
                         handled = True
                 if not handled:
                     if info.is_dir():
                         target.writestr(info, b"")
                     else:
-                        with zip_source.open(info, "r") as source, target.open(info, "w") as output:
+                        with zip_source.open(info, "r") as source, target.open(output_info(info), "w") as output:
                             shutil.copyfileobj(source, output, 1024 * 1024)
                 if index % 5000 == 0 or index == total:
                     log(f"  {index}/{total} entries ({time.time() - started:.0f}s)")
@@ -717,8 +728,8 @@ def build_parser() -> argparse.ArgumentParser:
         epilog=(
             "Examples:\n"
             "  python build_setup.py --from-setup Voxora-1.5.3-Setup.exe\n"
-            "  python build_setup.py --from-setup Voxora-1.5.3-Setup.exe --version 1.5.4\n"
-            "  python build_setup.py --payload-zip runtime.zip --version 1.5.4 --output-dir dist\n"
+            "  python build_setup.py --from-setup Voxora-1.5.3-Setup.exe --version 1.6.0\n"
+            "  python build_setup.py --payload-zip runtime.zip --version 1.6.0 --output-dir dist\n"
             r"  python build_setup.py --from-setup Voxora-1.5.3-Setup.exe --test-root C:\vx-test" + "\n"
         ),
     )

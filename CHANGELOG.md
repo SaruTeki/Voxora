@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0
+
+- Added downloadable Piper voices in Audio: 131 free voices for 25 languages, with a language filter, download progress, pause and resume, size and MD5 checks, offline playback, and delete. / Ajout des voix Piper téléchargeables dans Audio : 131 voix gratuites pour 25 langues, avec filtre par langue, progression du téléchargement, pause et reprise, vérification de la taille et du MD5, lecture hors ligne et suppression.
+- The voice selector lists downloaded voices first, then Windows voices; Automatic mode prefers a downloaded voice for the target language, then a matching Windows voice, then the default voice. / Le sélecteur de voix liste d’abord les voix téléchargées, puis les voix Windows ; le mode Automatique préfère une voix téléchargée pour la langue cible, puis une voix Windows correspondante, puis la voix par défaut.
+- Included the Piper voice engine in the app, played through PyAudio with the same speed and volume controls; Stop voice stops playback at once. Windows voices remain as a fallback. / Le moteur de voix Piper est inclus dans l’application et lit via PyAudio avec les mêmes réglages de vitesse et de volume ; Arrêter la voix coupe la lecture aussitôt. Les voix Windows restent en repli.
+
 ## 1.5.4
 
 - Fixed the Stop button: its icon no longer gets rebuilt on every refresh, the click calls a backend toggle, and stopping shows immediate feedback and leaves the model wait at once. / Correction du bouton d’arrêt : son icône n’est plus reconstruite à chaque rafraîchissement, le clic appelle une bascule backend, et l’arrêt affiche un retour immédiat et quitte l’attente du modèle aussitôt.

@@ -21,12 +21,12 @@ using System.Security.Cryptography.X509Certificates;
 [assembly: AssemblyProduct("Voxora")]
 [assembly: AssemblyCompany("SaruTeki")]
 [assembly: AssemblyCopyright("Copyright © 2026 SaruTeki")]
-[assembly: AssemblyVersion("1.5.4.0")]
-[assembly: AssemblyFileVersion("1.5.4.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyFileVersion("1.6.0.0")]
 class Setup : Form {
- const string Version="1.5.4";
- const string PayloadUrl="https://github.com/SaruTeki/Voxora/releases/download/v1.5.4/Voxora-1.5.4-App-Windows.zip";
- const string PayloadHash="15ea6f170ffdd2e6d3d64d308f706626b2feb8e3cabefbb6f1dbc8e30be8f53e";
+ const string Version="1.6.0";
+ const string PayloadUrl="https://github.com/SaruTeki/Voxora/releases/download/v1.6.0/Voxora-1.6.0-App-Windows.zip";
+ const string PayloadHash="02c99112d9a6a50e47de5b51f4f12036df580f275ca4c048da9631411690d263";
  const long PayloadFooterSize=56L;
  Label heading=new Label(),info=new Label(),details=new Label(),subtitle=new Label(),steps=new Label(),storageHeading=new Label(),storageBody=new Label(),footnote=new Label();
  AccentProgress progress=new AccentProgress();Button action=new Button(),pause=new Button();ComboBox locale=new ComboBox();
@@ -154,8 +154,8 @@ class Setup : Form {
   storageHeading.Text=T("Espace disque à prévoir|Disk space needed|Benötigter Speicherplatz|Espacio en disco necesario");
   string free="?";
   try{var disk=new DriveInfo(Path.GetPathRoot(destination));free=(disk.AvailableFreeSpace/1000000000.0).ToString("0.0",System.Globalization.CultureInfo.GetCultureInfo(new[]{"fr-FR","en-US","de-DE","es-ES"}[language]))+(language==0?" Go":" GB");}catch{}
-  if(update)storageBody.Text=T("Mise à jour de l’application ≈ quelques Mo. Le moteur Python, les réglages et les modèles sont conservés.\nFichier d’installation ≈ 1,77 Go.\nDisponible sur le disque : |Application update ≈ a few MB. The Python runtime, settings and models are kept.\nSetup file ≈ 1.77 GB.\nAvailable on this drive: |Anwendungsupdate ≈ wenige MB. Python-Laufzeit, Einstellungen und Modelle bleiben erhalten.\nInstallationsdatei ≈ 1,77 GB.\nAuf dem Laufwerk verfügbar: |Actualización de la aplicación ≈ unos MB. Se conservan el motor Python, los ajustes y los modelos.\nArchivo de instalación ≈ 1,77 GB.\nDisponible en la unidad: ")+free;
-  else storageBody.Text=T("Application installée ≈ 3,3 Go + modèles usuels ≈ 0,3 à 1,3 Go.\nFichier d’installation ≈ 1,77 Go · 7 Go libres requis pour installer.\nLes grands modèles peuvent demander plus d’espace.\nDisponible sur le disque : |Installed application ≈ 3.3 GB + typical models ≈ 0.3–1.3 GB.\nSetup file ≈ 1.77 GB · 7 GB free required for setup.\nLarger models may need more space.\nAvailable on this drive: |Installierte Anwendung ≈ 3,3 GB + übliche Modelle ≈ 0,3–1,3 GB.\nInstallationsdatei ≈ 1,77 GB · 7 GB frei für die Installation nötig.\nGrößere Modelle benötigen gegebenenfalls mehr Speicher.\nAuf dem Laufwerk verfügbar: |Aplicación instalada ≈ 3,3 GB + modelos habituales ≈ 0,3–1,3 GB.\nArchivo de instalación ≈ 1,77 GB · Se necesitan 7 GB libres para instalar.\nLos modelos más grandes pueden necesitar más espacio.\nDisponible en la unidad: ")+free;
+  if(update)storageBody.Text=T("Mise à jour de l’application ≈ quelques Mo. Le moteur Python, les réglages et les modèles sont conservés.\nFichier d’installation ≈ 1,73 Go.\nDisponible sur le disque : |Application update ≈ a few MB. The Python runtime, settings and models are kept.\nSetup file ≈ 1.73 GB.\nAvailable on this drive: |Anwendungsupdate ≈ wenige MB. Python-Laufzeit, Einstellungen und Modelle bleiben erhalten.\nInstallationsdatei ≈ 1,73 GB.\nAuf dem Laufwerk verfügbar: |Actualización de la aplicación ≈ unos MB. Se conservan el motor Python, los ajustes y los modelos.\nArchivo de instalación ≈ 1,73 GB.\nDisponible en la unidad: ")+free;
+  else storageBody.Text=T("Application installée ≈ 3,4 Go + modèles usuels ≈ 0,3 à 1,3 Go.\nFichier d’installation ≈ 1,73 Go · 7 Go libres requis pour installer.\nLes grands modèles peuvent demander plus d’espace.\nDisponible sur le disque : |Installed application ≈ 3.4 GB + typical models ≈ 0.3–1.3 GB.\nSetup file ≈ 1.73 GB · 7 GB free required for setup.\nLarger models may need more space.\nAvailable on this drive: |Installierte Anwendung ≈ 3,4 GB + übliche Modelle ≈ 0,3–1,3 GB.\nInstallationsdatei ≈ 1,73 GB · 7 GB frei für die Installation nötig.\nGrößere Modelle benötigen gegebenenfalls mehr Speicher.\nAuf dem Laufwerk verfügbar: |Aplicación instalada ≈ 3,4 GB + modelos habituales ≈ 0,3–1,3 GB.\nArchivo de instalación ≈ 1,73 GB · Se necesitan 7 GB libres para instalar.\nLos modelos más grandes pueden necesitar más espacio.\nDisponible en la unidad: ")+free;
  }
  static string Digest(string path){using(var f=File.OpenRead(path))using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(f)).Replace("-","").ToLowerInvariant();}
  public static async Task Fetch(string url,string target,string hash,Action<long,long> report,CancellationToken cancel){

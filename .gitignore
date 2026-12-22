@@ -10,6 +10,7 @@ application.lock
 erreur-demarrage.txt
 __pycache__/
 *.py[cod]
+!vendor/**/*.pyd
 *.zip
 *.exe
 *.log

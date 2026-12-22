@@ -1,6 +1,6 @@
 # Voxora
 
-![Version](https://img.shields.io/badge/version-1.5.4-c4a7ff?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.6.0-c4a7ff?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-9d78ec?style=flat-square)
 ![Offline](https://img.shields.io/badge/offline%20after%20model%20setup-93e0be?style=flat-square)
 
@@ -8,14 +8,14 @@
 
 Free, local voice transcription and translation for Windows and Discord, with live subtitles in a single window.
 
-**[Download Voxora-1.5.4-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.4/Voxora-1.5.4-Setup.exe)** — the complete offline setup (about 1.77 GB). No Patch ZIP is needed. See the [1.5.4 release notes](https://github.com/SaruTeki/Voxora/releases/tag/v1.5.4) or [all releases](https://github.com/SaruTeki/Voxora/releases).
+**[Download Voxora-1.6.0-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.6.0/Voxora-1.6.0-Setup.exe)** — the complete offline setup (about 1.73 GB). No Patch ZIP is needed. See the [1.6.0 release notes](https://github.com/SaruTeki/Voxora/releases/tag/v1.6.0) or [all releases](https://github.com/SaruTeki/Voxora/releases).
 
-## What's new in 1.5.4
+## What's new in 1.6.0
 
-- **Stop button:** clicking Stop now works at once, gives immediate feedback and releases the model wait.
-- **Speech detection:** Silero VAD runs on live previews and final segments with settings for short speech; segments last at most 6 seconds.
-- **Translation and subtitles:** more reliable language detection and translation, stale previews are skipped and finals fall back to the last preview.
-- **Updater:** in-place setup updates now remove the old `__pycache__` folder, as in-app updates already do, so the new version loads immediately.
+- **Downloadable voices:** the new **Downloadable voices** card in **Audio** offers 131 free Piper voices for the 25 languages of Voxora. Filter by language and download a voice with progress, pause and resume. Each voice is checked after download, then reads translations offline.
+- **Voice selection:** the **Playback voice** list shows downloaded voices first, then Windows voices. In **Automatic** mode, Voxora uses a downloaded voice for the target language if one is installed, then a Windows voice for that language, then its default voice.
+- **Playback:** Piper voices use the same speed and volume controls as Windows voices, and **Stop voice** stops them at once. Delete a downloaded voice in the card to free disk space.
+- **Included engine:** the setup and the in-app update contain the voice engine. Windows voices stay available as a fallback.
 
 ## A fresh interface, one window for everything
 
@@ -32,7 +32,7 @@ Voxora 1.5 brings a new single-window interface with a navigation rail:
 
 ## Screenshots
 
-Voxora 1.5.4, English interface.
+Voxora, English interface.
 
 ![Voxora — Conversation with live subtitles and the Appearance drawer](docs/screenshots/conversation.png)
 
@@ -53,8 +53,9 @@ Voxora 1.5.4, English interface.
 
 - **Two independent audio channels:** Discord/desktop output (**What I hear**) and your microphone (**My voice**), each with its own language pair, activation threshold and subtitles.
 - **Two floating subtitle windows:** each one has its own font, colors, opacity, alignment, borderless mode and original-text settings.
+- **Downloadable voices:** 131 free Piper voices cover 25 languages; download them in the app and play translations offline. Windows voices stay available.
 - **Local recognition and translation:** faster-whisper with Silero VAD and Argos Translate. Recognition and translation work offline once models are prepared. NVIDIA GPU acceleration or CPU mode.
-- **Languages:** French, English, German and Spanish interface and translation models. Automatic source prepares all four; a fixed source downloads only the needed directions. Additional languages require compatible models.
+- **Languages:** 25 languages for voices, recognition and translation (automatic detection plus 24 languages), and an interface in French, English, German and Spanish. Translation models are prepared on demand; English serves as the pivot when needed.
 - **History and profiles:** keep lines in memory while listening, view them merged or per channel, search and export TXT/JSON; save complete setups as profiles.
 - **Guided setup and simple updates:** a standalone setup, quick in-place updates, in-app GitHub updates, a local technical journal and a one-click diagnostic report that contains no audio or subtitle text.
 
@@ -62,7 +63,7 @@ Voxora captures the selected Windows audio output, including other applications 
 
 ## Download and install (Windows)
 
-Download **[Voxora-1.5.4-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.4/Voxora-1.5.4-Setup.exe)** from [Releases](https://github.com/SaruTeki/Voxora/releases).
+Download **[Voxora-1.6.0-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.6.0/Voxora-1.6.0-Setup.exe)** from [Releases](https://github.com/SaruTeki/Voxora/releases).
 
 1. Close Voxora, then run the setup program. It installs the application and its Python runtime for your Windows account, without administrator rights. It verifies its payload, then installs Microsoft's WebView2 Runtime if needed, after verifying the Microsoft signature.
 2. Open Voxora. The setup assistant helps you choose the two directions, test both audio devices, apply the suggested settings and download only the missing models.
@@ -78,13 +79,13 @@ You can choose the installation drive/folder with Browse. For a custom location,
 
 The setup program is standalone: it does not download the application. Translation model downloads support pause/resume; Whisper downloads use Hugging Face's resumable cache. Retry a failed download to resume. Automatic source language prepares French, English, German and Spanish; a specific source downloads only the translation directions needed. Some translations use English as an intermediate language.
 
-The setup file is approximately **1.77 GB (1.65 GiB)**. Internet is needed for models, and for Microsoft WebView2 if it is missing. Recognition and translation work offline once models are prepared. Windows SmartScreen may warn because the setup is not code-signed.
+The setup file is approximately **1.73 GB (1.61 GiB)**. Internet is needed for models, and for Microsoft WebView2 if it is missing. Recognition and translation work offline once models are prepared. Windows SmartScreen may warn because the setup is not code-signed.
 
-Disk space: approximately **3.3 GB** for the application, **0.3–1.3 GB** for typical Base/Small models, and a **1.77 GB** setup file. Setup requires **7 GB free**. Larger models can need more space.
+Disk space: approximately **3.4 GB** for the application, **0.3–1.3 GB** for typical Base/Small models, and a **1.73 GB** setup file. Setup requires **7 GB free**. Larger models can need more space.
 
 ### Manual / portable installation
 
-The 1.5.4 setup is the supported installation. It installs the application and its Python runtime together and does not download the application. No separate portable ZIP is published for this version.
+The 1.6.0 setup is the supported installation. It installs the application and its Python runtime together and does not download the application. No separate portable ZIP is published for this version.
 
 The installed version keeps settings and models in `%LOCALAPPDATA%/Voxora`; a custom installation keeps them in its `Data` folder. Do not copy a `data-location.txt` file from an installed version into a portable folder.
 
@@ -92,7 +93,7 @@ Requirements: Windows 10/11 64-bit, Microsoft Edge WebView2 Runtime, and enough 
 
 ## First use
 
-1. Open **Audio**, select the same playback output as Discord and select your microphone. Test both and adjust thresholds if background noise triggers lines.
+1. Open **Audio**, select the same playback output as Discord and select your microphone. Test both and adjust thresholds if background noise triggers lines. To read translations aloud, download a voice in **Downloadable voices** and select it under **Playback voice**.
 2. Open **Conversation** and choose the spoken language and the language you want to read in each panel.
 3. Start **What I hear** and/or **My voice** listening with the buttons on the session cards.
 4. Open either floating subtitle window and customize each one independently in **Appearance** (or the side drawer).
@@ -104,7 +105,7 @@ Prepared models allow offline use. **Prepare models** requires internet when dow
 
 Speech recognition and translation run locally. Audio is not saved by the application. Transcript history stays in memory unless you explicitly export it. Settings and profiles are saved locally. The support journal stores technical events only; it never contains audio or subtitle text. Muting Discord does not stop Voxora's microphone capture: use Voxora's microphone Stop button.
 
-The interface uses a local WebView2 page. Microsoft Windows, WebView2 and third-party libraries have their own behavior and terms. Preparing additional models contacts their download services.
+The interface uses a local WebView2 page. Microsoft Windows, WebView2 and third-party libraries have their own behavior and terms. Preparing additional models contacts their download services. Downloading a voice contacts Hugging Face; the voice files stay in the Voxora data folder until you delete them in the app.
 
 ## Run from source
 
@@ -118,7 +119,7 @@ python -m venv .venv
 
 For this source layout, select CPU initially, or place the included portable `python/` runtime alongside the sources and use its Python for GPU support: `runtime.py` locates NVIDIA DLLs in that directory. Models belong under `models/`; the models Release archive can be extracted beside the sources. The application defaults to NVIDIA mode, so switch to CPU before starting on computers without a compatible GPU.
 
-The C# launcher starts the adjacent portable Python runtime; the EXE alone is not a standalone distribution. `BUILD.md` describes the launcher build.
+The C# launcher starts the adjacent portable Python runtime; the EXE alone is not a standalone distribution. `BUILD.md` describes the launcher build. Downloadable voices use the Piper engine bundled in `vendor/`.
 
 ## Components and licensing
 

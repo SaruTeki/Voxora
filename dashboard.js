@@ -3,8 +3,9 @@ let last={discord:null,microphone:null},cursor={discord:0,microphone:0},active={
 let sessionStart={discord:null,microphone:null},lineCount={discord:0,microphone:0};
 let currentPage='conversation',histTab='all';
 let historyModel={discord:[],microphone:[]},historySeq=0;
-let helpData=null,profilesData={},booted=false;
+let helpData=null,profilesData={},booted=false,modelPending=false;
 let updatePolling=false,updateRestarting=false;
+let voiceCatalog=null,voiceFilter='',voiceFilterTouched=false,voiceJob=null,voiceJobHandled=0;
 const audioTesting={discord:false,microphone:false};
 const $=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>Array.from(p.querySelectorAll(s));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -88,8 +89,15 @@ function paintThresholdMarks(){
     if(mark)mark.style.left=(thresholdPosition(S.config[key])*100)+'%';
   }
 }
+function syncModelSelects(){
+  if(!S)return;
+  for(const select of $$('[data-key="model"],[data-key="device"]'))if(document.activeElement!==select)select.value=S.config[select.dataset.key];
+}
 function setting(key,value){
   S.config[key]=value;pending[key]=value;paintStyles();paintThresholdMarks();
+  if(key==='target'||key==='tts_voice')paintTTSNotice();
+  if(key==='target'&&!voiceFilterTouched&&voiceCatalog){voiceFilter='';renderVoiceCatalog();}
+  if(key==='model'||key==='device'){syncModelSelects();paintModelChip();}
   clearTimeout(flushTimer);flushTimer=setTimeout(flush,150);
 }
 async function flush(){
@@ -103,20 +111,36 @@ function rangeProgress(input){
   const lo=Number(input.min),hi=Number(input.max);
   input.style.setProperty('--progress',((Number(input.value)-lo)/(hi-lo)*100)+'%');
 }
+function fieldValue(key,value){
+  if(key==='tts_volume')return value+' %';
+  if(key==='tts_rate')return Number(value)>0?'+'+value:String(value);
+  return String(value);
+}
+function paintTTSNotice(){
+  if(!S)return;
+  const voices=Array.isArray(S.tts_voices)?S.tts_voices:[];
+  const empty=$('#tts-empty');if(empty)empty.hidden=Boolean(voices.length);
+  const note=$('#tts-no-match');if(!note)return;
+  const code=String((S.language_codes||{})[S.config.target]||'').toLowerCase();
+  const manual=Boolean(S.config.tts_voice)&&voices.some(v=>v.name===S.config.tts_voice);
+  const matches=voices.some(v=>{const culture=String(v.culture||'').toLowerCase();return code&&(culture===code||culture.startsWith(code+'-'))});
+  note.hidden=!voices.length||!code||code==='auto'||manual||matches;
+}
 function bindSettings(root=document){
   $$('[data-key]',root).forEach(input=>{
     const key=input.dataset.key;
     if(input.tagName==='SELECT'&&!input.options.length)return;
-    input.value=S.config[key];
+    if(input.type==='checkbox')input.checked=Boolean(S.config[key]);else input.value=S.config[key];
     if(input.type==='range')rangeProgress(input);
-    input.oninput=()=>{
-      const value=input.type==='range'?Number(input.value):input.value;
+    const update=()=>{
+      const value=input.type==='checkbox'?input.checked:input.type==='range'?Number(input.value):input.value;
       setting(key,value);
       if(input.type==='range'){
         rangeProgress(input);
-        $$(`[data-value="${key}"]`).forEach(o=>o.textContent=value);
+        $$(`[data-value="${key}"]`).forEach(o=>o.textContent=fieldValue(key,value));
       }
     };
+    if(input.type==='checkbox'||input.tagName==='SELECT')input.onchange=update;else input.oninput=update;
   });
 }
 
@@ -136,6 +160,7 @@ function buildNavigation(){
 }
 function page(id){
   if(!PAGE_TITLES[id])return;
+  closeModelMenu();
   currentPage=id;
   translateDOM();
   $$('.page').forEach(p=>p.classList.toggle('selected',p.id===id));
@@ -147,6 +172,7 @@ function page(id){
   if(scroller)scroller.scrollTop=0;
   if(id==='history')renderHistory();
   if(id==='models'&&typeof loadModelCatalog==='function'&&!modelCatalogData)loadModelCatalog();
+  if(id==='audio'&&typeof loadVoiceCatalog==='function')loadVoiceCatalog();
   if(id==='help'&&booted)refreshHelp();
 }
 function pageSubtitle(){
@@ -270,11 +296,13 @@ function styleForm(channel){
   <div class="color-picker"><div class="color-surface"><canvas class="color-square" width="250" height="155"></canvas><span class="picker-cursor"></span></div><div class="hue"><span class="hue-indicator"></span></div></div>
   <div class="hex-row"><label>HEX</label><input class="hex" maxlength="7" spellcheck="false"></div>
   <div class="color-actions"><button class="color-cancel">${esc(t('Annuler'))}</button><button class="primary color-apply">${esc(t('Appliquer'))}</button></div>
-  <div class="preview-box"><label>${esc(t('Aperçu des sous-titres'))}</label><div class="preview-text">${esc(t('Salut ! On joue ensemble ce soir ?'))}</div></div>
+  <div class="preview-box"><label>${esc(t('Aperçu des sous-titres'))}</label><div class="preview-text">${esc(t('Salut ! On joue ensemble ce soir ?'))}</div><div class="preview-original">Hello! Shall we play together tonight?</div></div>
   <details class="extra-styles"><summary>${esc(t('Autres réglages'))}</summary>
     <div class="field"><label>${esc(t('Alignement'))}</label><select data-style="align">${options(['left','center','right'],S.config[cfgKey(channel,'align')])}</select></div>
-    ${[['bold','Traduction en gras'],['original','Afficher le texte original (sans doublons)'],['borderless','Masquer la barre de titre · glisser pour déplacer']].map(([key,label])=>`<label class="check"><input type="checkbox" data-style="${key}"><span>${esc(t(label))}</span></label>`).join('')}
+    ${[['bold','Traduction en gras'],['original','Afficher le texte original (sans doublons)'],['borderless','Masquer la barre de titre · glisser pour déplacer'],['show_header','Afficher l’en-tête du panneau'],['show_status','Afficher l’état (en écoute / arrêté)'],['show_tags','Afficher les badges de langue'],['show_latency','Afficher les temps (VAD · STT · MT · Σ)'],['click_through','Laisser passer les clics (mode jeu)']].map(([key,label])=>`<label class="check"><input type="checkbox" data-style="${key}"><span>${esc(t(label))}</span></label>`).join('')}
     <div class="field"><label><span>${esc(t('Taille du texte original'))}</span><output data-output="original_size"></output></label><input type="range" min="10" max="36" step="1" data-style="original_size"></div>
+    <div class="field"><label><span>${esc(t('Lignes affichées'))}</span><output data-output="lines"></output></label><input type="range" min="1" max="8" step="1" data-style="lines"></div>
+    <div class="field"><label><span>${esc(t('Marge intérieure'))}</span><output data-output="padding"></output></label><input type="range" min="6" max="36" step="1" data-style="padding"></div>
     <div class="field"><label><span>${esc(t('Effacer après · secondes'))}</span><output data-output="display_duration"></output></label><input type="range" min="0" max="60" step="1" data-style="display_duration"></div>
     <button class="preview-open">${esc(t('Ouvrir l’aperçu'))}</button>
   </details>`;
@@ -374,7 +402,7 @@ function paintStyles(){
     });
     $$('[data-output]',root).forEach(o=>{
       const key=o.dataset.output,value=S.config[cfgKey(channel,key)];
-      o.textContent=key==='opacity'?Math.round(value*100)+' %':key==='font'||key==='original_size'?value+' px':value+' s';
+      o.textContent=key==='opacity'?Math.round(value*100)+' %':key==='font'||key==='original_size'||key==='padding'?value+' px':key==='lines'?String(value):value+' s';
     });
     const preview=$('.preview-text',root);
     if(preview){
@@ -383,6 +411,17 @@ function paintStyles(){
       preview.style.fontWeight=S.config[cfgKey(channel,'bold')]?700:400;
       preview.style.color=S.config[cfgKey(channel,'color')];
       preview.style.textAlign=S.config[cfgKey(channel,'align')];
+    }
+    const previewBox=$('.preview-box',root);
+    if(previewBox)previewBox.style.background=S.config[cfgKey(channel,'background')];
+    const previewOriginal=$('.preview-original',root);
+    if(previewOriginal){
+      const originalValue=S.config[cfgKey(channel,'original')];
+      previewOriginal.style.display=originalValue?'block':'none';
+      previewOriginal.style.fontFamily=S.config[cfgKey(channel,'font_family')];
+      previewOriginal.style.fontSize=Math.min(20,S.config[cfgKey(channel,'original_size')])+'px';
+      previewOriginal.style.color=S.config[cfgKey(channel,'original_color')];
+      previewOriginal.style.textAlign=S.config[cfgKey(channel,'align')];
     }
   });
   for(const channel of ['discord','microphone']){
@@ -405,18 +444,191 @@ function paintStyles(){
   }
 }
 
+/* ---------- game overlays ---------- */
+function repaintStyles(){
+  renderSettings();renderInspector();
+  for(const channel of ['discord','microphone']){
+    const root=$('#style-'+channel);
+    if(root){root.innerHTML=styleForm(channel);bindStyle(root,channel)}
+  }
+  paintStyles();
+  const auto=$('#game-auto');if(auto&&S)auto.checked=Boolean(S.config.game_overlay_auto);
+}
+async function gameAction(action){
+  const result=await api(action);
+  if(result&&result.config){S=result;repaintStyles();}
+  if(action==='game_mode')toast(t('Panneaux affichés sur les côtés. Clics transparents activés.'));
+  else if(action==='reset_game_layout')toast(t('Disposition réinitialisée sur les côtés.'));
+  else if(action==='position_overlays')toast(t('Placement en cours : déplacez et redimensionnez les panneaux, puis cliquez sur Sauvegarder la position.'));
+  else if(action==='save_overlay_positions')toast(t('Position des sous-titres sauvegardée.'));
+  else if(action==='finish_position')toast(t('Placement terminé. Les panneaux sont de nouveau transparents aux clics.'));
+  else if(action==='close_overlays')toast(t('Panneaux fermés.'));
+}
+function toggleModelMenu(force){
+  const picker=$('#model-picker'),menu=$('#model-menu'),button=$('#model-chip');
+  if(!picker||!menu||!button)return;
+  const open=typeof force==='boolean'?force:menu.hidden;
+  menu.hidden=!open;picker.classList.toggle('open',open);button.setAttribute('aria-expanded',String(open));
+}
+function closeModelMenu(){toggleModelMenu(false)}
+async function testTTS(){
+  await flush();
+  const ok=await api('test_tts');
+  if(ok)toast(t('Test de voix envoyé.'));
+  else if(ok===false)toast(t('Aucune voix disponible.'),true);
+}
+async function stopTTS(){
+  await api('stop_tts');
+  toast(t('Voix arrêtée.'));
+}
+
+/* ---------- downloadable voices ---------- */
+function languageLabel(code){
+  if(!S||!S.language_codes)return String(code||'').toUpperCase();
+  const key=Object.keys(S.language_codes).find(name=>S.language_codes[name]===code);
+  return key?t(key):String(code||'').toUpperCase();
+}
+function qualityLabel(quality){
+  return t(({high:'Qualité haute',medium:'Qualité moyenne',low:'Qualité basse',x_low:'Qualité minimale'})[quality]||quality||'');
+}
+function prettyVoiceName(name){
+  const value=String(name||'').replace(/[_-]+/g,' ').trim();
+  return value?value[0].toUpperCase()+value.slice(1):'';
+}
+function applyVoicePayload(data){
+  if(!data)return;
+  if(Array.isArray(data.voices))voiceCatalog=data.voices;
+  if(S){
+    if(Array.isArray(data.tts_voices))S.tts_voices=data.tts_voices;
+    if(typeof data.tts_voice==='string')S.config.tts_voice=data.tts_voice;
+  }
+  if(data.voice_download)voiceJob=data.voice_download;
+  if(S)renderSettings();
+  renderVoiceCatalog();
+  paintVoiceJobBox();
+}
+async function loadVoiceCatalog(){
+  if(!window.pywebview?.api?.voice_catalog)return;
+  const data=await api('voice_catalog');
+  if(data)applyVoicePayload(data);
+}
+function paintVoiceJobBox(){
+  const box=$('#voice-job');if(!box)return;
+  const job=voiceJob||{};
+  const show=Boolean(job.running);
+  box.hidden=!show;
+  if(!show)return;
+  const label=$('#voice-job-label'),pct=$('#voice-job-pct'),bar=$('#voice-job-bar'),cancel=$('#voice-cancel');
+  const name=(voiceCatalog||[]).find(v=>v.id===job.voice);
+  if(label)label.textContent=(name?prettyVoiceName(name.name)+' · ':'')+t(job.status||'Téléchargement de la voix…');
+  const percent=job.total>0?Math.min(100,Math.round(job.done*100/job.total)):0;
+  if(pct)pct.textContent=job.total>0?`${formatBytes(job.done)} / ${formatBytes(job.total)} · ${percent} %`:'';
+  if(bar)bar.style.width=percent+'%';
+  if(cancel){cancel.disabled=Boolean(job.cancelling);cancel.textContent=t(job.cancelling?'Mise en pause du téléchargement de la voix…':'Mettre en pause');}
+}
+function renderVoiceCatalog(){
+  const list=$('#voice-list'),select=$('#voice-lang'),badge=$('#voice-count');
+  if(!list||!select||!S)return;
+  if(!voiceCatalog){list.innerHTML=`<p class="tiny voice-empty">${esc(t('Chargement des voix…'))}</p>`;return;}
+  const codes=Object.values(S.language_codes||{}).filter(code=>code&&code!=='auto');
+  const counts={};
+  for(const entry of voiceCatalog)counts[entry.language]=(counts[entry.language]||0)+1;
+  const available=codes.filter(code=>counts[code]);
+  const targetCode=String((S.language_codes||{})[S.config.target]||'').toLowerCase();
+  if(!voiceFilter||(voiceFilter!=='all'&&!counts[voiceFilter])){voiceFilter=counts[targetCode]?targetCode:'all';voiceFilterTouched=false;}
+  select.innerHTML=`<option value="all">${esc(t('Toutes les langues'))} (${voiceCatalog.length})</option>`+
+    available.map(code=>`<option value="${esc(code)}">${esc(languageLabel(code))} (${counts[code]})</option>`).join('');
+  select.value=voiceFilter;
+  const installedTotal=voiceCatalog.filter(v=>v.installed).length;
+  if(badge)badge.textContent=`${installedTotal} / ${voiceCatalog.length}`;
+  const entries=voiceCatalog.filter(v=>voiceFilter==='all'||v.language===voiceFilter);
+  if(!entries.length){list.innerHTML=`<p class="tiny voice-empty">${esc(t('Aucune voix téléchargeable pour cette langue.'))}</p>`;return;}
+  const running=Boolean(voiceJob&&voiceJob.running);
+  const selected=S.config.tts_voice||'';
+  const arg=value=>JSON.stringify(value).replace(/"/g,'&quot;');
+  list.innerHTML=entries.map(entry=>{
+    const busy=running&&voiceJob.voice===entry.id;
+    const selectedThis=selected==='piper:'+entry.id;
+    const meta=[languageLabel(entry.language),entry.region||'',qualityLabel(entry.quality)].filter(Boolean).map(esc);
+    if(entry.speakers>1)meta.push(`${entry.speakers} ${esc(t('locuteurs'))}`);
+    meta.push(esc(formatBytes(entry.size)));
+    let actions='';
+    if(entry.installed){
+      actions+=selectedThis?`<span class="voice-selected">${esc(t('Sélectionnée'))}</span>`:`<button class="btn small" onclick="useVoice(${arg(entry.id)})">${esc(t('Utiliser'))}</button>`;
+      actions+=`<button class="btn small ghost" onclick="removeVoice(${arg(entry.id)})">${esc(t('Supprimer'))}</button>`;
+    }else if(busy){
+      actions+=`<button class="btn small ghost" onclick="cancelVoiceDownload()" ${voiceJob.cancelling?'disabled':''}>${esc(t('Pause'))}</button>`;
+    }else{
+      actions+=`<button class="btn small primary" onclick="downloadVoice(${arg(entry.id)})" ${running?'disabled':''}>${esc(t('Télécharger'))}</button>`;
+    }
+    return `<div class="voice-row"><div class="voice-info"><strong>${esc(prettyVoiceName(entry.name))}${entry.installed?` <span class="voice-selected">· ${esc(t('Installée'))}</span>`:''}</strong><span class="voice-meta">${meta.join(' · ')}</span></div><div class="voice-actions">${actions}</div></div>`;
+  }).join('');
+}
+function paintVoiceJob(job){
+  if(!job)return;
+  const previous=voiceJob;
+  voiceJob=job;
+  const wasRunning=Boolean(previous&&previous.running);
+  paintVoiceJobBox();
+  if(!previous||Boolean(previous.running)!==Boolean(job.running)||previous.seq!==job.seq)renderVoiceCatalog();
+  if(wasRunning&&!job.running){
+    if(job.finished&&job.installed){
+      voiceJobHandled=job.seq;
+      toast(t('Voix installée et sélectionnée.'));
+      loadVoiceCatalog();
+    }else if(job.error){
+      toast(t(job.status||'Téléchargement de la voix impossible. Réessayez.'),true);
+      loadVoiceCatalog();
+    }else{
+      loadVoiceCatalog();
+    }
+  }
+}
+async function downloadVoice(id){
+  const ok=await api('voice_download',id);
+  if(!ok)return;
+  await loadVoiceCatalog();
+}
+async function cancelVoiceDownload(){
+  await api('voice_cancel');
+  await loadVoiceCatalog();
+}
+async function useVoice(id){
+  const result=await api('setting','tts_voice','piper:'+id);
+  if(!result)return;
+  S=result;renderSettings();renderVoiceCatalog();paintTTSNotice();
+  toast(t('Voix sélectionnée.'));
+}
+async function removeVoice(id){
+  if(!confirm(t('Supprimer cette voix téléchargée ?')))return;
+  const data=await api('voice_remove',id);
+  if(!data)return;
+  applyVoicePayload(data);
+  toast(t('Voix supprimée.'));
+}
+
 /* ---------- settings pages ---------- */
 function renderSettings(){
   for(const key of ['device_name','mic_device_name']){
     const channel=key==='device_name'?'discord':'microphone';
     $$(`[data-key="${key}"]`).forEach(select=>select.innerHTML=options(S.devices[channel],S.config[key],false));
   }
-  const model=$('[data-key="model"]');
-  if(model)model.innerHTML=options(['tiny','base','small','medium','large-v3','turbo'],S.config.model,false);
-  const device=$('[data-key="device"]');
-  if(device)device.innerHTML=['cuda','cpu'].map(v=>`<option value="${v}"${v===S.config.device?' selected':''}>${esc(v==='cuda'?t('Carte graphique NVIDIA'):t('Processeur'))}</option>`).join('');
+  $$('[data-key="model"]').forEach(select=>select.innerHTML=options(['tiny','base','small','medium','large-v3','turbo'],S.config.model,false));
+  $$('[data-key="device"]').forEach(select=>select.innerHTML=['cuda','cpu'].map(v=>`<option value="${v}"${v===S.config.device?' selected':''}>${esc(v==='cuda'?t('Carte graphique NVIDIA'):t('Processeur'))}</option>`).join(''));
+  const ttsVoice=$('#tts-voice');
+  if(ttsVoice&&S){
+    const voices=Array.isArray(S.tts_voices)?S.tts_voices:[];
+    const piper=voices.filter(v=>v.kind==='piper'||v.engine==='piper');
+    const windows=voices.filter(v=>!(v.kind==='piper'||v.engine==='piper'));
+    const option=v=>`<option value="${esc(v.name)}">${esc(v.label||v.name)}</option>`;
+    ttsVoice.innerHTML=`<option value="">${esc(t('Automatique (langue cible)'))}</option>`+
+      (piper.length?`<optgroup label="${esc(t('Voix téléchargées'))}">${piper.map(option).join('')}</optgroup>`:'')+
+      (windows.length?`<optgroup label="${esc(t('Voix Windows'))}">${windows.map(option).join('')}</optgroup>`:'');
+    ttsVoice.disabled=!voices.length;
+    paintTTSNotice();
+  }
   bindSettings();
-  $$('[data-value]').forEach(n=>n.textContent=S.config[n.dataset.value]);
+  $$('[data-value]').forEach(n=>n.textContent=fieldValue(n.dataset.value,S.config[n.dataset.value]));
   paintThresholdMarks();
 }
 async function refreshDevices(){
@@ -432,11 +644,13 @@ function renderAll(){
   sessionStart={discord:null,microphone:null};lineCount={discord:0,microphone:0};
   cursor={discord:0,microphone:0};historyModel={discord:[],microphone:[]};
   translateDOM();
+  const autoToggle=$('#game-auto');if(autoToggle)autoToggle.checked=Boolean(S.config.game_overlay_auto);
   const version=$('#app-version');if(version)version.textContent=S.version;
   const locale=$('#locale');if(locale)locale.innerHTML=options(S.interfaces,S.config.interface_language,false);
   buildNavigation();
   panel('discord');panel('microphone');
   renderSettings();
+  paintModelChip();
   renderInspector();
   for(const channel of ['discord','microphone']){
     const root=$('#style-'+channel);
@@ -455,6 +669,12 @@ function renderAll(){
 }
 
 /* ---------- session ---------- */
+function paintModelChip(){
+  if(!S)return;
+  const label=$('#model-chip-label');
+  if(label)label.textContent=`${S.config.model} · ${S.config.device==='cuda'?'NVIDIA':t('Processeur')}${modelPending?' · '+t('à relancer'):''}`;
+  const pending=$('#model-pending');if(pending)pending.hidden=!modelPending;
+}
 function paintChannelCards(){
   if(!S)return;
   for(const channel of ['discord','microphone']){
@@ -489,8 +709,6 @@ function paintChannelCards(){
     const timer=$('[data-timer]',card);
     if(timer)timer.textContent=sessionStart[channel]?formatDuration(Date.now()-sessionStart[channel]):'00:00';
   }
-  const chip=$('#model-chip-label');
-  if(chip)chip.textContent=`${S.config.model} · ${S.config.device==='cuda'?'NVIDIA':t('Processeur')}`;
   pageSubtitle();
 }
 function formatDuration(ms){
@@ -498,6 +716,8 @@ function formatDuration(ms){
   return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
 }
 function tickChannelStates(result){
+  const pending=Boolean(result.model_pending);
+  if(pending!==modelPending){modelPending=pending;paintModelChip();}
   for(const [channel,state]of Object.entries(result.states||{})){
     const wasActive=active[channel];
     active[channel]=Boolean(state.active);
@@ -522,6 +742,7 @@ async function tick(){
       for(const alert of result.alerts||[])showAlert(alert);
       paintStyles();
       if(typeof paintModelJob==='function')paintModelJob(result.download,result.busy);
+      if(typeof paintVoiceJob==='function')paintVoiceJob(result.voice_download);
     }
   }catch(error){}
   setTimeout(tick,100);
@@ -804,6 +1025,7 @@ $('#locale')?.addEventListener('change',async event=>{
   const result=await api('setting','interface_language',event.target.value);
   if(result){S=result;renderAll();if(currentPage==='help')refreshHelp();}
 });
+$('#game-auto')?.addEventListener('change',event=>setting('game_overlay_auto',event.target.checked));
 $('#inspector-toggle')?.addEventListener('click',openInspector);
 $('#inspector-close')?.addEventListener('click',closeInspector);
 $('#ins-backdrop')?.addEventListener('click',closeInspector);
@@ -826,14 +1048,17 @@ $$('[data-reset-style]').forEach(button=>button.addEventListener('click',async()
     paintStyles();
   }
 }));
+$('#voice-lang')?.addEventListener('change',event=>{voiceFilter=event.target.value;voiceFilterTouched=true;renderVoiceCatalog();});
 $('#hist-search')?.addEventListener('input',renderHistory);
 document.addEventListener('click',event=>{
+  if(!event.target.closest('.model-picker'))closeModelMenu();
   const target=event.target.closest('[data-copy]');
   if(target&&target.dataset.copy)copyLine(target);
 });
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'){
     const alert=$('#alert');if(alert)alert.hidden=true;
+    closeModelMenu();
     closeInspector();
   }
 });

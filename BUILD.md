@@ -31,7 +31,7 @@ Append the runtime ZIP directly to the compiled setup to install without network
 `build_setup.py` automates the offline setup build. It needs Python 3 and the .NET Framework 4.x C# compiler (`csc.exe`). It performs these steps:
 
 - Reads the runtime payload from an existing offline setup (`--from-setup`) or a runtime-only ZIP (`--payload-zip`).
-- Syncs repository files into `Voxora/`: top-level `.py`, `.js`, `.css`, `.html`, `.md`, `.txt`, `.cmd`, `.vbs`, `.cs`, `LICENSE`, `icon.ico`, plus `assets/` and `docs/`. Existing files are replaced and missing supported files are added. `Installer.cs`, `build_setup.py`, personal files and logs are not copied.
+- Syncs repository files into `Voxora/`: top-level `.py`, `.js`, `.css`, `.html`, `.md`, `.txt`, `.cmd`, `.vbs`, `.cs`, `LICENSE`, `icon.ico`, plus `assets/`, `docs/` and `vendor/` (the bundled Piper voice engine). Existing files are replaced and missing supported files are added. `Installer.cs`, `build_setup.py`, personal files and logs are not copied.
 - Writes the payload and computes its SHA-256.
 - Updates `Installer.cs`: `PayloadHash`, `Version`, `PayloadUrl`, `AssemblyVersion` and `AssemblyFileVersion`. With `--version X.Y.Z` it also updates `AssemblyVersion` and `AssemblyFileVersion` in `Launcher.cs`; when `Launcher.cs` differs from the payload copy, it recompiles `Voxora.exe` with `icon.ico` and the product metadata and embeds it in the payload.
 - Compiles the stub with `icon.ico` and `/codepage:65001`, appends the payload and `VOXORAP1` footer, and checks the footer.
@@ -50,7 +50,7 @@ python build_setup.py --from-setup Voxora-1.5.3-Setup.exe
 Prepare the next version. Update the version in the documents and in `journal.py` (`VERSION`) first, then pass the new version:
 
 ```text
-python build_setup.py --from-setup Voxora-1.5.3-Setup.exe --version 1.5.4
+python build_setup.py --from-setup Voxora-1.5.3-Setup.exe --version 1.6.0
 ```
 
 Use `--payload-zip runtime.zip` when the Python runtime or dependencies change, or when no previous setup is available. The ZIP root must contain `Voxora/Voxora.exe` and `Voxora/python/python.exe`. Add `--test-root C:\vx-test` to compile a TEST stub, run `--install-test` into a short, dedicated folder, then run `--update-test` on that installation. The test folder must be new or empty, and must not overlap the repository, the output folder, the source folder or the user profile; it is replaced by the test installation. Add `--keep-work` to keep the temporary stub and payload.

@@ -1,33 +1,35 @@
-# Voxora 1.5.4 — Reliable stop, speech detection and subtitles
+# Voxora 1.6.0 — Downloadable voices in the app
 
-Download **Voxora-1.5.4-Setup.exe only**. It contains the application and its Python runtime. Keep `Voxora-1.5.4-Update.zip` and `Voxora-1.5.4-Update.json` with the release for in-app updates.
+Download **Voxora-1.6.0-Setup.exe only**. It contains the application, its Python runtime and the voice engine. Keep `Voxora-1.6.0-Update.zip` and `Voxora-1.6.0-Update.json` with the release for in-app updates.
 
-## Fixes
+## Downloadable voices
 
-- **Stop button:** the icon is no longer rebuilt every 100 ms, so clicks reach the button. Stopping calls the backend directly, shows "Stopping listening…" at once, and leaves the shared model wait without delay. A transcription already running finishes before the thread exits.
-- **Speech detection:** Silero VAD now runs on previews and finals with explicit short-speech settings. The first preview waits for 0.8 s of real speech after the pre-roll, and a segment lasts at most 6 s.
-- **Language and translation:** automatic language detection requires higher confidence for previews. When a fixed source is selected, translation uses that source; in automatic mode it uses the detected language. Routes through English and beam size 3 for final segments are supported.
-- **Subtitles:** stale previews are skipped before translation. A final rejected by the VAD falls back to the last preview. The no-VAD retry now runs only when the VAD finds no speech at all, never for a segment rejected as hallucinated.
+- **Voice library in Audio:** 131 free Piper voices cover the 25 languages of Voxora. Filter by language, choose a voice and download it with progress, pause and resume.
+- **Offline playback:** each voice is checked after download (size and MD5) and stored in the Voxora data folder (`voices/piper`). It then reads translations offline. Delete a voice at any time to free disk space.
+- **Voice selector:** downloaded voices appear first, then Windows voices. In Automatic mode, Voxora uses a downloaded voice for the target language if one is installed, then a Windows voice for that language, then its default voice.
+- **Playback:** Piper voices play on the default Windows audio output with the same speed and volume controls as Windows voices. Stop voice stops Piper playback at once.
+- **Voice engine included:** the setup and the in-app update contain the Piper engine. Windows voices stay available as a fallback. Voice downloads need internet once; the rest of the app does not change.
 
 ## Installer
 
-- Run `Voxora-1.5.4-Setup.exe` on an existing installation to update in place. Only application files are replaced; the Python runtime, settings and models stay in place. A fresh install uses a `1.5.4` folder; an in-place update keeps the existing folder.
-- In-app updates work after the 1.5.4 release is published on GitHub. Before that, use the setup file.
+- Run `Voxora-1.6.0-Setup.exe` on an existing installation to update in place. Only application files are replaced; the Python runtime, settings and models stay in place. A fresh install uses a `1.6.0` folder; an in-place update keeps the existing folder.
+- In-app updates work after the 1.6.0 release is published on GitHub. Before that, use the setup file.
 - Windows SmartScreen may warn because the setup is not code-signed.
 
 ## Français
 
-**Téléchargez uniquement `Voxora-1.5.4-Setup.exe`.** Il contient l’application et son moteur Python. Joignez `Voxora-1.5.4-Update.zip` et `Voxora-1.5.4-Update.json` à la release pour les mises à jour dans l’application.
+**Téléchargez uniquement `Voxora-1.6.0-Setup.exe`.** Il contient l’application, son moteur Python et le moteur de voix. Joignez `Voxora-1.6.0-Update.zip` et `Voxora-1.6.0-Update.json` à la release pour les mises à jour dans l’application.
 
-### Correctifs
+### Voix téléchargeables
 
-- **Bouton d’arrêt :** l’icône n’est plus reconstruite toutes les 100 ms, le clic atteint donc le bouton. L’arrêt passe directement par le backend, affiche aussitôt « Arrêt de l’écoute… » et ne reste plus bloqué sur le verrou du modèle. Une transcription déjà en cours se termine avant la fin du thread.
-- **Détection de parole :** le VAD Silero s’applique désormais aux aperçus et aux segments finaux avec des réglages adaptés aux paroles courtes. Le premier aperçu attend 0,8 s de parole réelle après le préroll, et un segment dure au maximum 6 s.
-- **Langue et traduction :** la détection automatique exige plus de confiance pour les aperçus. Lorsqu’une source fixe est choisie, la traduction utilise cette source ; en mode automatique, elle utilise la langue détectée. Les routes par l’anglais et beam 3 pour les segments finaux sont pris en charge.
-- **Sous-titres :** les aperçus obsolètes sont ignorés avant la traduction. Un final rejeté par le VAD reprend le dernier aperçu. Le repli sans VAD ne s’exécute que si le VAD ne trouve aucune parole, jamais pour un segment rejeté comme hallucination.
+- **Bibliothèque de voix dans Audio :** 131 voix Piper gratuites couvrent les 25 langues de Voxora. Filtrez par langue, choisissez une voix et téléchargez-la avec progression, pause et reprise.
+- **Lecture hors ligne :** chaque voix est vérifiée après le téléchargement (taille et MD5) et rangée dans le dossier de données de Voxora (`voices/piper`). Elle lit ensuite les traductions hors ligne. Supprimez une voix à tout moment pour libérer de l’espace disque.
+- **Sélecteur de voix :** les voix téléchargées apparaissent en premier, puis les voix Windows. En mode Automatique, Voxora utilise une voix téléchargée pour la langue cible si elle est installée, sinon une voix Windows de cette langue, sinon sa voix par défaut.
+- **Lecture :** les voix Piper passent par la sortie audio par défaut de Windows, avec les mêmes réglages de vitesse et de volume que les voix Windows. Arrêter la voix coupe aussitôt la lecture Piper.
+- **Moteur de voix inclus :** l’installateur et la mise à jour intégrée contiennent le moteur Piper. Les voix Windows restent disponibles en repli. Le téléchargement d’une voix demande internet une fois ; le reste de l’application ne change pas.
 
 ### Installateur
 
-- Lancez `Voxora-1.5.4-Setup.exe` sur une installation existante pour la mettre à jour sur place. Seuls les fichiers de l’application sont remplacés ; le moteur Python, les réglages et les modèles sont conservés. Une installation neuve utilise un dossier `1.5.4` ; une mise à jour sur place garde le dossier existant.
-- Les mises à jour dans l’application fonctionnent après la publication de la release 1.5.4 sur GitHub. Avant cela, utilisez le fichier setup.
+- Lancez `Voxora-1.6.0-Setup.exe` sur une installation existante pour la mettre à jour sur place. Seuls les fichiers de l’application sont remplacés ; le moteur Python, les réglages et les modèles sont conservés. Une installation neuve utilise un dossier `1.6.0` ; une mise à jour sur place garde le dossier existant.
+- Les mises à jour dans l’application fonctionnent après la publication de la release 1.6.0 sur GitHub. Avant cela, utilisez le fichier setup.
 - Windows SmartScreen peut afficher un avertissement, car l’installateur n’est pas signé.
