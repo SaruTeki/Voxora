@@ -1,54 +1,84 @@
 # Voxora
 
+![Versión](https://img.shields.io/badge/versi%C3%B3n-1.5.4-c4a7ff?style=flat-square)
+![Plataforma](https://img.shields.io/badge/plataforma-Windows%2010%2F11%20x64-9d78ec?style=flat-square)
+![Sin conexión](https://img.shields.io/badge/sin%20conexi%C3%B3n%20tras%20los%20modelos-93e0be?style=flat-square)
+
 [English](README.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md)
 
-Transcripción y traducción de voz gratuitas para Windows y Discord, disponibles sin conexión después de instalar los modelos.
+Transcripción y traducción de voz gratuitas y locales para Windows y Discord, con subtítulos en directo en una sola ventana.
 
-**1.5.4:** Botón de detención corregido, detección de voz con VAD para la vista previa y el texto final, traducción más fiable y subtítulos más rápidos.
+**[Descargar Voxora-1.5.4-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.4/Voxora-1.5.4-Setup.exe)** — el instalador autónomo completo (unos 1,77 GB). No hace falta ningún ZIP de parche. Consulta las [notas de la versión 1.5.4](https://github.com/SaruTeki/Voxora/releases/tag/v1.5.4) o [todas las versiones](https://github.com/SaruTeki/Voxora/releases).
 
-**Descarga recomendada: solo `Voxora-1.5.4-Setup.exe`.** Contiene la aplicación y su motor de Python. No hace falta el ZIP de actualización.
+## Novedades de la 1.5.4
+
+- **Botón Detener:** el clic en Detener funciona al instante, muestra respuesta inmediata y libera la espera del modelo.
+- **Detección de voz:** el VAD Silero se aplica a las vistas previas y a los segmentos finales con ajustes para habla corta; un segmento dura como máximo 6 segundos.
+- **Traducción y subtítulos:** detección de idioma y traducción más fiables, las vistas previas obsoletas se omiten y un final vacío recupera la última vista previa.
+- **Actualización:** la actualización en el sitio del instalador ahora elimina también la carpeta `__pycache__` antigua, igual que la actualización integrada, para que la nueva versión se cargue de inmediato.
+
+## Una interfaz renovada, una sola ventana para todo
+
+Voxora 1.5 presenta una nueva interfaz de ventana única con un raíl de navegación:
+
+- **Conversación** — dos tarjetas de sesión en directo para **Lo que escucho** (salida de Discord/PC) y **Mi voz** (micrófono), cada una con su par de idiomas, medidor de nivel y botón iniciar/detener; dos paneles con la línea actual y las líneas anteriores; y un panel lateral de **Apariencia** para ajustar los subtítulos sin salir de la conversación.
+- **Audio** — elige la salida de Discord y el micrófono, pruébalos con medidores en directo, define un umbral de activación distinto por canal y ajusta la reactividad de los subtítulos.
+- **Apariencia** — estilos independientes para las dos ventanas flotantes de subtítulos (fuente, tamaño, opacidad, colores con selector, alineación, modo sin bordes, texto original y duración), con vista previa en directo y restablecimiento.
+- **Perfiles** — guarda y vuelve a cargar combinaciones de idiomas, captura de audio y estilo.
+- **Modelos** — elige modelos Whisper e idiomas de traducción, consulta lo instalado y descarga solo lo que falta, con pausa y reanudación.
+- **Historial** — vista combinada o por canal, búsqueda y exportación TXT/JSON. El historial permanece en memoria hasta que lo exportas.
+- **Ayuda y diagnóstico** — resumen de versión, Windows, GPU y modelo; estado de la instalación; diario técnico local; copiar o guardar un informe de diagnóstico; y actualizaciones integradas desde GitHub con verificación SHA-256 y reinicio automático.
+- **Asistente** — elección guiada de idiomas, pruebas de audio, ajuste recomendado (NVIDIA + Small o CPU + Base) y descarga solo de los modelos que faltan.
 
 ## Capturas de pantalla
 
-Conversación y estilos de subtítulos independientes (interfaz en inglés, captura detenida).
+Voxora 1.5.4, interfaz en inglés.
 
-![Voxora — Conversation](docs/screenshots/conversation.png)
+![Voxora — Conversación con subtítulos en directo y panel de Apariencia](docs/screenshots/conversation.png)
+
+| | |
+|:---:|:---:|
+| **Apariencia** — estilos separados para las dos ventanas de subtítulos<br>![Voxora — Apariencia](docs/screenshots/appearance.png) | **Audio** — dispositivos, pruebas y umbrales de activación<br>![Voxora — Audio](docs/screenshots/audio.png) |
+| **Historial** — vista combinada, búsqueda y exportación<br>![Voxora — Historial](docs/screenshots/history.png) | **Ayuda y diagnóstico** — diario, informe y actualizaciones<br>![Voxora — Ayuda y diagnóstico](docs/screenshots/help.png) |
+| **Modelos** — Whisper e idiomas de traducción<br>![Voxora — Modelos](docs/screenshots/models.png) | **Perfiles** — conjuntos guardados de idiomas, audio y estilo<br>![Voxora — Perfiles](docs/screenshots/profiles.png) |
 
 <details>
-<summary>Ajustes de apariencia independientes para ambas ventanas de subtítulos.</summary>
+<summary>Asistente de configuración</summary>
 
-![Voxora — Appearance](docs/screenshots/appearance.png)
+![Voxora — Asistente](docs/screenshots/assistant.png)
 
 </details>
 
 ## Funciones
 
-- Dos canales de audio independientes: la salida de Discord/escritorio y el micrófono.
-- Dos ventanas de subtítulos con ajustes independientes de fuente, tamaño, colores, opacidad, alineación y texto original.
-- Historial combinado y por canal, con exportación TXT/JSON.
-- Reconocimiento local con faster-whisper y traducción local con Argos Translate.
-- Interfaz en español, inglés, francés y alemán; modelos de traducción preparados para estos cuatro idiomas.
-- Aceleración mediante una GPU NVIDIA compatible o procesamiento en la CPU.
+- **Dos canales de audio independientes:** salida de Discord/PC (**Lo que escucho**) y micrófono (**Mi voz**), cada uno con su par de idiomas, umbral de activación y subtítulos.
+- **Dos ventanas flotantes de subtítulos:** cada una con su propia fuente, tamaño, colores, opacidad, alineación, modo sin bordes y texto original.
+- **Reconocimiento y traducción locales:** faster-whisper con VAD Silero y Argos Translate. Funcionan sin conexión una vez preparados los modelos. Aceleración NVIDIA o modo CPU.
+- **Idiomas:** interfaz y modelos de traducción en español, inglés, francés y alemán. El modo Automático prepara los cuatro; un idioma de origen fijo descarga solo las direcciones necesarias. Otros idiomas requieren modelos compatibles.
+- **Historial y perfiles:** las líneas permanecen en memoria mientras escuchas, en vista combinada o por canal, con búsqueda y exportación TXT/JSON; guarda una configuración completa como perfil.
+- **Asistente y actualizaciones sencillas:** instalador autónomo, actualización rápida en el sitio, actualizaciones integradas desde GitHub, diario técnico local e informe de diagnóstico en un clic, sin audio ni subtítulos.
 
-Voxora captura toda la salida de audio seleccionada, incluidas otras aplicaciones que la utilicen. No aísla a los usuarios de Discord ni identifica a cada hablante. Para mostrar la traducción de su voz a un amigo, comparta usted mismo la ventana « Voxora — Mi voz » en Discord u OBS.
+Voxora captura toda la salida de audio de Windows seleccionada, incluidas otras aplicaciones que la utilicen. No aísla a los usuarios de Discord ni identifica a cada hablante. Los subtítulos del micrófono y del escritorio funcionan de forma independiente. Para mostrar a un amigo la traducción de tu voz, comparte tú mismo la ventana **Voxora — Mi voz** en Discord u OBS.
 
-## Descarga e instalación
-
-Examinar permite elegir la unidad y la carpeta de instalación. Con una ubicación personalizada, los modelos y las descargas permanecen en la misma unidad, dentro de la carpeta Voxora elegida. La instalación predeterminada conserva los datos en LocalAppData/Voxora. La ubicación se recuerda. Pausa detiene la instalación y elimina la copia parcial.
-
-### Recomendado: un solo programa de instalación
+## Descarga e instalación (Windows)
 
 Descarga **[Voxora-1.5.4-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.5.4/Voxora-1.5.4-Setup.exe)** desde [Releases](https://github.com/SaruTeki/Voxora/releases).
 
 1. Cierra Voxora y ejecuta el instalador. Instala la aplicación y su motor de Python para tu cuenta de Windows sin permisos de administrador. Verifica su contenido e instala Microsoft WebView2 si falta, tras comprobar la firma de Microsoft.
-2. Abre Voxora y elige las dos direcciones de traducción en el asistente.
-3. Prueba el micrófono y la salida de Discord: guarda silencio dos segundos y luego habla o reproduce audio. La prueba no guarda audio.
-4. Aplica la recomendación (NVIDIA + Small o CPU + Base) y descarga solo los modelos que falten para tus opciones.
-5. Finaliza tras comprobar los modelos y ambas pruebas de audio. El asistente sigue disponible en el menú; « Más tarde » permite configurar manualmente.
+2. Abre Voxora. El asistente te guía para elegir las dos direcciones, probar ambos dispositivos de audio, aplicar el ajuste recomendado y descargar solo los modelos que falten.
+3. En **Audio**, prueba ambos dispositivos: guarda silencio dos segundos y luego habla o reproduce audio de Discord. Las pruebas no guardan audio.
+4. Aplica el ajuste recomendado (NVIDIA + Small o CPU + Base) y descarga solo los modelos que falten para tus opciones.
+5. Termina el asistente cuando los modelos y las pruebas de audio estén listos. Puedes volver a abrirlo desde el raíl como **Asistente**, o elegir Más tarde para continuar manualmente.
 
-Si Voxora ya está instalado, el instalador lo detecta y ofrece **Actualizar Voxora**. Esta actualización rápida solo reemplaza los archivos de la aplicación; el motor Python, los ajustes y los modelos se conservan. Voxora también puede buscar actualizaciones en **Ayuda y diagnóstico > Actualizar Voxora**: **Buscar actualizaciones** encuentra la última versión de GitHub y **Actualizar ahora** descarga el paquete, verifica su SHA-256, lo instala y reinicia Voxora. Si la versión no tiene paquete de actualización, la tarjeta abre la página de versiones. El instalador es autónomo: no descarga la aplicación. Los modelos de traducción admiten pausa/reanudación; los modelos de voz usan la caché reanudable de Hugging Face. Reinicia una descarga interrumpida para reanudarla. Automático prepara francés, inglés, alemán y español; un idioma de origen concreto limita las descargas a las direcciones necesarias. Algunas traducciones pasan por el inglés.
+Si Voxora ya está instalado, el instalador lo detecta y ofrece **Actualizar Voxora**. Esta actualización rápida solo reemplaza los archivos de la aplicación y elimina la carpeta `__pycache__` antigua; el motor Python, los ajustes y los modelos se conservan.
 
-El archivo de instalación ocupa unos **1,77 GB (1,65 GiB)**. Instala la aplicación sin descargarla. Se necesita internet para los modelos y, si falta, para Microsoft WebView2. El reconocimiento y la traducción funcionan sin conexión una vez preparados los modelos.
+Voxora también puede actualizarse en **Ayuda y diagnóstico > Actualizar Voxora**: **Buscar actualizaciones** encuentra la última versión de GitHub y **Actualizar ahora** descarga el paquete, verifica su SHA-256, lo instala y reinicia Voxora. Si la versión no tiene paquete de actualización, la tarjeta abre la página de versiones.
+
+Examinar permite elegir la unidad y la carpeta de instalación. Con una ubicación personalizada, los modelos y las descargas permanecen en la misma unidad, dentro de la carpeta Voxora elegida. La instalación predeterminada conserva los datos en LocalAppData/Voxora. La ubicación se recuerda. Pausa detiene la instalación y elimina la copia parcial.
+
+El instalador es autónomo: no descarga la aplicación. Los modelos de traducción admiten pausa/reanudación; los modelos de voz usan la caché reanudable de Hugging Face. Reinicia una descarga interrumpida para reanudarla. Automático prepara francés, inglés, alemán y español; un idioma de origen concreto limita las descargas a las direcciones necesarias. Algunas traducciones pasan por el inglés.
+
+El archivo de instalación ocupa unos **1,77 GB (1,65 GiB)**. Se necesita internet para los modelos y, si falta, para Microsoft WebView2. El reconocimiento y la traducción funcionan sin conexión una vez preparados los modelos. Windows SmartScreen puede avisar porque el instalador no está firmado.
 
 Almacenamiento: unos **3,3 GB** para la aplicación, **0,3–1,3 GB** para modelos habituales Base/Small y un archivo de instalación de **1,77 GB**. El instalador exige **7 GB libres**. Los modelos más grandes pueden necesitar más espacio.
 
@@ -60,26 +90,28 @@ La versión instalada conserva ajustes y modelos en `%LOCALAPPDATA%/Voxora`; una
 
 Requisitos: Windows 10/11 de 64 bits, Microsoft Edge WebView2 y espacio suficiente. Una GPU NVIDIA y un controlador compatibles son opcionales; se puede utilizar la CPU. El rendimiento y la calidad dependen del equipo, el modelo y el audio.
 
-## Uso
+## Primer uso
 
-1. En Audio, seleccione la misma salida que utiliza Discord y su micrófono.
-2. Elija los idiomas de origen y destino en cada columna.
-3. Inicie la escucha de la salida y/o del micrófono.
-4. Abra las ventanas de subtítulos y personalice cada una por separado en Apariencia.
-5. Exporte la vista activa del historial (combinada o por canal) en TXT o JSON.
+1. Abre **Audio**, selecciona la misma salida que utiliza Discord y elige tu micrófono. Prueba ambos y ajusta los umbrales si el ruido de fondo activa líneas.
+2. Abre **Conversación** y elige el idioma hablado y el idioma que quieres leer en cada panel.
+3. Inicia **Lo que escucho** y/o **Mi voz** con los botones de las tarjetas de sesión.
+4. Abre una ventana flotante de subtítulos y personaliza cada estilo por separado en **Apariencia** (o el panel lateral).
+5. Examina y busca líneas en **Historial** y exporta la vista activa en TXT o JSON. Guarda tu configuración favorita en **Perfiles**.
 
-Los modelos preparados permiten trabajar sin conexión. « Preparar los modelos » necesita internet para descargar los modelos que falten. Los demás idiomas disponibles requieren modelos compatibles. La detección automática puede fallar en frases cortas o con ruido; seleccionar un idioma de origen concreto suele dar resultados más previsibles. El reconocimiento y la traducción pueden contener errores y requieren tiempo de procesamiento.
+Los modelos preparados permiten trabajar sin conexión. «Preparar los modelos» necesita internet para descargar los modelos que falten. La detección automática puede fallar en frases cortas o con ruido; seleccionar un idioma de origen concreto suele dar resultados más previsibles. El reconocimiento y la traducción pueden contener errores y requieren tiempo de procesamiento.
 
 ## Privacidad
 
-El reconocimiento y la traducción se realizan en el equipo. La aplicación no guarda el audio. El historial permanece en memoria salvo que lo exporte; los ajustes y perfiles se guardan localmente. Silenciarse en Discord no detiene la captura del micrófono en Voxora: utilice el botón Detener del canal de micrófono de Voxora.
+El reconocimiento y la traducción se realizan en el equipo. La aplicación no guarda el audio. El historial permanece en memoria salvo que lo exportes; los ajustes y perfiles se guardan localmente. El diario técnico solo guarda eventos técnicos: nunca audio ni subtítulos. Silenciarse en Discord no detiene la captura del micrófono en Voxora: utiliza el botón Detener del canal de micrófono de Voxora.
 
 La interfaz utiliza una página local de WebView2. Windows, WebView2 y las bibliotecas de terceros tienen sus propios comportamientos y condiciones. La descarga de modelos adicionales contacta con sus servicios de alojamiento.
 
 ## Código y componentes
 
-Las instrucciones para ejecutar el código fuente están en la [guía en inglés](README.md#run-from-source) y las del lanzador en [BUILD.md](BUILD.md). El EXE por sí solo no es independiente: inicia el Python portátil situado a su lado. Consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) para conocer los componentes y sus condiciones. Voxora se puede utilizar gratuitamente bajo la [Voxora Free-Use License](LICENSE). Modificar el código específico de Voxora o redistribuirlo requiere el permiso escrito de SaruTeki, sin perjuicio de los derechos legales y las condiciones de GitHub. Se permiten los ajustes y la personalización incluidos en la aplicación. Los componentes de terceros conservan sus propias licencias. No es una licencia de código abierto.
+Las instrucciones para ejecutar el código fuente están en la [guía en inglés](README.md#run-from-source) y las del lanzador en [BUILD.md](BUILD.md). El EXE por sí solo no es independiente: inicia el Python portátil situado a su lado. Consulta [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) para conocer los componentes y sus condiciones. Voxora se puede utilizar gratuitamente bajo la [Voxora Free-Use License](LICENSE). Modificar el código específico de Voxora o redistribuirlo requiere el permiso escrito de SaruTeki, sin perjuicio de los derechos legales y las condiciones de GitHub. Se permiten los ajustes y la personalización incluidos en la aplicación. Los componentes de terceros conservan sus propias licencias. No es una licencia de código abierto.
 
 ## Informar de errores
 
-Utilice [Issues](https://github.com/SaruTeki/Voxora/issues). Indique la versión de Windows, el modo GPU/CPU y los pasos para reproducir el problema. Elimine conversaciones privadas de las capturas y registros antes de publicarlos.
+Usa [Issues](https://github.com/SaruTeki/Voxora/issues). Indica la versión de Windows, el modo GPU/CPU y los pasos para reproducir el problema. Elimina conversaciones privadas de las capturas y registros antes de publicarlos.
+
+Haz clic en **Copiar diagnóstico** al final del raíl lateral para copiar la versión, la versión de Windows, la GPU, el modelo y el último error. El archivo `journal.log` indicado solo contiene eventos técnicos: ni audio ni subtítulos.
