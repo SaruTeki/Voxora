@@ -34,9 +34,9 @@ Free, local voice transcription and translation for Windows and Discord, with li
 
 ## Screenshots
 
-Voxora, English interface. These captures are from Voxora 1.5.4; the layout is unchanged in 1.7.0. The version number and the old data path visible in some captures are no longer current.
+Voxora 1.7.0, English interface. These captures use demo data.
 
-![Voxora — Conversation with live subtitles and the Appearance drawer](docs/screenshots/conversation.png)
+![Voxora — Conversation with live subtitles and the Appearance panel](docs/screenshots/conversation.png)
 
 | | |
 |:---:|:---:|

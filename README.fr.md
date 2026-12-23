@@ -34,9 +34,9 @@ Sous-titrage et traduction vocale gratuits et locaux pour Windows et Discord, da
 
 ## Captures d’écran
 
-Voxora, interface anglaise. Ces captures datent de Voxora 1.5.4 ; la disposition est la même en 1.7.0. Le numéro de version et l’ancien chemin de données visibles sur certaines captures ne sont plus d’actualité.
+Voxora 1.7.0, interface anglaise. Ces captures utilisent des données de démonstration.
 
-![Voxora — Conversation avec sous-titres en direct et tiroir Apparence](docs/screenshots/conversation.png)
+![Voxora — Conversation avec sous-titres en direct et le panneau Apparence](docs/screenshots/conversation.png)
 
 | | |
 |:---:|:---:|

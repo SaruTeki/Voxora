@@ -34,7 +34,7 @@ Transcripción y traducción de voz gratuitas y locales para Windows y Discord, 
 
 ## Capturas de pantalla
 
-Voxora, interfaz en inglés. Estas capturas son de Voxora 1.5.4; la disposición es la misma en 1.7.0. El número de versión y la antigua ruta de datos visibles en algunas capturas ya no están vigentes.
+Voxora 1.7.0, interfaz en inglés. Estas capturas usan datos de demostración.
 
 ![Voxora — Conversación con subtítulos en directo y panel de Apariencia](docs/screenshots/conversation.png)
 

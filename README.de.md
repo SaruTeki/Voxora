@@ -34,9 +34,9 @@ Kostenlose lokale Spracherkennung und Übersetzung für Windows und Discord, mit
 
 ## Screenshots
 
-Voxora, englische Oberfläche. Diese Aufnahmen stammen aus Voxora 1.5.4; das Layout ist in 1.7.0 gleich geblieben. Versionsnummer und alter Datenpfad in einigen Aufnahmen sind nicht mehr aktuell.
+Voxora 1.7.0, englische Oberfläche. Diese Aufnahmen verwenden Demodaten.
 
-![Voxora — Gespräch mit Live-Untertiteln und Darstellungs-Schublade](docs/screenshots/conversation.png)
+![Voxora — Gespräch mit Live-Untertiteln und dem Darstellungsbereich](docs/screenshots/conversation.png)
 
 | | |
 |:---:|:---:|
