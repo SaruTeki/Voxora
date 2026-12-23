@@ -1,0 +1,24 @@
+[package]
+name = "voxora-installer"
+version = "1.7.0"
+edition = "2021"
+description = "Installer and uninstaller for Voxora (Rust)"
+
+[dependencies]
+serde_json = "1"
+sha2 = "0.10"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_System_Com",
+  "Win32_System_Registry",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = false
+strip = true

@@ -1,0 +1,8 @@
+/target/
+/installer/target/
+/web/index.html
+/gen/
+/.dev-data/
+/build/
+/dist/
+/vendor/whisper-cuda/

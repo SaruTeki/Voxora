@@ -1,9 +1,9 @@
 let S=null,selectedStyle='discord',pending={},flushTimer=null,viewGeneration=0;
-let last={discord:null,microphone:null},cursor={discord:0,microphone:0},active={discord:false,microphone:false};
+let last={discord:null,microphone:null},cursor={discord:0,microphone:0},lastSeq={discord:0,microphone:0},active={discord:false,microphone:false};
 let sessionStart={discord:null,microphone:null},lineCount={discord:0,microphone:0};
 let currentPage='conversation',histTab='all';
 let historyModel={discord:[],microphone:[]},historySeq=0;
-let helpData=null,profilesData={},booted=false,modelPending=false;
+let helpData=null,profilesData={},booted=false,booting=false,modelPending=false;
 let updatePolling=false,updateRestarting=false;
 let uninstallInfo=null,uninstallBusy=false;
 let voiceCatalog=null,voiceFilter='',voiceFilterTouched=false,voiceJob=null,voiceJobHandled=0;
@@ -231,6 +231,10 @@ function renderNow(channel,item){
 }
 function appendHistory(channel,item){
   const list=$('#messages-'+channel);if(!list)return;
+  if(item.seq!=null){
+    if(item.seq<=lastSeq[channel])return;
+    lastSeq[channel]=item.seq;
+  }
   const record={...item,channel,seq:++historySeq};
   historyModel[channel].push(record);
   if(historyModel[channel].length>600)historyModel[channel].shift();
@@ -643,7 +647,7 @@ function renderAll(){
   viewGeneration++;
   last={discord:null,microphone:null};active={discord:false,microphone:false};
   sessionStart={discord:null,microphone:null};lineCount={discord:0,microphone:0};
-  cursor={discord:0,microphone:0};historyModel={discord:[],microphone:[]};
+  cursor={discord:0,microphone:0};lastSeq={discord:0,microphone:0};historyModel={discord:[],microphone:[]};
   translateDOM();
   const autoToggle=$('#game-auto');if(autoToggle)autoToggle.checked=Boolean(S.config.game_overlay_auto);
   const version=$('#app-version');if(version)version.textContent=S.version;
@@ -728,13 +732,16 @@ function tickChannelStates(result){
     const status=$('.channel-status',panelEl);if(status)status.textContent=state.status;
     if(JSON.stringify(last[channel])!==JSON.stringify(state.last)){last[channel]=state.last;renderNow(channel,state.last)}
     lineCount[channel]=Number(state.count)||0;
-    for(const item of state.history||[])appendHistory(channel,item);
     cursor[channel]=state.count;
+    for(const item of state.history||[])appendHistory(channel,item);
     const count=$('#hist-count-'+channel);if(count)count.textContent=lineCount[channel];
   }
   paintChannelCards();
 }
+let tickRunning=false;
 async function tick(){
+  if(tickRunning)return;
+  tickRunning=true;
   const generation=viewGeneration;
   try{
     const result=await api('snapshot',cursor);
@@ -745,8 +752,10 @@ async function tick(){
       if(typeof paintModelJob==='function')paintModelJob(result.download,result.busy);
       if(typeof paintVoiceJob==='function')paintVoiceJob(result.voice_download);
     }
-  }catch(error){}
-  setTimeout(tick,100);
+  }catch(error){}finally{
+    tickRunning=false;
+    setTimeout(tick,100);
+  }
 }
 
 /* ---------- profiles ---------- */
@@ -1022,7 +1031,8 @@ setTimeout(pollAudioMeters,100);
 
 /* ---------- boot ---------- */
 async function boot(){
-  if(booted||!window.pywebview?.api)return;
+  if(booted||booting||!window.pywebview?.api)return;
+  booting=true;
   try{
     S=await window.pywebview.api.bootstrap();
     if(!S)throw Error('Initialisation indisponible');
@@ -1038,6 +1048,8 @@ async function boot(){
     const message=$('#startup-message');
     if(message)message.textContent='Voxora · Chargement / Loading…';
     console.error(error);
+  }finally{
+    booting=false;
   }
 }
 window.addEventListener('pywebviewready',boot);

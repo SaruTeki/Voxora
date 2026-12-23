@@ -1,26 +1,29 @@
 # Third-party components
 
-Voxora uses third-party software and models. This document identifies major components; it does not replace their own license texts or grant rights to them. The portable runtime retains installed package metadata/license files, and the model archive retains model metadata. Review the applicable terms before redistributing modified packages.
+Voxora uses third-party software, libraries, data and models. This document identifies major components; it does not replace their own license texts or grant rights to them. Vendored sources under `rust/vendor/` and the Piper metadata under `vendor/piper_tts-1.9.2.dist-info/` keep their own license and notice files. Review the applicable terms before redistributing modified packages.
 
 | Component | Purpose | Upstream |
 | --- | --- | --- |
-| CPython | Python runtime | https://www.python.org/ |
-| faster-whisper / CTranslate2 | Speech recognition inference | https://github.com/SYSTRAN/faster-whisper and https://github.com/OpenNMT/CTranslate2 |
-| Whisper / converted models | Speech recognition weights | https://github.com/openai/whisper and https://huggingface.co/Systran |
-| Argos Translate and language packages | Offline translation | https://github.com/argosopentech/argos-translate |
-| Piper TTS (piper1-gpl) | Offline voice synthesis for downloadable voices | https://github.com/OHF-Voice/piper1-gpl |
+| whisper.cpp | Speech recognition inference loaded from `whisper.dll` or the CUDA pack | https://github.com/ggml-org/whisper.cpp |
+| Whisper GGML models | Speech recognition weights, downloaded on demand | https://huggingface.co/ggerganov/whisper.cpp and https://github.com/openai/whisper |
+| CTranslate2 (via ct2rs) | Translation inference | https://github.com/OpenNMT/CTranslate2 and https://github.com/fayland/ct2rs |
+| Argos Translate and language packages | Offline translation packages, downloaded on demand | https://github.com/argosopentech/argos-translate |
+| SentencePiece | Tokenization for translation models | https://github.com/google/sentencepiece |
+| Piper TTS (piper-rs / piper1-gpl) | Offline voice synthesis for downloadable voices | https://github.com/OHF-Voice/piper1-gpl |
+| eSpeak NG | Phonemization for Piper voices | https://github.com/espeak-ng/espeak-ng |
 | Piper voices (rhasspy/piper-voices) | Voice models downloaded on demand from Hugging Face | https://huggingface.co/rhasspy/piper-voices |
-| PyAudioWPatch / PortAudio | Windows audio capture and playback | https://github.com/s0d3s/PyAudioWPatch |
-| pywebview / pythonnet | Local Windows interface | https://github.com/r0x0r/pywebview and https://github.com/pythonnet/pythonnet |
-| NumPy / SciPy | Audio processing | https://numpy.org/ and https://scipy.org/ |
-| PyTorch and related NLP packages | Translation dependencies | https://pytorch.org/ |
-| NVIDIA CUDA/cuBLAS/cuDNN runtime packages | Optional GPU execution | https://developer.nvidia.com/ |
-| Microsoft Edge WebView2 | Installed system rendering runtime | https://developer.microsoft.com/microsoft-edge/webview2/ |
+| ONNX Runtime | Neural network runtime for Piper (`onnxruntime.dll`) | https://github.com/microsoft/onnxruntime |
+| Tauri and WebView2Loader | Native window and local interface host | https://github.com/tauri-apps/tauri and https://developer.microsoft.com/microsoft-edge/webview2/ |
+| Microsoft Edge WebView2 Runtime | System rendering runtime (prerequisite, not bundled) | https://developer.microsoft.com/microsoft-edge/webview2/ |
+| NVIDIA CUDA/cuBLAS/cuDNN runtime DLLs | Optional GPU execution in the separate CUDA pack | https://developer.nvidia.com/ |
+| Rust crates | Application dependencies listed in `rust/Cargo.lock` | https://crates.io/ |
+| Visual C++ runtime DLLs | Runtime libraries shipped with the app | https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist |
+| flag-icons | Flag illustrations under `assets/flags/` (MIT) | https://github.com/lipis/flag-icons |
 
-See `requirements-lock.txt` for exact installed Python package versions. NVIDIA and Microsoft components have their own terms. Individual translation model packages may have distinct licenses and attribution requirements; inspect their retained metadata before reuse. No single Voxora license overrides upstream terms.
+The Rust crate versions are pinned in `rust/Cargo.lock`. Third-party libraries remain under their own licenses (including MIT, Apache-2.0, BSD and GPL-3.0-or-later where applicable); their license files are kept in the vendored sources and package metadata.
 
-Piper TTS is bundled in `vendor/` under GPL-3.0-or-later; its license text and notices are kept in `vendor/piper_tts-1.9.2.dist-info/` and `vendor/piper_tts/` (including the g2pW Apache-2.0 license, espeak-ng data and other component notices). Piper voices are not included in Voxora: the user downloads them from Hugging Face, and each voice keeps its own model card and license shown on its Hugging Face page.
+Piper TTS is distributed under GPL-3.0-or-later; its license text and notices are kept in `vendor/piper_tts-1.9.2.dist-info/` (including the g2pW Apache-2.0 license). eSpeak NG data is kept in `vendor/piper_tts/espeak-ng-data/`, and the eSpeak NG source used by the Rust build is in `rust/vendor/espeak-rs-sys/`. Whisper.cpp and CTranslate2 sources used by the Rust build are in `rust/vendor/ct2rs-sys/` and the whisper DLLs are in `rust/vendor/whisper-cpu/` and the optional CUDA pack; see those folders for their license files. Piper voices are not included in Voxora: the user downloads them from Hugging Face, and each voice keeps its own model card and license shown on its Hugging Face page. Whisper and Argos models are downloaded on demand and keep their own metadata and licenses. NVIDIA and Microsoft components have their own terms.
+
+Flag illustrations: flag-icons by Panayiotis Lipiridis, MIT license. Included locally under `assets/flags/`; see `LICENSE.txt` and `SOURCE.txt` there. Language symbols are representative and do not restrict the regional varieties supported by a model.
 
 The [Voxora Free-Use License](LICENSE) applies only to Voxora-specific material within its scope. It does not replace or restrict third-party licenses.
-
-Flag illustrations: flag-icons by Panayiotis Lipiridis, MIT license. Included locally under assets/flags/; see LICENSE.txt and SOURCE.txt there. Language symbols are representative and do not restrict the regional varieties supported by a model.

@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default permissions for the Voxora main and subtitle windows",
+  "windows": ["main", "overlay-*"],
+  "permissions": [
+    "core:default"
+  ]
+}

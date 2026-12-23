@@ -1,68 +1,69 @@
-# Building the Windows launcher
+# Building Voxora 1.7.0 (Rust/Tauri)
 
-The portable release includes CPython, dependencies and models next to the sources. Install dependencies from `requirements-lock.txt` in the portable Python runtime. Include Microsoft Edge WebView2 as a documented prerequisite.
+Voxora 1.7.0 is a Rust/Tauri desktop application. It does not use a Python runtime. Python 3 is used only on the build machine by `rust/package.py` to assemble the Windows setup and the optional CUDA pack. The detailed French development notes are in [rust/README.md](rust/README.md).
 
-Compile `Launcher.cs` with a Windows .NET Framework C# compiler, referencing System.Windows.Forms, targeting a Windows GUI application and using icon.ico. Keep `/codepage:65001` so the copyright symbol stays valid. For example, from a developer command prompt:
+## Requirements
 
-```text
-csc /target:winexe /codepage:65001 /reference:System.Windows.Forms.dll /win32icon:icon.ico /out:Voxora.exe Launcher.cs
+- Windows 10/11 64-bit. Microsoft Edge WebView2 Runtime is needed to run the app (included with Windows 11 and recent Windows 10).
+- Rust stable with the GNU toolchain `x86_64-pc-windows-gnu`.
+- `w64devkit` 2.x in `%LOCALAPPDATA%\Programs\w64devkit\w64devkit` (GCC, binutils, CMake and Ninja are used to build the native engines).
+- Python 3 only for `rust/package.py`.
+- Optional: the eight NVIDIA CUDA DLLs in `rust/vendor/whisper-cuda` to rebuild the CUDA pack. This folder is ignored by Git and is not needed for a normal build; the published `Voxora-1.7.0-CUDA-Pack.zip` contains them.
+
+The patched crates `rust/vendor/espeak-rs-sys`, `rust/vendor/piper-rs` and `rust/vendor/ct2rs-sys` are part of the repository. The CPU Whisper DLLs (`rust/vendor/whisper-cpu`), ONNX Runtime (`rust/vendor/ort/onnxruntime.dll`), Visual C++ runtime DLLs (`rust/vendor/vcredist`) and eSpeak NG data (`vendor/piper_tts/espeak-ng-data`) are also included for packaging.
+
+## Build the application
+
+The build wrapper prepares the local GNU tools and then runs Cargo from `rust/`:
+
+```powershell
+.\rust\build.ps1                  # debug build
+.\rust\build.ps1 build --release  # release build
+.\rust\target\debug\voxora-desktop.exe
 ```
 
-The launcher assembly attributes set the Voxora product name, SaruTeki company and copyright, description and the `X.Y.Z.0` file and product versions in the Voxora.exe file properties. Keep them aligned with `Installer.cs` so the application and the setup show the same product information.
+From Git Bash, with the same tools on `PATH` and `CMAKE_GENERATOR=Ninja`:
 
-## Uninstaller (1.6.1+)
-
-`Uninstaller.cs` is the standalone uninstaller shipped as `Uninstall.exe` in the application payload and in update packages. Compile it with `icon.ico`, references to System.Windows.Forms, System.Drawing and Microsoft.CSharp, targeting a Windows GUI application and using `/codepage:65001`: 
-
-```text
-csc /target:winexe /codepage:65001 /win32icon:icon.ico /out:Uninstall.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:Microsoft.CSharp.dll Uninstaller.cs
+```bash
+export PATH="$HOME/.cargo/bin:$LOCALAPPDATA/Programs/rust-gnu-tools/bin:$PATH"
+export CMAKE_GENERATOR=Ninja
+cd rust && cargo build
 ```
 
-The installer, the updater and the app use `Uninstall.exe` for a clean uninstall: Voxora closes first, the uninstaller waits for its files to be released, removes the application folders, its shortcuts and its registry entry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Voxora`), then keeps or deletes the data folder according to the user's choice (`--mode keep` or `--mode purge`). It refuses protected folders such as the user profile. The acceptance flags `--app-root`, `--install-root`, `--data-dir`, `--language`, `--wait-pid`, `--silent`, `--result`, `--registry-app`, `--shortcut-programs` and `--shortcut-desktop` allow tests on a fake installation.
+`build.rs` inlines the shared interface files (`dashboard.html`, `dashboard.css`, `dashboard.js`, `setup.js`, `models.js`, `tauri_shim.js`) into `rust/web/index.html` and copies `overlay.html`. On Windows the path can exceed 260 characters: use a short drive such as `subst V: <folder>` and build from `V:/rust`.
 
-Before distributing, remove settings.json, profiles.json, caches, locks, logs and exported transcripts. Retain the Python package license notices and model metadata. Validate both audio channels, separate exports, and archive integrity. Publish application and model archives separately, each below 2 GiB.
+## Build the installer and CUDA pack
 
-## Online setup bootstrapper (1.5+)
-
-`Installer.cs` is a Windows .NET Framework GUI bootstrapper. Compile it with the Voxora icon (`icon.ico`) and references to System.Windows.Forms, System.Drawing, System.Net.Http, System.IO.Compression, System.IO.Compression.FileSystem and Microsoft.CSharp. Keep `/codepage:65001` so the French, German and Spanish interface text keeps its accents. For example:
-
-```text
-csc /target:winexe /codepage:65001 /win32icon:icon.ico /out:Voxora-1.5.3-Setup.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Net.Http.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll /reference:Microsoft.CSharp.dll Installer.cs
+```powershell
+python .\rust\package.py              # builds release app and installer, then packages
+python .\rust\package.py --skip-build # reassembles with existing release binaries
 ```
 
-The icon is embedded in the setup executable and appears in Explorer, the title bar and the taskbar. The assembly attributes set the Voxora product name, version and copyright in the file properties. Add `/define:TEST` for a test build. Build the runtime-only ZIP first, set its SHA-256 in `PayloadHash`, and use the matching Release URL in `PayloadUrl` before compiling. Do not include Installer.cs inside that payload (this avoids a circular hash). The compiled setup verifies the full payload before installation. It verifies Microsoft's Authenticode signature on the official WebView2 bootstrapper before running it if required. The application stores installed settings/models separately in LocalAppData/Voxora.
+`rust/package.py` builds the release application and the `rust/installer` crate, stages the `Voxora/` payload (application, `WebView2Loader.dll`, `Uninstall.exe`, `assets/`, `whisper/` CPU DLLs, `onnxruntime.dll`, Visual C++ DLLs, `espeak-ng-data/`), compresses it as a ZIP and appends it to the installer executable with a `VOXORAR1` footer (payload offset, payload length, raw SHA-256). The installer verifies this hash and extracts the payload in place. The same script builds the optional CUDA pack from `rust/vendor/whisper-cuda`.
 
-### Offline setup file
+Outputs in `rust/dist/`:
 
-Append the runtime ZIP directly to the compiled setup to install without network. Then append a 56-byte footer: the ASCII magic `VOXORAP1`, the 64-bit payload offset, the 64-bit payload length, and the raw SHA-256 of the ZIP. The setup reads this footer, verifies the hash against `PayloadHash`, then streams and extracts the ZIP directly from the setup file. Set `PayloadHash` to the ZIP hash before compiling the setup. Keep `PayloadUrl` for an online fallback. The ZIP root must contain the `Voxora` folder with `Voxora.exe` and `python/python.exe`. A TEST build supports `--payload-test <setup.exe> <workdir>`, `--install-test <setup.exe> <root>` and `--update-test <setup.exe> <root>` to verify the payload, install into a temporary root, then update that installation in place without shortcuts or registry changes. The update test checks that only application files are replaced and that the Python runtime and data location are preserved. An in-place update is used only when the installed Python runtime matches the setup payload; otherwise the setup falls back to a full install and keeps settings and models. A setup older than the installed version refuses to downgrade it.
+- `Voxora-1.7.0-Rust-Setup.exe` — offline installer (about 31 MB).
+- `Voxora-1.7.0-Rust-Update.json` — `{"version", "asset", "sha256"}` manifest for the in-app updater.
+- `Voxora-1.7.0-Rust-SHA256.txt` — installer fingerprint.
+- `Voxora-1.7.0-CUDA-Pack.zip` — NVIDIA CUDA DLLs for Whisper on GPU, downloaded on demand from `https://github.com/SaruTeki/Voxora/releases/download/v1.7.0/Voxora-1.7.0-CUDA-Pack.zip`.
 
-### Rebuilding the setup
+Publish all four files (and the release notes) on the GitHub release. The in-app updater looks for `Voxora-<version>-Rust-Update.json` and the matching `-Rust-Setup.exe` asset.
 
-`build_setup.py` automates the offline setup build. It needs Python 3 and the .NET Framework 4.x C# compiler (`csc.exe`). It performs these steps:
+## Installer and uninstaller
 
-- Reads the runtime payload from an existing offline setup (`--from-setup`) or a runtime-only ZIP (`--payload-zip`).
-- Syncs repository files into `Voxora/`: top-level `.py`, `.js`, `.css`, `.html`, `.md`, `.txt`, `.cmd`, `.vbs`, `.cs`, `LICENSE`, `icon.ico`, plus `assets/`, `docs/` and `vendor/` (the bundled Piper voice engine). Existing files are replaced and missing supported files are added. `Installer.cs`, `build_setup.py`, personal files and logs are not copied.
-- Writes the payload and computes its SHA-256.
-- Updates `Installer.cs`: `PayloadHash`, `Version`, `PayloadUrl`, `AssemblyVersion` and `AssemblyFileVersion`. With `--version X.Y.Z` it also updates `AssemblyVersion` and `AssemblyFileVersion` in `Launcher.cs` and `Uninstaller.cs`; when `Launcher.cs` differs from the payload copy, it recompiles `Voxora.exe` with `icon.ico` and the product metadata and embeds it in the payload; when `Uninstaller.cs` differs from the payload copy, it recompiles `Uninstall.exe` with `icon.ico` and embeds it in the payload.
-- Compiles the stub with `icon.ico` and `/codepage:65001`, appends the payload and `VOXORAP1` footer, and checks the footer.
-- Compares the Python runtime in the source payload and the new payload (file names, sizes and CRC). When it is unchanged, stages `Voxora-<version>-Update.zip` (application files only, without `python/`, `data-location.txt` or `INSTALLATION-INFO.txt`, and with `Uninstall.exe`) and `Voxora-<version>-Update.json` (`version`, `asset`, `sha256`, `requires_full_setup`). When the runtime changes, the update package is skipped and the full setup must be published. Attach both update files to the GitHub release so the app can update itself.
-- Stages `Voxora-<version>-Setup.exe`, `Voxora-<version>-SHA256.txt` and a copy of `RELEASE_NOTES.md` in `--output-dir` (default `dist/`).
-- Replaces `Installer.cs`, `Launcher.cs`, `Uninstaller.cs` and the output files only after the build and optional install test succeed.
+- Per-user install, no administrator rights. Default application folder: `%LOCALAPPDATA%\Programs\VoxoraRust`; default data folder: `%LOCALAPPDATA%\Voxora-rs`.
+- Shortcuts **Voxora (Rust)** on the Desktop and in the Start menu; uninstall entry under `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\VoxoraRust`.
+- The installer copies the new version to a temporary folder first, replaces the application folder, keeps `INSTALLATION-INFO.txt` and launches the app. Updates keep existing shortcuts and data.
+- The same executable copied as `Uninstall.exe` removes the application, shortcuts and Windows entry, then keeps or deletes the data folder (`--mode keep|purge`). It refuses to remove unrelated folders.
+- Installer flags: `--silent`, `--no-launch`, `--update`, `--app-root <dir>`, `--data-dir <dir>`, `--language fr|en|de|es`, `--no-shortcuts`, `--no-registry`, `--result <json>`. Test-only overrides add `--install-root`, `--shortcut-dir`, `--registry-key` and `--shortcut`.
+- Uninstaller flags: `--uninstall`, `--mode keep|purge`, `--wait-pid <pid>`, `--silent`, `--result <json>`, plus the same path and test overrides.
+- The installer does not install Microsoft Edge WebView2. It is a documented prerequisite.
 
-The script checks the compiler, version, `RELEASE_NOTES.md` (it must mention the requested version), product metadata parity (`AssemblyProduct`, `AssemblyCompany`, `AssemblyCopyright`) between `Launcher.cs`, `Uninstaller.cs` and `Installer.cs`, the assembly versions of `Launcher.cs` and `Uninstaller.cs` against the requested version, and the test folder before rewriting the payload. The payload and the update package must contain `Voxora/Uninstall.exe`; the install and update tests check that it is present. It also verifies that both assembly versions match the requested version before compiling. On failure, the repository and existing output files are left unchanged.
+## Test hooks
 
-Rebuild 1.5.3 from the payload of an existing setup:
+- Debug builds only: `VOXORA_RS_PROBE=<file.json>` runs an automatic interface check at startup; `VOXORA_RS_PROBE_SCRIPT=<file.js>` replaces the probe script. The bridge method `selftest` tests Piper → Whisper, Argos translation and WAV transcription directly.
+- Update test (debug build): `VOXORA_UPDATE_API_URL` points to a local GitHub-like release JSON; `http://127.0.0.1` asset URLs are accepted in debug only.
+- Isolated installer test: `Voxora-1.7.0-Rust-Setup.exe --silent --no-launch --no-shortcuts --no-registry --app-root <temp dir> --data-dir <data dir> --result <result.json>`, then `Uninstall.exe --uninstall --mode purge --silent --no-shortcuts --no-registry --app-root <temp dir> --data-dir <data dir>`.
 
-```text
-python build_setup.py --from-setup Voxora-1.5.3-Setup.exe
-```
-
-Prepare the next version. Update the version in the documents and in `journal.py` (`VERSION`) first, then pass the new version:
-
-```text
-python build_setup.py --from-setup Voxora-1.5.3-Setup.exe --version 1.6.1
-```
-
-Use `--payload-zip runtime.zip` when the Python runtime or dependencies change, or when no previous setup is available. The ZIP root must contain `Voxora/Voxora.exe` and `Voxora/python/python.exe`. Add `--test-root C:\vx-test` to compile a TEST stub, run `--install-test` into a short, dedicated folder, then run `--update-test` on that installation. The test folder must be new or empty, and must not overlap the repository, the output folder, the source folder or the user profile; it is replaced by the test installation. Add `--keep-work` to keep the temporary stub and payload.
-
-When the inputs are unchanged, the payload hash stays the same. The .NET Framework compiler stamps each build, so the final setup SHA-256 can change between builds. Publish the `Voxora-<version>-SHA256.txt` file written by the script.
+The previous Python/C# application and its build scripts were removed in 1.7.0; they remain available in the `v1.6.1` tag and release.
