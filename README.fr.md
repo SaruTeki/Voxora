@@ -34,7 +34,7 @@ Sous-titrage et traduction vocale gratuits et locaux pour Windows et Discord, da
 
 ## Captures d’écran
 
-Voxora, interface anglaise.
+Voxora, interface anglaise. Ces captures datent de Voxora 1.5.4 ; la disposition est la même en 1.7.0. Le numéro de version et l’ancien chemin de données visibles sur certaines captures ne sont plus d’actualité.
 
 ![Voxora — Conversation avec sous-titres en direct et tiroir Apparence](docs/screenshots/conversation.png)
 
@@ -79,7 +79,7 @@ Voxora peut se mettre à jour dans **Aide et diagnostic > Mise à jour de Voxora
 
 Pour désinstaller Voxora, utilisez **Aide et diagnostic > Désinstaller Voxora**, **Paramètres Windows > Applications > Applications installées > Voxora (Rust) > Désinstaller**, ou `Uninstall.exe` dans le dossier de l’application. Voxora se ferme d’abord, puis supprime ses fichiers, ses raccourcis et son entrée Windows ; vous choisissez de garder ou de supprimer vos réglages, modèles et voix dans `%LOCALAPPDATA%\Voxora-rs`.
 
-Le fichier d’installation fait environ **31 Mo (29,5 Mio)**. Prérequis : Windows 10/11 64 bits et Microsoft Edge WebView2 Runtime (inclus avec Windows 11 et les Windows 10 récents ; installez-le depuis Microsoft s’il manque). L’installateur n’installe pas WebView2. Une carte NVIDIA et un pilote récent sont facultatifs ; le pack CUDA ajoute environ 0,6 Go une fois extrait. Internet est nécessaire pour les modèles, le pack CUDA et les voix. La reconnaissance et la traduction fonctionnent hors ligne une fois les modèles préparés. Windows SmartScreen peut afficher un avertissement, car l’installateur n’est pas signé.
+Le fichier d’installation fait environ **31 Mo (30,8 Mio)**. Prérequis : Windows 10/11 64 bits et Microsoft Edge WebView2 Runtime (inclus avec Windows 11 et les Windows 10 récents ; installez-le depuis Microsoft s’il manque). L’installateur n’installe pas WebView2. Une carte NVIDIA et un pilote récent sont facultatifs ; le pack CUDA ajoute environ 0,6 Go une fois extrait. Internet est nécessaire pour les modèles, le pack CUDA et les voix. La reconnaissance et la traduction fonctionnent hors ligne une fois les modèles préparés. Windows SmartScreen peut afficher un avertissement, car l’installateur n’est pas signé.
 
 Stockage : environ **85 Mo** pour l’application installée, **0,3 à 1,3 Go** pour les modèles usuels Base/Small, et **0,6 Go** de plus si vous installez le pack CUDA. Les grands modèles Whisper peuvent demander plusieurs Go.
 
@@ -107,15 +107,14 @@ L’interface charge une page locale dans WebView2. Windows, WebView2 et les bib
 
 ## Sources et composants
 
-L’application est écrite en Rust avec Tauri. Prérequis : Windows 64 bits, Rust stable avec la chaîne GNU `x86_64-pc-windows-gnu` et `w64devkit` dans `%LOCALAPPDATA%\Programs\w64devkit\w64devkit`. Depuis Git Bash :
+L’application est écrite en Rust avec Tauri. Prérequis : Windows 64 bits, Rust stable avec la chaîne GNU `x86_64-pc-windows-gnu` et `w64devkit` dans `%LOCALAPPDATA%\Programs\w64devkit\w64devkit`. Depuis PowerShell :
 
-```bash
-cd rust
-cargo build
-./target/debug/voxora-desktop.exe
+```powershell
+.\rust\build.ps1
+.\rust\target\debug\voxora-desktop.exe
 ```
 
-Ou avec le script PowerShell : `.\rust\build.ps1`. Il prépare les outils GNU locaux puis lance Cargo. Le build debug contient la sonde d’interface et les fonctions d’auto-test des moteurs.
+Le script prépare les outils GNU locaux et Ninja puis lance Cargo. Pour appeler directement `cargo`, réglez le même `PATH` et `CMAKE_GENERATOR=Ninja` que dans [rust/README.md](rust/README.md). Le build debug contient la sonde d’interface et les fonctions d’auto-test des moteurs.
 
 Le script `rust/package.py` utilise Python 3 uniquement sur la machine de build pour assembler l’installateur et le pack CUDA ; l’application installée n’utilise pas Python. Lancez `python .\rust\package.py` après la compilation, ou `python .\rust\package.py --skip-build` pour réutiliser les binaires release existants. Les sorties vont dans `rust/dist/`. Voir [rust/README.md](rust/README.md) et [BUILD.md](BUILD.md) pour les moteurs natifs, le contenu de l’installateur, les options de ligne de commande et les essais.
 

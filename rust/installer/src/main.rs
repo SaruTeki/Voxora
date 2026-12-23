@@ -386,7 +386,11 @@ fn extract_payload(executable: &[u8], staging: &Path) -> Result<PathBuf, String>
 
 fn install(options: &Options) -> Result<PathBuf, String> {
     let target = options.app_root.clone().unwrap_or_else(default_install_dir);
-    let data_dir = options.data_dir.clone().unwrap_or_else(default_data_dir);
+    let data_dir = options
+        .data_dir
+        .clone()
+        .or_else(|| locate_info(&target).and_then(|info| path_from_info(&info, "data_dir")))
+        .unwrap_or_else(default_data_dir);
     let install_root = options
         .install_root
         .clone()
@@ -496,6 +500,7 @@ fn install(options: &Options) -> Result<PathBuf, String> {
         let app_exe = target.join(APP_EXE);
         let mut command = Command::new(&app_exe);
         command.current_dir(&target);
+        command.env("VOXORA_DATA_DIR", &data_dir);
         let _ = command.spawn();
     }
     if !options.silent && !options.update {

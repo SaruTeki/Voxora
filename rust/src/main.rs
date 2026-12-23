@@ -763,8 +763,24 @@ fn resolve_data_dir(app_root: &Path) -> PathBuf {
             return PathBuf::from(value);
         }
     }
+    // Installed app: use the data folder recorded by the installer (--data-dir).
+    if app_root.join("INSTALLATION-INFO.txt").is_file() {
+        if let Some(dir) = std::fs::read_to_string(app_root.join("INSTALLATION-INFO.txt"))
+            .ok()
+            .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+            .and_then(|info| {
+                info.get("data_dir")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|value| !value.is_empty())
+                    .map(PathBuf::from)
+            })
+        {
+            return dir;
+        }
+    }
     // Development checkout: keep the prototype settings separate from the real app data.
-    if app_root.join("build_setup.py").is_file() && app_root.join("rust").is_dir() {
+    if app_root.join("rust").join("Cargo.toml").is_file() && app_root.join("dashboard.html").is_file() {
         return app_root.join("rust").join(".dev-data");
     }
     // Installed prototype: dedicated folder. Never read or write the Voxora 1.6.1 data folder.

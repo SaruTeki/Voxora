@@ -1,9 +1,10 @@
 # Voxora — application Rust/Tauri
 
 Ce dossier contient l’application Voxora en Rust avec Tauri. L’interface HTML/CSS/JS
-existante n’est pas modifiée : `build.rs` l’assemble dans `rust/web/index.html`,
-ajoute `tauri_shim.js` (qui recrée `window.pywebview.api`) et Tauri l’affiche dans
-une fenêtre sans cadre. Les sous-titres flottants utilisent `rust/overlay.html`.
+partagée à la racine (`dashboard.*`, `setup.js`, `models.js`) est assemblée par
+`build.rs` dans `rust/web/index.html` ; `tauri_shim.js` recrée `window.pywebview.api`
+et Tauri l’affiche dans une fenêtre sans cadre. Les sous-titres flottants utilisent
+`rust/overlay.html`.
 
 L’application ne dépend d’aucun Python : tous les moteurs sont en Rust ou dans des
 bibliothèques natives chargées à l’exécution.
@@ -67,9 +68,11 @@ bibliothèques natives chargées à l’exécution.
   `%LOCALAPPDATA%\Programs\VoxoraRust`). Le même exécutable, copié en
   `Uninstall.exe`, désinstalle l’application (conserver ou supprimer les données),
   y compris depuis la page d’accueil de l’application.
-- **Données isolées** : `rust/.dev-data` en mode dépôt, `%LOCALAPPDATA%\Voxora-rs`
-  sinon. `VOXORA_DATA_DIR` force un autre dossier. L’application ne lit ni n’écrit
-  jamais les données de Voxora 1.6.1 (`%LOCALAPPDATA%\Voxora`).
+- **Données isolées** : `rust/.dev-data` en mode dépôt (`rust/Cargo.toml` présent
+  à la racine), sinon le dossier `data_dir` enregistré par l’installateur dans
+  `INSTALLATION-INFO.txt` (par défaut `%LOCALAPPDATA%\Voxora-rs`). `VOXORA_DATA_DIR`
+  force un autre dossier. L’application ne lit ni n’écrit jamais les données de
+  Voxora 1.6.1 (`%LOCALAPPDATA%\Voxora`).
 
 ## Moteurs natifs et CUDA
 

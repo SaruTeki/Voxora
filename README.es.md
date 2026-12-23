@@ -34,7 +34,7 @@ Transcripción y traducción de voz gratuitas y locales para Windows y Discord, 
 
 ## Capturas de pantalla
 
-Voxora, interfaz en inglés.
+Voxora, interfaz en inglés. Estas capturas son de Voxora 1.5.4; la disposición es la misma en 1.7.0. El número de versión y la antigua ruta de datos visibles en algunas capturas ya no están vigentes.
 
 ![Voxora — Conversación con subtítulos en directo y panel de Apariencia](docs/screenshots/conversation.png)
 
@@ -79,7 +79,7 @@ Voxora puede actualizarse en **Ayuda y diagnóstico > Actualizar Voxora**: **Bus
 
 Para desinstalar Voxora, usa **Ayuda y diagnóstico > Desinstalar Voxora**, **Configuración de Windows > Aplicaciones > Aplicaciones instaladas > Voxora (Rust) > Desinstalar**, o `Uninstall.exe` en la carpeta de la aplicación. Voxora se cierra primero y luego elimina sus archivos, accesos directos y entrada de Windows; eliges si conservar o eliminar tus ajustes, modelos y voces en `%LOCALAPPDATA%\Voxora-rs`.
 
-El archivo de instalación ocupa unos **31 MB (29,5 MiB)**. Requisitos: Windows 10/11 de 64 bits y Microsoft Edge WebView2 Runtime (incluido en Windows 11 y en Windows 10 recientes; instálalo desde Microsoft si falta). El instalador no instala WebView2. Una GPU NVIDIA y un controlador reciente son opcionales; el paquete CUDA añade unos 0,6 GB una vez extraído. Se necesita internet para los modelos, el paquete CUDA y las voces. El reconocimiento y la traducción funcionan sin conexión una vez preparados los modelos. Windows SmartScreen puede avisar porque el instalador no está firmado.
+El archivo de instalación ocupa unos **31 MB (30,8 MiB)**. Requisitos: Windows 10/11 de 64 bits y Microsoft Edge WebView2 Runtime (incluido en Windows 11 y en Windows 10 recientes; instálalo desde Microsoft si falta). El instalador no instala WebView2. Una GPU NVIDIA y un controlador reciente son opcionales; el paquete CUDA añade unos 0,6 GB una vez extraído. Se necesita internet para los modelos, el paquete CUDA y las voces. El reconocimiento y la traducción funcionan sin conexión una vez preparados los modelos. Windows SmartScreen puede avisar porque el instalador no está firmado.
 
 Almacenamiento: unos **85 MB** para la aplicación instalada, **0,3–1,3 GB** para modelos habituales Base/Small y **0,6 GB** más si instalas el paquete CUDA. Los modelos Whisper más grandes pueden necesitar varios GB.
 
@@ -107,15 +107,14 @@ La interfaz utiliza una página local de WebView2. Windows, WebView2 y las bibli
 
 ## Código y componentes
 
-La aplicación está escrita en Rust con Tauri. Requisitos: Windows de 64 bits, Rust stable con la cadena GNU `x86_64-pc-windows-gnu` y `w64devkit` en `%LOCALAPPDATA%\Programs\w64devkit\w64devkit`. Desde Git Bash:
+La aplicación está escrita en Rust con Tauri. Requisitos: Windows de 64 bits, Rust stable con la cadena GNU `x86_64-pc-windows-gnu` y `w64devkit` en `%LOCALAPPDATA%\Programs\w64devkit\w64devkit`. Desde PowerShell:
 
-```bash
-cd rust
-cargo build
-./target/debug/voxora-desktop.exe
+```powershell
+.\rust\build.ps1
+.\rust\target\debug\voxora-desktop.exe
 ```
 
-O con el script de PowerShell: `.\rust\build.ps1`. Prepara las herramientas GNU locales y luego ejecuta Cargo. La compilación debug incluye la sonda de interfaz y las funciones de autoprueba de los motores.
+El script prepara las herramientas GNU locales y Ninja, y luego ejecuta Cargo. Para llamar directamente a `cargo`, usa el mismo `PATH` y `CMAKE_GENERATOR=Ninja` que en [rust/README.md](rust/README.md). La compilación debug incluye la sonda de interfaz y las funciones de autoprueba de los motores.
 
 El script `rust/package.py` usa Python 3 solo en el equipo de compilación para ensamblar el instalador y el paquete CUDA; la aplicación instalada no usa Python. Ejecuta `python .\rust\package.py` después de compilar, o `python .\rust\package.py --skip-build` para reutilizar los binarios release existentes. Las salidas van a `rust/dist/`. Consulta [rust/README.md](rust/README.md) y [BUILD.md](BUILD.md) para los motores nativos, el contenido del instalador, las opciones de línea de comandos y las pruebas.
 

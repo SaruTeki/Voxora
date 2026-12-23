@@ -34,7 +34,7 @@ Free, local voice transcription and translation for Windows and Discord, with li
 
 ## Screenshots
 
-Voxora, English interface.
+Voxora, English interface. These captures are from Voxora 1.5.4; the layout is unchanged in 1.7.0. The version number and the old data path visible in some captures are no longer current.
 
 ![Voxora — Conversation with live subtitles and the Appearance drawer](docs/screenshots/conversation.png)
 
@@ -79,7 +79,7 @@ Voxora can update itself in **Help & diagnostics > Update Voxora**: **Check for 
 
 To uninstall Voxora, use **Help & diagnostics > Uninstall Voxora**, **Windows Settings > Apps > Installed apps > Voxora (Rust) > Uninstall**, or `Uninstall.exe` in the application folder. Voxora closes first, then removes its files, shortcuts and Windows entry; you choose whether to keep or delete your settings, models and voices in `%LOCALAPPDATA%\Voxora-rs`.
 
-The setup file is about **31 MB (29.5 MiB)**. Requirements: Windows 10/11 64-bit and Microsoft Edge WebView2 Runtime (included with Windows 11 and recent Windows 10; install it from Microsoft if missing). The setup does not install WebView2. A compatible NVIDIA GPU and recent driver are optional; the CUDA pack adds about 0.6 GB once extracted. Internet is needed for models, the CUDA pack and voices. Recognition and translation work offline once models are prepared. Windows SmartScreen may warn because the setup is not code-signed.
+The setup file is about **31 MB (30.8 MiB)**. Requirements: Windows 10/11 64-bit and Microsoft Edge WebView2 Runtime (included with Windows 11 and recent Windows 10; install it from Microsoft if missing). The setup does not install WebView2. A compatible NVIDIA GPU and recent driver are optional; the CUDA pack adds about 0.6 GB once extracted. Internet is needed for models, the CUDA pack and voices. Recognition and translation work offline once models are prepared. Windows SmartScreen may warn because the setup is not code-signed.
 
 Disk space: about **85 MB** for the installed application, **0.3–1.3 GB** for typical Base/Small models, and **0.6 GB** more if you install the CUDA pack. Larger Whisper models can need several GB.
 
@@ -107,15 +107,14 @@ The interface uses a local WebView2 page. Microsoft Windows, WebView2 and third-
 
 ## Run from source
 
-The application is written in Rust with Tauri. Prerequisites: Windows 64-bit, Rust stable with the GNU toolchain `x86_64-pc-windows-gnu`, and `w64devkit` in `%LOCALAPPDATA%\Programs\w64devkit\w64devkit`. From Git Bash:
+The application is written in Rust with Tauri. Prerequisites: Windows 64-bit, Rust stable with the GNU toolchain `x86_64-pc-windows-gnu`, and `w64devkit` in `%LOCALAPPDATA%\Programs\w64devkit\w64devkit`. From PowerShell, run the build wrapper and then the debug executable:
 
-```bash
-cd rust
-cargo build
-./target/debug/voxora-desktop.exe
+```powershell
+.\rust\build.ps1
+.\rust\target\debug\voxora-desktop.exe
 ```
 
-Or use the build wrapper from PowerShell: `.\rust\build.ps1`. It prepares the local GNU tools and then runs Cargo. The debug build includes the interface probe and engine self-test hooks used for development.
+The wrapper prepares the local GNU tools and Ninja and then runs Cargo. For a direct `cargo` command, set the same `PATH` and `CMAKE_GENERATOR=Ninja` as described in [rust/README.md](rust/README.md). The debug build includes the interface probe and engine self-test hooks used for development.
 
 The packaging script `rust/package.py` uses Python 3 only on the build machine to assemble the setup and the CUDA pack; the installed application does not use Python. Run `python .\rust\package.py` after building, or `python .\rust\package.py --skip-build` to reuse existing release binaries. Outputs go to `rust/dist/`. See [rust/README.md](rust/README.md) and [BUILD.md](BUILD.md) for the native engine notes, installer layout, command-line options and test hooks.
 

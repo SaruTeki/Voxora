@@ -1,18 +1,12 @@
-# Local runtimes, models and personal data
-python/
-.venv/
-models/
-webview-cache/
+# Local runtime data
 settings.json
 settings.tmp
 profiles.json
 application.lock
 erreur-demarrage.txt
-__pycache__/
-*.py[cod]
-!vendor/**/*.pyd
+*.log
+
+# Build outputs and archives
 *.zip
 *.exe
-*.log
 dist/
-exports/
