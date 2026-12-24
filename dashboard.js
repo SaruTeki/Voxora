@@ -221,8 +221,9 @@ function renderNow(channel,item){
   text.textContent=item?item.translation:t('Les traductions apparaîtront ici');
   text.classList.toggle('empty',!item);
   original.textContent=item?item.original:'';
-  now.classList.toggle('state-idle',!item);
-  $('.tag',now).textContent=t(item?'EN DIRECT':'Arrêté');
+  const live=Boolean(active[channel]);
+  now.classList.toggle('state-idle',!live);
+  $('.tag',now).textContent=t(live?'EN DIRECT':'Arrêté');
   $('.time',now).textContent=item?item.time:'';
   const copy=$('.now-copy',now);
   copy.hidden=!item;copy.dataset.copy=item?item.translation:'';
@@ -730,7 +731,7 @@ function tickChannelStates(result){
     if(!active[channel])sessionStart[channel]=null;
     const panelEl=$('#'+channel+'-panel');if(!panelEl)continue;
     const status=$('.channel-status',panelEl);if(status)status.textContent=state.status;
-    if(JSON.stringify(last[channel])!==JSON.stringify(state.last)){last[channel]=state.last;renderNow(channel,state.last)}
+    if(JSON.stringify(last[channel])!==JSON.stringify(state.last)||wasActive!==active[channel]){last[channel]=state.last;renderNow(channel,state.last)}
     lineCount[channel]=Number(state.count)||0;
     cursor[channel]=state.count;
     for(const item of state.history||[])appendHistory(channel,item);

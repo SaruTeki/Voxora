@@ -255,8 +255,16 @@ fn remove_shortcuts(paths: &[String]) {
     }
 }
 
-fn registry_subkey(options: &Options) -> String {
-    options.registry_key.clone().unwrap_or_else(|| UNSET_KEY.to_string())
+fn registry_subkey(options: &Options, previous: Option<&Value>) -> String {
+    if let Some(key) = &options.registry_key {
+        return key.clone();
+    }
+    if let Some(info) = previous {
+        if let Some(key) = info.get("registry_key").and_then(Value::as_str) {
+            return key.to_string();
+        }
+    }
+    UNSET_KEY.to_string()
 }
 
 fn reg_set_string(hkey: windows::Win32::System::Registry::HKEY, name: &str, value: &str) {
@@ -279,15 +287,14 @@ fn reg_set_dword(hkey: windows::Win32::System::Registry::HKEY, name: &str, value
 }
 
 /// Write the Windows "Apps and features" uninstall entry under HKCU.
-fn register_uninstall(options: &Options, target: &Path, exe: &Path, uninstaller: &Path) {
-    if options.no_registry {
+fn register_uninstall(options: &Options, target: &Path, exe: &Path, uninstaller: &Path, subkey: &str) {
+    if options.no_registry || subkey.is_empty() {
         return;
     }
     use windows::Win32::System::Registry::{
         RegCloseKey, RegCreateKeyExW, HKEY, HKEY_CURRENT_USER, KEY_WRITE, REG_OPTION_NON_VOLATILE,
     };
-    let subkey = registry_subkey(options);
-    let subkey_w = wide(&subkey);
+    let subkey_w = wide(subkey);
     let mut hkey = HKEY::default();
     let status = unsafe {
         RegCreateKeyExW(
@@ -527,8 +534,9 @@ fn install(options: &Options) -> Result<PathBuf, String> {
     }
     // Updates keep the shortcuts created by the initial install; they are not
     // recreated on the desktop (the target path does not change).
+    let previous_info = locate_info(&target);
     let previous_shortcuts = if options.update {
-        locate_info(&target).map(|info| info_shortcuts(&info)).unwrap_or_default()
+        previous_info.as_ref().map(info_shortcuts).unwrap_or_default()
     } else {
         Vec::new()
     };
@@ -602,10 +610,10 @@ fn install(options: &Options) -> Result<PathBuf, String> {
         } else {
             create_shortcuts(options, &target, &app_exe)
         };
-        if !options.update {
-            register_uninstall(options, &target, &app_exe, &uninstaller);
-        }
-        let registry_key = if options.no_registry { String::new() } else { registry_subkey(options) };
+        // Refresh the Windows Apps entry on updates too, so DisplayVersion
+        // follows the installed version.
+        let registry_key = if options.no_registry { String::new() } else { registry_subkey(options, previous_info.as_ref()) };
+        register_uninstall(options, &target, &app_exe, &uninstaller, &registry_key);
         let info = json!({
             "version": env!("CARGO_PKG_VERSION"),
             "app_root": target.to_string_lossy(),

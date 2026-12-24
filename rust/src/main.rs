@@ -23,7 +23,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use tauri::{Manager, State};
 
-pub(crate) const VERSION: &str = "1.7.0-rs";
+pub(crate) const VERSION: &str = "1.7.1-rs";
 const LANGS: &[(&str, &str)] = &[
     ("Automatique", "auto"),
     ("Allemand", "de"),

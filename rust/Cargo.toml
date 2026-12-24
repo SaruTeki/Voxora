@@ -1,6 +1,6 @@
 [package]
 name = "voxora-desktop"
-version = "1.7.0"
+version = "1.7.1"
 edition = "2021"
 description = "Voxora desktop app (Rust/Tauri with the existing HTML/CSS/JS interface)"
 build = "build.rs"

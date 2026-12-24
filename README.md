@@ -1,6 +1,6 @@
 # Voxora
 
-![Version](https://img.shields.io/badge/version-1.7.0-c4a7ff?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.7.1-c4a7ff?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-9d78ec?style=flat-square)
 ![Offline](https://img.shields.io/badge/offline%20after%20model%20setup-93e0be?style=flat-square)
 ![Engine](https://img.shields.io/badge/engine-Rust%20%2B%20Tauri-c4a7ff?style=flat-square)
@@ -9,16 +9,17 @@
 
 Free, local voice transcription and translation for Windows and Discord, with live subtitles in a single window.
 
-**[Download Voxora-1.7.0-Rust-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.7.0/Voxora-1.7.0-Rust-Setup.exe)** — the offline setup (about **31 MB**). NVIDIA users can also download the optional [CUDA pack](https://github.com/SaruTeki/Voxora/releases/download/v1.7.0/Voxora-1.7.0-CUDA-Pack.zip) (about 419 MB); the setup assistant downloads it automatically when NVIDIA is selected. See the [1.7.0 release notes](https://github.com/SaruTeki/Voxora/releases/tag/v1.7.0) or [all releases](https://github.com/SaruTeki/Voxora/releases).
+**[Download Voxora-1.7.1-Rust-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.7.1/Voxora-1.7.1-Rust-Setup.exe)** — the offline setup (about **31 MB**). NVIDIA users can also download the optional [CUDA pack](https://github.com/SaruTeki/Voxora/releases/download/v1.7.1/Voxora-1.7.1-CUDA-Pack.zip) (about 419 MB); the setup assistant downloads it automatically when NVIDIA is selected. See the [1.7.1 release notes](https://github.com/SaruTeki/Voxora/releases/tag/v1.7.1) or [all releases](https://github.com/SaruTeki/Voxora/releases).
 
-## What's new in 1.7.0
+## What's new in 1.7.1
 
+- **Fixed live subtitle flicker.** Each preview now keeps the translation visible until the next update, so the line no longer disappears and comes back during speech after a pause longer than the display duration. The session card in Conversation also shows **LIVE** while a channel listens, even before the first line or after the previous line expires.
 - **Rewritten in Rust with Tauri.** The application no longer ships or needs a Python runtime. The interface is the same single window, now driven by native Rust engines.
 - **31 MB installer instead of 1.73 GB.** The setup contains the application and its engines; Whisper models, Argos language packages and Piper voices are downloaded on demand. The NVIDIA CUDA pack (419 MB) is a separate optional download.
 - **Faster start and lower memory.** Measured on our test PC (Intel i5-10400, NVIDIA RTX 3060): the window appears in about 0.25 s instead of 3–4 s; the Voxora process uses about 31–44 MB instead of about 245 MB; the complete process tree including WebView2 uses about 457 MB instead of about 660 MB.
 - **Recognition and translation in Rust.** Whisper runs through whisper.cpp with GGML models (`tiny`, `base`, `small`, `medium`, `large-v3`, `turbo`) on the processor or on an NVIDIA GPU with the CUDA pack. Translation uses Argos packages with CTranslate2 and SentencePiece in Rust. Everything works offline once the models are prepared.
 - **Same interface and features.** Two audio channels (Discord/desktop output and microphone), floating subtitle windows, profiles, history and TXT/JSON export, downloadable Piper voices, Windows voices, setup assistant, technical journal, diagnostic report, in-app updates and a clean uninstaller.
-- **Installs alongside 1.6.1.** Voxora 1.7.0 uses `%LOCALAPPDATA%\Programs\VoxoraRust` and stores data in `%LOCALAPPDATA%\Voxora-rs`. Its shortcut and Windows entry are named **Voxora (Rust)**. The 1.6.1 installation and its data in `%LOCALAPPDATA%\Voxora` are not modified. Settings, models and voices are not migrated automatically yet.
+- **Installs alongside 1.6.1.** Voxora 1.7.1 uses `%LOCALAPPDATA%\Programs\VoxoraRust` and stores data in `%LOCALAPPDATA%\Voxora-rs`. Its shortcut and Windows entry are named **Voxora (Rust)**. The 1.6.1 installation and its data in `%LOCALAPPDATA%\Voxora` are not modified. Settings, models and voices are not migrated automatically yet.
 - **Performance notes.** In our tests, CUDA transcription is slightly faster than 1.6.1 (about 0.31 s instead of 0.38 s per test phrase) with about 0.8 GB of VRAM for both versions. CPU transcription (about 6.8 s instead of 2.5 s) and Argos translation (about 0.57 s instead of 0.05 s per short sentence) are slower than 1.6.1.
 
 ## A fresh interface, one window for everything
@@ -34,7 +35,7 @@ Free, local voice transcription and translation for Windows and Discord, with li
 
 ## Screenshots
 
-Voxora 1.7.0, English interface. These captures use demo data.
+Voxora 1.7.1, English interface. These captures use demo data.
 
 ![Voxora — Conversation with live subtitles and the Appearance panel](docs/screenshots/conversation.png)
 
@@ -65,9 +66,9 @@ Voxora captures the selected Windows audio output, including other applications 
 
 ## Download and install (Windows)
 
-Download **[Voxora-1.7.0-Rust-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.7.0/Voxora-1.7.0-Rust-Setup.exe)** from [Releases](https://github.com/SaruTeki/Voxora/releases).
+Download **[Voxora-1.7.1-Rust-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.7.1/Voxora-1.7.1-Rust-Setup.exe)** from [Releases](https://github.com/SaruTeki/Voxora/releases).
 
-1. Close Voxora, then run the setup program. It installs the application for your Windows account, without administrator rights, in `%LOCALAPPDATA%\Programs\VoxoraRust`. It verifies its embedded payload with SHA-256 before extracting it. No Python runtime is installed. For a silent install, run `Voxora-1.7.0-Rust-Setup.exe --silent --no-launch`.
+1. Close Voxora, then run the setup program. It installs the application for your Windows account, without administrator rights, in `%LOCALAPPDATA%\Programs\VoxoraRust`. It verifies its embedded payload with SHA-256 before extracting it. No Python runtime is installed. For a silent install, run `Voxora-1.7.1-Rust-Setup.exe --silent --no-launch`.
 2. Open Voxora. The setup assistant helps you choose the two directions, test both audio devices, apply the suggested settings and download only the missing pieces. When NVIDIA is selected, the assistant downloads the optional CUDA pack (about 419 MB) and installs it in the Voxora data folder.
 3. In **Audio**, test both devices: stay silent for the first two seconds, then speak or play Discord audio. Tests do not save audio.
 4. Apply the suggested settings (NVIDIA + Small, or CPU + Base), then download only the missing Whisper models and Argos packages for your selected directions.
@@ -85,7 +86,7 @@ Disk space: about **85 MB** for the installed application, **0.3–1.3 GB** for 
 
 ### Side-by-side with Voxora 1.6.1
 
-Voxora 1.7.0 is a separate Rust application. It installs in `%LOCALAPPDATA%\Programs\VoxoraRust` and uses `%LOCALAPPDATA%\Voxora-rs`, so Voxora 1.6.1 and its data in `%LOCALAPPDATA%\Voxora` stay unchanged. You can keep both versions. Settings, profiles, downloaded voices and models are not migrated automatically: select your languages and download the needed models in 1.7.0.
+Voxora 1.7.1 is a separate Rust application. It installs in `%LOCALAPPDATA%\Programs\VoxoraRust` and uses `%LOCALAPPDATA%\Voxora-rs`, so Voxora 1.6.1 and its data in `%LOCALAPPDATA%\Voxora` stay unchanged. You can keep both versions. Settings, profiles, downloaded voices and models are not migrated automatically: select your languages and download the needed models in 1.7.1.
 
 Requirements: Windows 10/11 64-bit, Microsoft Edge WebView2 Runtime, and enough free disk space. A compatible NVIDIA GPU and driver are optional; CPU mode is available. Latency and recognition quality depend on your computer, selected model and audio.
 
@@ -120,7 +121,7 @@ The packaging script `rust/package.py` uses Python 3 only on the build machine t
 
 ## Components and licensing
 
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Voxora 1.7.0 uses whisper.cpp, CTranslate2, Argos Translate language packages, SentencePiece, Piper, eSpeak NG, ONNX Runtime, Tauri, WebView2 and other third-party components; their licenses remain applicable. Voxora is free to use under the [Voxora Free-Use License](LICENSE). Modifying Voxora-specific code or redistributing it requires written permission from SaruTeki, subject to statutory rights and GitHub terms. Built-in settings and appearance customization remain permitted. Third-party components retain their own licenses. This is not an open-source license.
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Voxora 1.7.1 uses whisper.cpp, CTranslate2, Argos Translate language packages, SentencePiece, Piper, eSpeak NG, ONNX Runtime, Tauri, WebView2 and other third-party components; their licenses remain applicable. Voxora is free to use under the [Voxora Free-Use License](LICENSE). Modifying Voxora-specific code or redistributing it requires written permission from SaruTeki, subject to statutory rights and GitHub terms. Built-in settings and appearance customization remain permitted. Third-party components retain their own licenses. This is not an open-source license.
 
 ## Feedback
 

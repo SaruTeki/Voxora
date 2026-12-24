@@ -153,12 +153,12 @@ crée aussi le pack CUDA à partir de `rust/vendor/whisper-cuda`.
 
 Sorties dans `rust/dist/` :
 
-- `Voxora-1.7.0-Rust-Setup.exe` : installateur hors ligne (environ 31 Mo).
-- `Voxora-1.7.0-Rust-Update.json` : `{"version", "asset", "sha256"}` à joindre à la
+- `Voxora-1.7.1-Rust-Setup.exe` : installateur hors ligne (environ 31 Mo).
+- `Voxora-1.7.1-Rust-Update.json` : `{"version", "asset", "sha256"}` à joindre à la
   release GitHub avec l’installateur pour activer la mise à jour automatique.
-- `Voxora-1.7.0-Rust-SHA256.txt` : empreinte de l’installateur.
-- `Voxora-1.7.0-CUDA-Pack.zip` : DLL CUDA pour Whisper sur GPU NVIDIA, à joindre à
-  la release GitHub (`https://github.com/SaruTeki/Voxora/releases/download/v1.7.0/Voxora-1.7.0-CUDA-Pack.zip`).
+- `Voxora-1.7.1-Rust-SHA256.txt` : empreinte de l’installateur.
+- `Voxora-1.7.1-CUDA-Pack.zip` : DLL CUDA pour Whisper sur GPU NVIDIA, à joindre à
+  la release GitHub (`https://github.com/SaruTeki/Voxora/releases/download/v1.7.1/Voxora-1.7.1-CUDA-Pack.zip`).
 
 Options de l’installateur : `--silent`, `--no-launch`, `--app-root <dossier>`,
 `--data-dir <dossier>`, `--language fr|en|de|es` (anglais par défaut),

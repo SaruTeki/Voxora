@@ -146,6 +146,52 @@ struct ChannelState {
     history: Vec<Value>,
     last: Option<Value>,
     last_at: Option<Instant>,
+    preview: bool,
+}
+
+impl ChannelState {
+    fn begin_listening(
+        &mut self,
+        status: &str,
+        level: &Arc<AtomicU32>,
+        threshold: &Arc<AtomicU32>,
+        stop: &Arc<AtomicBool>,
+    ) {
+        self.active = true;
+        self.status = status.to_string();
+        self.level = level.clone();
+        self.threshold = threshold.clone();
+        self.stop = Some(stop.clone());
+        self.preview = false;
+    }
+
+    fn end_listening(&mut self, status: &str) {
+        self.active = false;
+        self.stop = None;
+        self.level = Arc::new(AtomicU32::new(0));
+        self.status = status.to_string();
+        self.preview = false;
+    }
+
+    /// Hide the current line after `duration` seconds without an update.
+    /// A live preview stays on screen while the channel is listening.
+    fn expire_last(&mut self, duration: f64) {
+        if duration <= 0.0 || self.last.is_none() {
+            return;
+        }
+        if self.preview && self.active {
+            return;
+        }
+        let expired = self
+            .last_at
+            .map(|at| at.elapsed().as_secs_f64() > duration)
+            .unwrap_or(false);
+        if expired {
+            self.last = None;
+            self.last_at = None;
+            self.preview = false;
+        }
+    }
 }
 
 struct TestState {
@@ -217,12 +263,16 @@ impl Inner {
                 let seq = state.history.len() + 1;
                 if let Some(object) = committed.as_object_mut() {
                     object.insert("seq".into(), json!(seq));
+                    object.insert("at".into(), json!(now_seconds()));
                 }
                 state.last = Some(committed.clone());
                 state.last_at = Some(Instant::now());
+                state.preview = false;
                 state.history.push(committed);
             } else {
                 state.last = Some(item.clone());
+                state.last_at = Some(Instant::now());
+                state.preview = true;
             }
         }
         if commit && channel == "discord" {
@@ -278,6 +328,7 @@ impl Engine {
                     history: Vec::new(),
                     last: None,
                     last_at: None,
+                    preview: false,
                 },
             );
         }
@@ -377,13 +428,7 @@ impl Engine {
         };
         let prefix = if channel == "microphone" { "mic_" } else { "" };
         let duration = config.get(&format!("{prefix}display_duration")).and_then(Value::as_f64).unwrap_or(0.0);
-        if duration > 0.0 {
-            if let (Some(_), Some(at)) = (&state.last, state.last_at) {
-                if at.elapsed().as_secs_f64() > duration {
-                    state.last = None;
-                }
-            }
-        }
+        state.expire_last(duration);
         let now = now_seconds();
         let mut items: Vec<Value> = state
             .history
@@ -516,11 +561,7 @@ impl Engine {
         {
             let mut channels = self.inner.channels.lock().unwrap();
             let state = channels.get_mut(channel).unwrap();
-            state.active = true;
-            state.status = "Chargement du modèle local…".into();
-            state.level = level.clone();
-            state.threshold = threshold_holder.clone();
-            state.stop = Some(stop.clone());
+            state.begin_listening("Chargement du modèle local…", &level, &threshold_holder, &stop);
         }
         crate::journal::add(
             &self.inner.data_dir,
@@ -577,13 +618,7 @@ impl Engine {
             let Some(state) = channels.get_mut(channel) else { continue };
             let duration_key = if channel == "microphone" { "mic_display_duration" } else { "display_duration" };
             let duration = display.get(duration_key).and_then(Value::as_f64).unwrap_or(0.0);
-            if duration > 0.0 {
-                if let (Some(_), Some(at)) = (&state.last, state.last_at) {
-                    if at.elapsed().as_secs_f64() > duration {
-                        state.last = None;
-                    }
-                }
-            }
+            state.expire_last(duration);
             let cursor = cursors.get(channel).and_then(Value::as_u64).unwrap_or(0) as usize;
             let history: Vec<Value> = state.history.iter().skip(cursor).cloned().collect();
             let level = if state.active { f32::from_bits(state.level.load(Ordering::Relaxed)) } else { 0.0 };
@@ -1076,10 +1111,7 @@ fn run_channel(inner: Arc<Inner>, run: RunConfig, level: Arc<AtomicU32>, thresho
     {
         let mut channels = inner.channels.lock().unwrap();
         if let Some(state) = channels.get_mut(&channel) {
-            state.active = false;
-            state.stop = None;
-            state.level = Arc::new(AtomicU32::new(0));
-            state.status = if channel == "microphone" { "Microphone arrêté." } else { "Capture arrêtée." }.into();
+            state.end_listening(if channel == "microphone" { "Microphone arrêté." } else { "Capture arrêtée." });
         }
     }
 }
@@ -1426,5 +1458,141 @@ fn prepare_worker(inner: Arc<Inner>, config: Map<String, Value>, selection: Opti
     });
     inner.prep_running.store(false, Ordering::SeqCst);
     inner.cancel.store(false, Ordering::SeqCst);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn engine() -> Engine {
+        let dir = std::env::temp_dir().join(format!("voxora-engine-test-{}", std::process::id()));
+        Engine::new(dir)
+    }
+
+    fn item(translation: &str) -> Value {
+        json!({
+            "channel": "microphone",
+            "time": "12:00:00",
+            "source": "fr",
+            "target": "en",
+            "original": "Bonjour",
+            "translation": translation,
+            "elapsed": 0.5,
+            "metrics": {"vad": 100, "stt": 200, "mt": 100, "total": 400},
+            "at": now_seconds()
+        })
+    }
+
+    fn set_active(engine: &Engine, active: bool) {
+        let mut channels = engine.inner.channels.lock().unwrap();
+        channels.get_mut("microphone").unwrap().active = active;
+    }
+
+    fn age_last(engine: &Engine, seconds: u64) {
+        let mut channels = engine.inner.channels.lock().unwrap();
+        channels.get_mut("microphone").unwrap().last_at = Some(Instant::now() - std::time::Duration::from_secs(seconds));
+    }
+
+    fn age_history(engine: &Engine, seconds: u64) {
+        let at = now_seconds() - seconds as f64;
+        let mut channels = engine.inner.channels.lock().unwrap();
+        let state = channels.get_mut("microphone").unwrap();
+        for item in state.history.iter_mut() {
+            if let Some(object) = item.as_object_mut() {
+                object.insert("at".into(), json!(at));
+            }
+        }
+    }
+
+    fn overlay_items(engine: &Engine, duration: f64) -> Vec<Value> {
+        let config = json!({"mic_display_duration": duration, "mic_lines": 4});
+        engine.overlay_data("microphone", config.as_object().unwrap()).0
+    }
+
+    fn snapshot_last(engine: &Engine, duration: f64) -> Value {
+        let display = json!({"display_duration": duration, "mic_display_duration": duration});
+        let snapshot = engine.snapshot(&Map::new(), display.as_object().unwrap(), &|text| text.to_string());
+        snapshot["states"]["microphone"]["last"].clone()
+    }
+
+    #[test]
+    fn preview_replaces_an_expired_line_and_stays_visible() {
+        let engine = engine();
+        set_active(&engine, true);
+        engine.inner.emit("microphone", item("Hello"), true);
+        age_last(&engine, 30);
+        engine.inner.emit("microphone", item("Hello there"), false);
+        assert_eq!(snapshot_last(&engine, 15.0)["translation"], json!("Hello there"));
+        // The preview text can stay the same for a long time while the user speaks.
+        age_last(&engine, 30);
+        assert_eq!(snapshot_last(&engine, 15.0)["translation"], json!("Hello there"));
+        let items = overlay_items(&engine, 15.0);
+        assert_eq!(items.last().unwrap()["translation"], json!("Hello there"));
+    }
+
+    #[test]
+    fn committed_line_expires_after_display_duration() {
+        let engine = engine();
+        set_active(&engine, true);
+        engine.inner.emit("microphone", item("Hello"), true);
+        age_last(&engine, 30);
+        age_history(&engine, 30);
+        assert!(snapshot_last(&engine, 15.0).is_null());
+        assert!(overlay_items(&engine, 15.0).is_empty());
+    }
+
+    #[test]
+    fn preview_expires_after_listening_stops() {
+        let engine = engine();
+        set_active(&engine, true);
+        engine.inner.emit("microphone", item("Hello"), false);
+        age_last(&engine, 30);
+        assert_eq!(snapshot_last(&engine, 15.0)["translation"], json!("Hello"));
+        set_active(&engine, false);
+        assert!(snapshot_last(&engine, 15.0).is_null());
+    }
+
+    #[test]
+    fn preview_does_not_stay_pinned_after_stop_and_restart() {
+        let engine = engine();
+        set_active(&engine, true);
+        engine.inner.emit("microphone", item("Hello"), false);
+        {
+            let mut channels = engine.inner.channels.lock().unwrap();
+            channels.get_mut("microphone").unwrap().end_listening("Microphone arrêté.");
+        }
+        age_last(&engine, 30);
+        let level = Arc::new(AtomicU32::new(0));
+        let threshold = Arc::new(AtomicU32::new(0));
+        let stop = Arc::new(AtomicBool::new(false));
+        {
+            let mut channels = engine.inner.channels.lock().unwrap();
+            channels
+                .get_mut("microphone")
+                .unwrap()
+                .begin_listening("Chargement du modèle local…", &level, &threshold, &stop);
+        }
+        assert!(snapshot_last(&engine, 15.0).is_null());
+    }
+
+    #[test]
+    fn commit_refreshes_timers_and_history_time() {
+        let engine = engine();
+        set_active(&engine, true);
+        let mut preview = item("Hello");
+        preview["at"] = json!(now_seconds() - 30.0);
+        engine.inner.emit("microphone", preview, false);
+        age_last(&engine, 30);
+        let before = now_seconds();
+        engine.inner.emit("microphone", item("Hello"), true);
+        assert_eq!(snapshot_last(&engine, 15.0)["translation"], json!("Hello"));
+        let items = overlay_items(&engine, 15.0);
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0]["translation"], json!("Hello"));
+        let history = engine.history("microphone");
+        assert_eq!(history.len(), 1);
+        assert!(history[0]["at"].as_f64().unwrap() >= before);
+        assert_eq!(history[0]["seq"], json!(1));
+    }
 }
 

@@ -1,6 +1,6 @@
 # Voxora
 
-![Version](https://img.shields.io/badge/version-1.7.0-c4a7ff?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.7.1-c4a7ff?style=flat-square)
 ![Plateforme](https://img.shields.io/badge/plateforme-Windows%2010%2F11%20x64-9d78ec?style=flat-square)
 ![Hors ligne](https://img.shields.io/badge/hors%20ligne%20apr%C3%A8s%20les%20mod%C3%A8les-93e0be?style=flat-square)
 ![Moteur](https://img.shields.io/badge/moteur-Rust%20%2B%20Tauri-c4a7ff?style=flat-square)
@@ -9,16 +9,17 @@
 
 Sous-titrage et traduction vocale gratuits et locaux pour Windows et Discord, dans une seule fenêtre.
 
-**[Télécharger Voxora-1.7.0-Rust-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.7.0/Voxora-1.7.0-Rust-Setup.exe)** — l’installateur hors ligne (environ **31 Mo**). Les utilisateurs NVIDIA peuvent aussi télécharger le [pack CUDA](https://github.com/SaruTeki/Voxora/releases/download/v1.7.0/Voxora-1.7.0-CUDA-Pack.zip) facultatif (environ 419 Mo) ; l’assistant le télécharge automatiquement si NVIDIA est choisi. Voir les [notes de version 1.7.0](https://github.com/SaruTeki/Voxora/releases/tag/v1.7.0) ou [toutes les versions](https://github.com/SaruTeki/Voxora/releases).
+**[Télécharger Voxora-1.7.1-Rust-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.7.1/Voxora-1.7.1-Rust-Setup.exe)** — l’installateur hors ligne (environ **31 Mo**). Les utilisateurs NVIDIA peuvent aussi télécharger le [pack CUDA](https://github.com/SaruTeki/Voxora/releases/download/v1.7.1/Voxora-1.7.1-CUDA-Pack.zip) facultatif (environ 419 Mo) ; l’assistant le télécharge automatiquement si NVIDIA est choisi. Voir les [notes de version 1.7.1](https://github.com/SaruTeki/Voxora/releases/tag/v1.7.1) ou [toutes les versions](https://github.com/SaruTeki/Voxora/releases).
 
-## Nouveautés de la 1.7.0
+## Nouveautés de la 1.7.1
 
+- **Clignotement des sous-titres corrigé.** Chaque aperçu garde désormais la traduction visible jusqu’à la mise à jour suivante : la ligne ne disparaît plus et ne revient plus pendant la parole après une pause plus longue que la durée d’affichage. La carte de session de la page Conversation affiche aussi **EN DIRECT** pendant l’écoute, même avant la première ligne ou après l’expiration de la ligne précédente.
 - **Réécrite en Rust avec Tauri.** L’application n’embarque plus de moteur Python et n’en a plus besoin. L’interface reste la même fenêtre unique, pilotée par des moteurs natifs Rust.
 - **Installateur de 31 Mo au lieu de 1,73 Go.** L’installateur contient l’application et ses moteurs ; les modèles Whisper, les paquets de langue Argos et les voix Piper sont téléchargés à la demande. Le pack CUDA NVIDIA (419 Mo) est un téléchargement facultatif séparé.
 - **Démarrage plus rapide et mémoire plus faible.** Mesuré sur notre PC d’essai (Intel i5-10400, NVIDIA RTX 3060) : la fenêtre apparaît en 0,25 s environ au lieu de 3 à 4 s ; le processus Voxora utilise environ 31 à 44 Mo au lieu d’environ 245 Mo ; l’ensemble des processus avec WebView2 utilise environ 457 Mo au lieu d’environ 660 Mo.
 - **Reconnaissance et traduction en Rust.** Whisper fonctionne avec whisper.cpp et des modèles GGML (`tiny`, `base`, `small`, `medium`, `large-v3`, `turbo`) sur le processeur ou sur un GPU NVIDIA avec le pack CUDA. La traduction utilise les paquets Argos avec CTranslate2 et SentencePiece en Rust. Tout fonctionne hors ligne une fois les modèles préparés.
 - **Même interface et mêmes fonctions.** Deux canaux audio (sortie Discord/PC et microphone), fenêtres de sous-titres flottantes, profils, historique et export TXT/JSON, voix Piper téléchargeables, voix Windows, assistant, journal technique, rapport de diagnostic, mises à jour intégrées et désinstallation propre.
-- **S’installe à côté de la 1.6.1.** Voxora 1.7.0 utilise `%LOCALAPPDATA%\Programs\VoxoraRust` et range ses données dans `%LOCALAPPDATA%\Voxora-rs`. Son raccourci et son entrée Windows s’appellent **Voxora (Rust)**. L’installation 1.6.1 et ses données dans `%LOCALAPPDATA%\Voxora` ne sont pas modifiées. Les réglages, modèles et voix ne sont pas encore repris automatiquement.
+- **S’installe à côté de la 1.6.1.** Voxora 1.7.1 utilise `%LOCALAPPDATA%\Programs\VoxoraRust` et range ses données dans `%LOCALAPPDATA%\Voxora-rs`. Son raccourci et son entrée Windows s’appellent **Voxora (Rust)**. L’installation 1.6.1 et ses données dans `%LOCALAPPDATA%\Voxora` ne sont pas modifiées. Les réglages, modèles et voix ne sont pas encore repris automatiquement.
 - **Performances.** Dans nos essais, la transcription CUDA est légèrement plus rapide qu’en 1.6.1 (environ 0,31 s au lieu de 0,38 s par phrase d’essai), avec environ 0,8 Go de VRAM pour les deux versions. La transcription sur processeur (environ 6,8 s au lieu de 2,5 s) et la traduction Argos (environ 0,57 s au lieu de 0,05 s par phrase courte) sont plus lentes qu’en 1.6.1.
 
 ## Une nouvelle interface, une seule fenêtre pour tout
@@ -34,7 +35,7 @@ Sous-titrage et traduction vocale gratuits et locaux pour Windows et Discord, da
 
 ## Captures d’écran
 
-Voxora 1.7.0, interface anglaise. Ces captures utilisent des données de démonstration.
+Voxora 1.7.1, interface anglaise. Ces captures utilisent des données de démonstration.
 
 ![Voxora — Conversation avec sous-titres en direct et le panneau Apparence](docs/screenshots/conversation.png)
 
@@ -65,9 +66,9 @@ Voxora capture toute la sortie audio Windows sélectionnée, y compris les autre
 
 ## Téléchargement et installation (Windows)
 
-Téléchargez **[Voxora-1.7.0-Rust-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.7.0/Voxora-1.7.0-Rust-Setup.exe)** depuis [Releases](https://github.com/SaruTeki/Voxora/releases).
+Téléchargez **[Voxora-1.7.1-Rust-Setup.exe](https://github.com/SaruTeki/Voxora/releases/download/v1.7.1/Voxora-1.7.1-Rust-Setup.exe)** depuis [Releases](https://github.com/SaruTeki/Voxora/releases).
 
-1. Fermez Voxora, puis lancez l’installateur. Il installe l’application pour votre compte Windows, sans droits administrateur, dans `%LOCALAPPDATA%\Programs\VoxoraRust`. Il vérifie son contenu intégré par SHA-256 avant de l’extraire. Aucun moteur Python n’est installé. Pour une installation silencieuse, lancez `Voxora-1.7.0-Rust-Setup.exe --silent --no-launch`.
+1. Fermez Voxora, puis lancez l’installateur. Il installe l’application pour votre compte Windows, sans droits administrateur, dans `%LOCALAPPDATA%\Programs\VoxoraRust`. Il vérifie son contenu intégré par SHA-256 avant de l’extraire. Aucun moteur Python n’est installé. Pour une installation silencieuse, lancez `Voxora-1.7.1-Rust-Setup.exe --silent --no-launch`.
 2. Ouvrez Voxora. L’assistant vous guide pour choisir les deux directions, tester les deux périphériques audio, appliquer le réglage conseillé et télécharger uniquement ce qui manque. Si NVIDIA est choisi, l’assistant télécharge le pack CUDA facultatif (environ 419 Mo) et l’installe dans le dossier de données de Voxora.
 3. Dans **Audio**, testez les deux périphériques : restez silencieux les deux premières secondes, puis parlez ou jouez du son Discord. Aucun son n’est sauvegardé.
 4. Appliquez le réglage conseillé (NVIDIA + Small, ou processeur + Base), puis téléchargez seulement les modèles Whisper et les paquets Argos manquants pour vos choix.
@@ -85,7 +86,7 @@ Stockage : environ **85 Mo** pour l’application installée, **0,3 à 1,3 Go** 
 
 ### À côté de Voxora 1.6.1
 
-Voxora 1.7.0 est une application Rust séparée. Elle s’installe dans `%LOCALAPPDATA%\Programs\VoxoraRust` et utilise `%LOCALAPPDATA%\Voxora-rs` : Voxora 1.6.1 et ses données dans `%LOCALAPPDATA%\Voxora` restent intacts. Vous pouvez garder les deux versions. Les réglages, profils, voix téléchargées et modèles ne sont pas repris automatiquement : choisissez vos langues et téléchargez les modèles nécessaires dans la 1.7.0.
+Voxora 1.7.1 est une application Rust séparée. Elle s’installe dans `%LOCALAPPDATA%\Programs\VoxoraRust` et utilise `%LOCALAPPDATA%\Voxora-rs` : Voxora 1.6.1 et ses données dans `%LOCALAPPDATA%\Voxora` restent intacts. Vous pouvez garder les deux versions. Les réglages, profils, voix téléchargées et modèles ne sont pas repris automatiquement : choisissez vos langues et téléchargez les modèles nécessaires dans la 1.7.1.
 
 Prérequis : Windows 10/11 64 bits, Microsoft Edge WebView2 Runtime et assez d’espace disque. Une carte NVIDIA et un pilote compatibles sont facultatifs ; le mode processeur est disponible. La vitesse et la qualité dépendent du PC, du modèle et du son.
 
@@ -118,7 +119,7 @@ Le script prépare les outils GNU locaux et Ninja puis lance Cargo. Pour appeler
 
 Le script `rust/package.py` utilise Python 3 uniquement sur la machine de build pour assembler l’installateur et le pack CUDA ; l’application installée n’utilise pas Python. Lancez `python .\rust\package.py` après la compilation, ou `python .\rust\package.py --skip-build` pour réutiliser les binaires release existants. Les sorties vont dans `rust/dist/`. Voir [rust/README.md](rust/README.md) et [BUILD.md](BUILD.md) pour les moteurs natifs, le contenu de l’installateur, les options de ligne de commande et les essais.
 
-Voir [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) pour les composants et les conditions applicables. Voxora 1.7.0 utilise whisper.cpp, CTranslate2, les paquets Argos Translate, SentencePiece, Piper, eSpeak NG, ONNX Runtime, Tauri, WebView2 et d’autres composants tiers ; leurs licences restent applicables. Voxora est utilisable gratuitement selon la [licence Voxora Free-Use](LICENSE). La modification du code propre à Voxora et sa redistribution nécessitent l’accord écrit de SaruTeki, sous réserve des droits prévus par la loi et des conditions de GitHub. Les réglages et la personnalisation proposés dans l’application restent autorisés. Les composants tiers conservent leurs propres licences. Ce n’est pas une licence open source.
+Voir [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) pour les composants et les conditions applicables. Voxora 1.7.1 utilise whisper.cpp, CTranslate2, les paquets Argos Translate, SentencePiece, Piper, eSpeak NG, ONNX Runtime, Tauri, WebView2 et d’autres composants tiers ; leurs licences restent applicables. Voxora est utilisable gratuitement selon la [licence Voxora Free-Use](LICENSE). La modification du code propre à Voxora et sa redistribution nécessitent l’accord écrit de SaruTeki, sous réserve des droits prévus par la loi et des conditions de GitHub. Les réglages et la personnalisation proposés dans l’application restent autorisés. Les composants tiers conservent leurs propres licences. Ce n’est pas une licence open source.
 
 ## Signaler un problème
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.1
+
+- Fixed the live subtitle flicker: a preview now refreshes the display timer, so the translation no longer disappears and comes back during speech after a pause longer than the display duration. A preview also stays visible while the channel is listening, and a committed line still expires after the display duration. / Correction du clignotement des sous-titres en direct : un aperçu rafraîchit désormais le minuteur d’affichage, donc la traduction ne disparaît plus et ne revient plus pendant la parole après une pause plus longue que la durée d’affichage. Un aperçu reste aussi visible tant que le canal écoute, et une ligne validée expire toujours après la durée d’affichage.
+- The session card of the Conversation page now shows LIVE while the channel is listening, even before the first line or after the previous line has expired. / La carte de session de la page Conversation affiche désormais EN DIRECT pendant l’écoute, même avant la première ligne ou après l’expiration de la ligne précédente.
+- In-app updates now refresh the Windows installed-apps entry, so Windows Settings shows the new version after the update. / Les mises à jour intégrées rafraîchissent désormais l’entrée des applications installées de Windows, donc Paramètres Windows affiche la nouvelle version après la mise à jour.
+
 ## 1.7.0
 
 - Rewritten in Rust with Tauri: the app no longer ships or needs a Python runtime. The 31 MB offline installer replaces the 1.73 GB Python setup; the NVIDIA CUDA pack is a separate optional 419 MB download. / Réécrite en Rust avec Tauri : l’application n’embarque plus de moteur Python et n’en a plus besoin. L’installateur hors ligne de 31 Mo remplace l’installateur Python de 1,73 Go ; le pack CUDA NVIDIA est un téléchargement facultatif séparé de 419 Mo.
