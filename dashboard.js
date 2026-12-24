@@ -940,22 +940,24 @@ function paintUninstall(info){
   const card=$('#uninstall-card');if(!card)return;
   const available=Boolean(info?.available);card.hidden=!available;
   const paths=$('#uninstall-paths');
-  if(paths&&available)paths.textContent=`${t('Réglages et modèles :')} ${info.data_dir||''}`;
+  if(paths&&available)paths.textContent=`Settings and models: ${info.data_dir||''}`;
 }
 async function openUninstall(){
   if(!uninstallInfo?.available||uninstallBusy)return;
   await flush();
   const path=$('#uninstall-data-path');if(path)path.textContent=uninstallInfo.data_dir||'';
   const modal=$('#uninstall-modal');if(!modal)return;
-  translateDOM(modal);modal.hidden=false;
+  modal.hidden=false;
 }
 function closeUninstall(){const modal=$('#uninstall-modal');if(modal)modal.hidden=true}
 async function confirmUninstall(keep){
   if(uninstallBusy||!uninstallInfo?.available)return;
   uninstallBusy=true;closeUninstall();
   const buttons=$$('#uninstall-modal .choice');buttons.forEach(b=>b.disabled=true);
-  toast(t(keep?'Désinstallation de Voxora… Vos réglages et modèles sont conservés.':'Désinstallation de Voxora…'));
-  const result=await api('uninstall_start',Boolean(keep));
+  toast(keep?'Uninstalling Voxora… Your settings and models are kept.':'Uninstalling Voxora…');
+  let result=null;
+  try{result=await window.pywebview.api.uninstall_start(Boolean(keep));}
+  catch(error){showAlert({title:'Uninstall Voxora',text:String(error?.message||error)})}
   if(!result){uninstallBusy=false;buttons.forEach(b=>b.disabled=false);}
 }
 function formatBytes(bytes){

@@ -56,8 +56,9 @@ Publish all four files (and the release notes) on the GitHub release. The in-app
 - Shortcuts **Voxora (Rust)** on the Desktop and in the Start menu; uninstall entry under `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\VoxoraRust`.
 - The installer copies the new version to a temporary folder first, replaces the application folder, keeps `INSTALLATION-INFO.txt` and launches the app. Updates keep existing shortcuts and data.
 - The same executable copied as `Uninstall.exe` removes the application, shortcuts and Windows entry, then keeps or deletes the data folder (`--mode keep|purge`). It refuses to remove unrelated folders.
-- Installer flags: `--silent`, `--no-launch`, `--update`, `--app-root <dir>`, `--data-dir <dir>`, `--language fr|en|de|es`, `--no-shortcuts`, `--no-registry`, `--result <json>`. Test-only overrides add `--install-root`, `--shortcut-dir`, `--registry-key` and `--shortcut`.
-- Uninstaller flags: `--uninstall`, `--mode keep|purge`, `--wait-pid <pid>`, `--silent`, `--result <json>`, plus the same path and test overrides.
+- Setup and uninstaller text is in English by default; `--language fr|en|de|es` selects another language. The in-app uninstall screen is always English, and Voxora starts the uninstaller in English.
+- Installer flags: `--silent`, `--no-launch`, `--update`, `--app-root <dir>`, `--data-dir <dir>`, `--language fr|en|de|es` (default `en`), `--no-shortcuts`, `--no-registry`, `--result <json>`. Test-only overrides add `--install-root`, `--shortcut-dir`, `--registry-key` and `--shortcut`.
+- Uninstaller flags: `--uninstall`, `--mode keep|purge`, `--wait-pid <pid>`, `--silent`, `--language fr|en|de|es` (default `en`), `--result <json>`, plus the same path and test overrides.
 - The installer does not install Microsoft Edge WebView2. It is a documented prerequisite.
 
 ## Test hooks

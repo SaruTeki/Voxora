@@ -161,9 +161,13 @@ Sorties dans `rust/dist/` :
   la release GitHub (`https://github.com/SaruTeki/Voxora/releases/download/v1.7.0/Voxora-1.7.0-CUDA-Pack.zip`).
 
 Options de l’installateur : `--silent`, `--no-launch`, `--app-root <dossier>`,
-`--data-dir <dossier>`, `--language fr|en|de|es`, `--no-shortcuts`,
-`--no-registry` (les deux dernières servent aux essais isolés). Le désinstalleur
-accepte `--uninstall`, `--mode keep|purge`, `--wait-pid <pid>`, `--silent`, `--result <json>`.
+`--data-dir <dossier>`, `--language fr|en|de|es` (anglais par défaut),
+`--no-shortcuts`, `--no-registry` (les deux dernières servent aux essais isolés).
+Le désinstalleur accepte `--uninstall`, `--mode keep|purge`, `--wait-pid <pid>`,
+`--silent`, `--language fr|en|de|es` (anglais par défaut), `--result <json>`.
+Les textes de l’installateur et du désinstalleur sont en anglais par défaut.
+L’écran de désinstallation dans l’application est toujours en anglais, et Voxora
+lance toujours le désinstalleur en anglais.
 
 ## Tester
 

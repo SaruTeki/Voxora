@@ -362,9 +362,9 @@
             <p class="tiny" id="help-log-path"></p>
           </article>
           <article class="card" id="uninstall-card" hidden style="margin-top:14px">
-            <div class="card-head"><div class="tile amber"><span data-icon="trash"></span></div><div><h2 data-t="Désinstaller Voxora"></h2><p id="uninstall-paths">—</p></div></div>
-            <p data-t="Ferme Voxora, supprime les fichiers de l’application et demande si vous gardez vos réglages et vos modèles."></p>
-            <div class="actions-row"><button class="btn" id="uninstall-open" onclick="openUninstall()" data-t="Désinstaller Voxora…"></button></div>
+            <div class="card-head"><div class="tile amber"><span data-icon="trash"></span></div><div><h2>Uninstall Voxora</h2><p id="uninstall-paths">—</p></div></div>
+            <p>Closes Voxora, removes the application files and asks whether to keep your settings and models.</p>
+            <div class="actions-row"><button class="btn" id="uninstall-open" onclick="openUninstall()">Uninstall Voxora…</button></div>
           </article>
         </div>
       </section>
@@ -386,14 +386,14 @@
 
 <div class="modal-backdrop" id="uninstall-modal" hidden>
   <div class="modal uninstall-modal">
-    <h2 data-t="Désinstaller Voxora"></h2>
-    <p data-t="Voxora va être fermé, puis supprimé de cet ordinateur. Choisissez ce que vous voulez faire de vos réglages et de vos modèles :"></p>
+    <h2>Uninstall Voxora</h2>
+    <p>Voxora will close, then be removed from this computer. Choose what to do with your settings and models:</p>
     <p class="tiny uninstall-data-path" id="uninstall-data-path"></p>
     <div class="uninstall-choices">
-      <button class="choice" onclick="confirmUninstall(true)"><strong data-t="Garder les réglages et les modèles"></strong><span data-t="L’application est supprimée. Vos réglages, modèles et voix téléchargées restent pour une prochaine installation."></span></button>
-      <button class="choice danger" onclick="confirmUninstall(false)"><strong data-t="Tout supprimer"></strong><span data-t="L’application, les réglages, les modèles et les voix téléchargées sont supprimés. Cette action est définitive."></span></button>
+      <button class="choice" onclick="confirmUninstall(true)"><strong>Keep settings and models</strong><span>The application is removed. Your settings, models and downloaded voices stay for a future installation.</span></button>
+      <button class="choice danger" onclick="confirmUninstall(false)"><strong>Delete everything</strong><span>The application, settings, models and downloaded voices are removed. This cannot be undone.</span></button>
     </div>
-    <div class="modal-actions"><button class="btn ghost" onclick="closeUninstall()" data-t="Annuler"></button></div>
+    <div class="modal-actions"><button class="btn ghost" onclick="closeUninstall()">Cancel</button></div>
   </div>
 </div>
 

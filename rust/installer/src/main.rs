@@ -22,7 +22,7 @@ const UNSET_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Vo
 const SHORTCUT_NAME: &str = "Voxora (Rust).lnk";
 const APP_EXE: &str = "voxora-desktop.exe";
 
-#[derive(Clone, Default)]
+#[derive(Clone)]
 struct Options {
     app_root: Option<PathBuf>,
     install_root: Option<PathBuf>,
@@ -43,6 +43,30 @@ struct Options {
     extra_shortcuts: Vec<String>,
     result: Option<PathBuf>,
     relocated: bool,
+}
+
+impl Default for Options {
+    fn default() -> Self {
+        Self {
+            app_root: None,
+            install_root: None,
+            data_dir: None,
+            mode: None,
+            language: "en".into(),
+            wait_pid: None,
+            silent: false,
+            update: false,
+            no_launch: false,
+            uninstall: false,
+            no_shortcuts: false,
+            no_registry: false,
+            shortcut_dir: None,
+            registry_key: None,
+            extra_shortcuts: Vec::new(),
+            result: None,
+            relocated: false,
+        }
+    }
 }
 
 fn wide(value: &str) -> Vec<u16> {
@@ -66,10 +90,10 @@ fn message_box(text: &str, title: &str, flags: u32) -> i32 {
 
 fn msg(lang: &str, fr: &str, en: &str, de: &str, es: &str) -> String {
     match lang {
-        "en" => en.to_string(),
+        "fr" => fr.to_string(),
         "de" => de.to_string(),
         "es" => es.to_string(),
-        _ => fr.to_string(),
+        _ => en.to_string(),
     }
 }
 
@@ -97,14 +121,14 @@ fn wait_for_pid(pid: u32) {
 }
 
 fn parse_args() -> Result<Options, String> {
-    let mut options = Options { language: "fr".into(), ..Default::default() };
+    let mut options = Options::default();
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut index = 0usize;
     while index < args.len() {
         let flag = args[index].as_str();
         let mut value = || -> Result<String, String> {
             index += 1;
-            args.get(index).cloned().ok_or_else(|| format!("Valeur manquante pour {flag}"))
+            args.get(index).cloned().ok_or_else(|| format!("Missing value for {flag}"))
         };
         match flag {
             "--app-root" | "--install-dir" => options.app_root = Some(PathBuf::from(value()?)),
@@ -113,7 +137,7 @@ fn parse_args() -> Result<Options, String> {
             "--mode" => options.mode = Some(value()?),
             "--language" => options.language = value()?,
             "--wait-pid" => {
-                options.wait_pid = Some(value()?.parse::<u32>().map_err(|_| "PID invalide.".to_string())?)
+                options.wait_pid = Some(value()?.parse::<u32>().map_err(|_| "Invalid PID.".to_string())?)
             }
             "--result" => options.result = Some(PathBuf::from(value()?)),
             "--silent" => options.silent = true,
@@ -306,18 +330,42 @@ fn remove_registry(options: &Options, subkey: &str) {
     }
 }
 
-fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
-    fs::create_dir_all(to).map_err(|error| format!("Création du dossier impossible : {error}"))?;
-    for entry in fs::read_dir(from).map_err(|error| format!("Lecture du dossier impossible : {error}"))? {
+fn copy_tree(from: &Path, to: &Path, lang: &str) -> Result<(), String> {
+    fs::create_dir_all(to).map_err(|error| {
+        msg(
+            lang,
+            &format!("Création du dossier impossible : {error}"),
+            &format!("Cannot create folder: {error}"),
+            &format!("Ordner kann nicht erstellt werden: {error}"),
+            &format!("No se puede crear la carpeta: {error}"),
+        )
+    })?;
+    for entry in fs::read_dir(from).map_err(|error| {
+        msg(
+            lang,
+            &format!("Lecture du dossier impossible : {error}"),
+            &format!("Cannot read folder: {error}"),
+            &format!("Ordner kann nicht gelesen werden: {error}"),
+            &format!("No se puede leer la carpeta: {error}"),
+        )
+    })? {
         let entry = entry.map_err(|error| error.to_string())?;
         let source = entry.path();
         let target = to.join(entry.file_name());
         let kind = entry.file_type().map_err(|error| error.to_string())?;
         if kind.is_dir() {
-            copy_tree(&source, &target)?;
+            copy_tree(&source, &target, lang)?;
         } else {
-            fs::copy(&source, &target)
-                .map_err(|error| format!("Copie impossible ({}): {error}", source.display()))?;
+            let source_text = source.display().to_string();
+            fs::copy(&source, &target).map_err(|error| {
+                msg(
+                    lang,
+                    &format!("Copie impossible ({source_text}): {error}"),
+                    &format!("Cannot copy ({source_text}): {error}"),
+                    &format!("Kopieren nicht möglich ({source_text}): {error}"),
+                    &format!("No se puede copiar ({source_text}): {error}"),
+                )
+            })?;
         }
     }
     Ok(())
@@ -336,32 +384,69 @@ fn remove_tree(path: &Path) {
     let _ = fs::remove_dir_all(path);
 }
 
-fn extract_payload(executable: &[u8], staging: &Path) -> Result<PathBuf, String> {
+fn extract_payload(executable: &[u8], staging: &Path, lang: &str) -> Result<PathBuf, String> {
     if executable.len() < FOOTER_LEN {
-        return Err("Installateur incomplet : chargez la dernière version complète.".into());
+        return Err(msg(
+            lang,
+            "Installateur incomplet : chargez la dernière version complète.",
+            "Incomplete installer: download the latest full version.",
+            "Unvollständiges Installationsprogramm: Laden Sie die neueste vollständige Version herunter.",
+            "Instalador incompleto: descarga la última versión completa.",
+        ));
     }
     let footer = &executable[executable.len() - FOOTER_LEN..];
     if &footer[..8] != MAGIC {
-        return Err("Installateur incomplet : paquet intégré introuvable.".into());
+        return Err(msg(
+            lang,
+            "Installateur incomplet : paquet intégré introuvable.",
+            "Incomplete installer: built-in package not found.",
+            "Unvollständiges Installationsprogramm: Integriertes Paket nicht gefunden.",
+            "Instalador incompleto: no se encuentra el paquete integrado.",
+        ));
     }
     let offset = u64::from_le_bytes(footer[8..16].try_into().unwrap()) as usize;
     let length = u64::from_le_bytes(footer[16..24].try_into().unwrap()) as usize;
     let expected = &footer[24..56];
     if offset.checked_add(length).map(|end| end + FOOTER_LEN != executable.len()).unwrap_or(true) {
-        return Err("Installateur incomplet : paquet intégré invalide.".into());
+        return Err(msg(
+            lang,
+            "Installateur incomplet : paquet intégré invalide.",
+            "Incomplete installer: invalid built-in package.",
+            "Unvollständiges Installationsprogramm: Ungültiges integriertes Paket.",
+            "Instalador incompleto: paquete integrado no válido.",
+        ));
     }
     let payload = &executable[offset..offset + length];
     let digest = Sha256::digest(payload);
     if digest.as_slice() != expected {
-        return Err("Installateur endommagé : la somme de contrôle du paquet est différente.".into());
+        return Err(msg(
+            lang,
+            "Installateur endommagé : la somme de contrôle du paquet est différente.",
+            "Damaged installer: the package checksum does not match.",
+            "Beschädigtes Installationsprogramm: Die Prüfsumme des Pakets stimmt nicht überein.",
+            "Instalador dañado: la suma de verificación del paquete no coincide.",
+        ));
     }
     fs::create_dir_all(staging).map_err(|error| error.to_string())?;
-    let mut archive = zip::ZipArchive::new(Cursor::new(payload))
-        .map_err(|error| format!("Paquet intégré illisible : {error}"))?;
+    let mut archive = zip::ZipArchive::new(Cursor::new(payload)).map_err(|error| {
+        msg(
+            lang,
+            &format!("Paquet intégré illisible : {error}"),
+            &format!("Cannot read built-in package: {error}"),
+            &format!("Integriertes Paket nicht lesbar: {error}"),
+            &format!("No se puede leer el paquete integrado: {error}"),
+        )
+    })?;
     for index in 0..archive.len() {
         let mut entry = archive.by_index(index).map_err(|error| error.to_string())?;
         let Some(name) = entry.enclosed_name().map(|path| path.to_path_buf()) else {
-            return Err("Paquet intégré invalide (chemin interdit).".into());
+            return Err(msg(
+                lang,
+                "Paquet intégré invalide (chemin interdit).",
+                "Invalid built-in package (forbidden path).",
+                "Ungültiges integriertes Paket (unzulässiger Pfad).",
+                "Paquete integrado no válido (ruta prohibida).",
+            ));
         };
         if name.as_os_str().is_empty() {
             continue;
@@ -375,11 +460,25 @@ fn extract_payload(executable: &[u8], staging: &Path) -> Result<PathBuf, String>
             fs::create_dir_all(parent).map_err(|error| error.to_string())?;
         }
         let mut file = fs::File::create(&target).map_err(|error| error.to_string())?;
-        std::io::copy(&mut entry, &mut file).map_err(|error| format!("Extraction impossible : {error}"))?;
+        std::io::copy(&mut entry, &mut file).map_err(|error| {
+            msg(
+                lang,
+                &format!("Extraction impossible : {error}"),
+                &format!("Extraction failed: {error}"),
+                &format!("Extrahieren fehlgeschlagen: {error}"),
+                &format!("Error de extracción: {error}"),
+            )
+        })?;
     }
     let root = staging.join("Voxora");
     if !root.join(APP_EXE).is_file() {
-        return Err("Paquet intégré incomplet : voxora-desktop.exe absent.".into());
+        return Err(msg(
+            lang,
+            "Paquet intégré incomplet : voxora-desktop.exe absent.",
+            "Incomplete built-in package: voxora-desktop.exe is missing.",
+            "Unvollständiges integriertes Paket: voxora-desktop.exe fehlt.",
+            "Paquete integrado incompleto: falta voxora-desktop.exe.",
+        ));
     }
     Ok(root)
 }
@@ -400,13 +499,21 @@ fn install(options: &Options) -> Result<PathBuf, String> {
         wait_for_pid(pid);
     }
     let exe_path = std::env::current_exe().map_err(|error| error.to_string())?;
-    let executable = fs::read(&exe_path).map_err(|error| format!("Lecture de l’installateur impossible : {error}"))?;
+    let executable = fs::read(&exe_path).map_err(|error| {
+        msg(
+            &options.language,
+            &format!("Lecture de l’installateur impossible : {error}"),
+            &format!("Cannot read the installer: {error}"),
+            &format!("Das Installationsprogramm kann nicht gelesen werden: {error}"),
+            &format!("No se puede leer el instalador: {error}"),
+        )
+    })?;
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis())
         .unwrap_or(0);
     let staging = std::env::temp_dir().join(format!("voxora-rs-install-{}-{stamp}", std::process::id()));
-    let extraction = extract_payload(&executable, &staging);
+    let extraction = extract_payload(&executable, &staging, &options.language);
     let payload_root = match extraction {
         Ok(root) => root,
         Err(error) => {
@@ -429,14 +536,22 @@ fn install(options: &Options) -> Result<PathBuf, String> {
     // full, network drive) leaves the current installation untouched.
     let target_name = target
         .file_name()
-        .ok_or_else(|| "Dossier d’installation invalide.".to_string())?
+        .ok_or_else(|| {
+            msg(
+                &options.language,
+                "Dossier d’installation invalide.",
+                "Invalid installation folder.",
+                "Ungültiger Installationsordner.",
+                "Carpeta de instalación no válida.",
+            )
+        })?
         .to_string_lossy()
         .to_string();
     let new_dir = target.with_file_name(format!("{target_name}.new-{stamp}"));
     if new_dir.exists() {
         remove_tree(&new_dir);
     }
-    if let Err(error) = copy_tree(&payload_root, &new_dir) {
+    if let Err(error) = copy_tree(&payload_root, &new_dir, &options.language) {
         remove_tree(&staging);
         remove_tree(&new_dir);
         return Err(error);
@@ -447,7 +562,13 @@ fn install(options: &Options) -> Result<PathBuf, String> {
     if target.exists() {
         remove_tree(&staging);
         remove_tree(&new_dir);
-        return Err("Impossible de remplacer l’installation. Fermez Voxora puis réessayez.".into());
+        return Err(msg(
+            &options.language,
+            "Impossible de remplacer l’installation. Fermez Voxora puis réessayez.",
+            "Cannot replace the installation. Close Voxora and try again.",
+            "Die Installation kann nicht ersetzt werden. Schließen Sie Voxora und versuchen Sie es erneut.",
+            "No se puede reemplazar la instalación. Cierra Voxora e inténtalo de nuevo.",
+        ));
     }
     if let Err(error) = fs::rename(&new_dir, &target) {
         remove_tree(&staging);
@@ -456,13 +577,25 @@ fn install(options: &Options) -> Result<PathBuf, String> {
         } else {
             let _ = fs::rename(&new_dir, &target);
         }
-        return Err(format!("Impossible d’activer la nouvelle installation : {error}"));
+        return Err(msg(
+            &options.language,
+            &format!("Impossible d’activer la nouvelle installation : {error}"),
+            &format!("Cannot activate the new installation: {error}"),
+            &format!("Die neue Installation kann nicht aktiviert werden: {error}"),
+            &format!("No se puede activar la nueva instalación: {error}"),
+        ));
     }
     let result = (|| -> Result<Vec<String>, String> {
         let app_exe = target.join(APP_EXE);
         let uninstaller = target.join("Uninstall.exe");
         if !uninstaller.is_file() {
-            return Err("Paquet incomplet : Uninstall.exe absent.".into());
+            return Err(msg(
+                &options.language,
+                "Paquet incomplet : Uninstall.exe absent.",
+                "Incomplete package: Uninstall.exe is missing.",
+                "Unvollständiges Paket: Uninstall.exe fehlt.",
+                "Paquete incompleto: falta Uninstall.exe.",
+            ));
         }
         let shortcuts = if options.update {
             previous_shortcuts.clone()
@@ -481,8 +614,15 @@ fn install(options: &Options) -> Result<PathBuf, String> {
             "shortcuts": shortcuts,
             "registry_key": registry_key
         });
-        fs::write(target.join("INSTALLATION-INFO.txt"), info.to_string())
-            .map_err(|error| format!("Écriture des informations d’installation impossible : {error}"))?;
+        fs::write(target.join("INSTALLATION-INFO.txt"), info.to_string()).map_err(|error| {
+            msg(
+                &options.language,
+                &format!("Écriture des informations d’installation impossible : {error}"),
+                &format!("Cannot write installation information: {error}"),
+                &format!("Installationsinformationen können nicht geschrieben werden: {error}"),
+                &format!("No se puede escribir la información de instalación: {error}"),
+            )
+        })?;
         Ok(shortcuts)
     })();
     remove_tree(&staging);
@@ -542,7 +682,15 @@ fn spawn_relocated(options: &Options, target: &Path, data_dir: &Path, mode: &str
         .map(|d| d.as_millis())
         .unwrap_or(0);
     let temporary = std::env::temp_dir().join(format!("Voxora-uninstall-{}-{stamp}.exe", std::process::id()));
-    fs::copy(&source, &temporary).map_err(|error| format!("Copie du désinstalleur impossible : {error}"))?;
+    fs::copy(&source, &temporary).map_err(|error| {
+        msg(
+            &options.language,
+            &format!("Copie du désinstalleur impossible : {error}"),
+            &format!("Cannot copy the uninstaller: {error}"),
+            &format!("Das Deinstallationsprogramm kann nicht kopiert werden: {error}"),
+            &format!("No se puede copiar el desinstalador: {error}"),
+        )
+    })?;
     let mut command = Command::new(&temporary);
     command
         .arg("--uninstall")
@@ -592,7 +740,15 @@ fn spawn_relocated(options: &Options, target: &Path, data_dir: &Path, mode: &str
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x0000_0008 | 0x0000_0200);
     }
-    command.spawn().map_err(|error| format!("Lancement du désinstalleur impossible : {error}"))?;
+    command.spawn().map_err(|error| {
+        msg(
+            &options.language,
+            &format!("Lancement du désinstalleur impossible : {error}"),
+            &format!("Cannot start the uninstaller: {error}"),
+            &format!("Das Deinstallationsprogramm kann nicht gestartet werden: {error}"),
+            &format!("No se puede iniciar el desinstalador: {error}"),
+        )
+    })?;
     Ok(())
 }
 
@@ -650,7 +806,15 @@ fn uninstall(options: &Options) -> Result<(), String> {
         .app_root
         .clone()
         .or_else(|| info.as_ref().and_then(|value| path_from_info(value, "app_root")))
-        .ok_or_else(|| "Désinstallation impossible : dossier d’installation introuvable.".to_string())?;
+        .ok_or_else(|| {
+            msg(
+                &options.language,
+                "Désinstallation impossible : dossier d’installation introuvable.",
+                "Cannot uninstall: installation folder not found.",
+                "Deinstallation nicht möglich: Installationsordner nicht gefunden.",
+                "No se puede desinstalar: no se encuentra la carpeta de instalación.",
+            )
+        })?;
     let data_dir = options
         .data_dir
         .clone()
@@ -730,7 +894,13 @@ fn uninstall(options: &Options) -> Result<(), String> {
     remove_registry(options, &registry_key);
     remove_tree(&target);
     if target.exists() {
-        return Err("Impossible de supprimer complètement le dossier Voxora. Fermez Voxora puis réessayez.".into());
+        return Err(msg(
+            &options.language,
+            "Impossible de supprimer complètement le dossier Voxora. Fermez Voxora puis réessayez.",
+            "Cannot completely remove the Voxora folder. Close Voxora and try again.",
+            "Der Ordner Voxora kann nicht vollständig entfernt werden. Schließen Sie Voxora und versuchen Sie es erneut.",
+            "No se puede eliminar por completo la carpeta Voxora. Cierra Voxora e inténtalo de nuevo.",
+        ));
     }
     if mode == "purge" {
         remove_tree(&data_dir);

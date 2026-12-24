@@ -1495,21 +1495,21 @@ fn update_restart(state: &AppState, window: &tauri::WebviewWindow) -> Result<Val
 fn uninstall_start(state: &AppState, window: &tauri::WebviewWindow, args: &[Value]) -> Result<Value, String> {
     let keep_data = args.first().and_then(Value::as_bool).unwrap_or(true);
     if !os_is_windows() {
-        return Err("La désinstallation est disponible sous Windows uniquement.".into());
+        return Err("Uninstall is available on Windows only.".into());
     }
     let helper = state.app_root.join("Uninstall.exe");
     let info = state.uninstall_info();
     if info.get("available").and_then(Value::as_bool) != Some(true) || !helper.is_file() {
-        return Err("Désinstalleur introuvable. Téléchargez l’installateur complet.".into());
+        return Err("Uninstaller not found. Download the full setup.".into());
     }
     if state.updates.snapshot().get("running").and_then(Value::as_bool) == Some(true) {
-        return Err("Attendez la fin de la mise à jour avant de désinstaller Voxora.".into());
+        return Err("Wait for the update to finish before uninstalling Voxora.".into());
     }
     if state.engine.busy() {
-        return Err("Attendez la fin du téléchargement des modèles avant de désinstaller Voxora.".into());
+        return Err("Wait for the model download to finish before uninstalling Voxora.".into());
     }
     if state.voice_job.job().running {
-        return Err("Attendez la fin du téléchargement de la voix avant de désinstaller Voxora.".into());
+        return Err("Wait for the voice download to finish before uninstalling Voxora.".into());
     }
     let temp_dir = std::env::temp_dir();
     let stamp = std::time::SystemTime::now()
@@ -1517,9 +1517,8 @@ fn uninstall_start(state: &AppState, window: &tauri::WebviewWindow, args: &[Valu
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     let temporary = temp_dir.join(format!("Voxora-uninstall-{}-{stamp}.exe", std::process::id()));
-    fs::copy(&helper, &temporary).map_err(|error| format!("Copie du désinstalleur impossible : {error}"))?;
+    fs::copy(&helper, &temporary).map_err(|error| format!("Cannot copy the uninstaller: {error}"))?;
     let config = state.config.lock().unwrap().clone();
-    let language = interface_code(&config);
     let install_root = state.app_root.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| state.app_root.clone());
     let _ = save_config(&state.data_dir, &config);
     journal::add(
@@ -1538,7 +1537,7 @@ fn uninstall_start(state: &AppState, window: &tauri::WebviewWindow, args: &[Valu
         .arg("--mode")
         .arg(if keep_data { "keep" } else { "purge" })
         .arg("--language")
-        .arg(language)
+        .arg("en")
         .arg("--wait-pid")
         .arg(std::process::id().to_string())
         .current_dir(&temp_dir);
@@ -1549,7 +1548,7 @@ fn uninstall_start(state: &AppState, window: &tauri::WebviewWindow, args: &[Valu
     }
     if let Err(error) = command.spawn() {
         let _ = fs::remove_file(&temporary);
-        return Err(format!("Lancement du désinstalleur impossible : {error}"));
+        return Err(format!("Cannot start the uninstaller: {error}"));
     }
     overlay::close_all_windows(window.app_handle(), state);
     state.shutdown();
